@@ -30,6 +30,16 @@ async function run(){
  window.midnightTest.open('care');click('care:pet');assert.equal(m.counts.pet,1);click('care:pet');assert.equal(m.counts.pet,1);
  window.midnightEvent('home');window.midnightTest.open('quests');const balance=state.coins;click('claim:homecoming');assert.equal(state.coins,balance+20);click('claim:homecoming');assert.equal(state.coins,balance+20);
  window.midnightTest.open('shop');click('decor:violet');assert.equal(m.activeDecor,'violet');assert.ok(m.decor.includes('violet'));assert.ok(updates>0);
- console.log('PASS: original engine patch and syntax, purchase, plant, water, harvest, sale, pet cooldown, quest reward/idempotency, decor, save hook.');
+ // Tutorial state is additive, repeatable, and does not award twice.
+ get('gi-help').onclick();assert.equal(m.tutorial.step,0);
+ for(const k of ['pet','yard','plant','water','harvest','feed'])window.midnightEvent(k);
+ window.midnightTest.open('shop');assert.equal(m.tutorial.step,7);
+ const beforeReward=state.coins;click('draw');assert.equal(m.tutorial.done,true);assert.equal(m.tutorial.rewarded,true);assert.equal(state.coins,beforeReward+20);
+ get('gi-help').onclick();for(const k of ['pet','yard','plant','water','harvest','feed'])window.midnightEvent(k);
+ window.midnightTest.open('shop');const beforeRepeat=state.coins;click('draw');assert.equal(state.coins,beforeRepeat);
+ get('gi-help').onclick();get('gi-guide').onclick({target:{closest:()=>({dataset:{guide:'next'}})}});assert.equal(m.tutorial.skipped,true);assert.equal(m.tutorial.step,2);
+ get('gi-guide').onclick({target:{closest:()=>({dataset:{guide:'skip'}})}});assert.equal(m.tutorial.done,true);
+ assert.ok(output.includes('gothic.css'));assert.ok(output.includes('selectPlot:id=>'));
+ console.log('PASS: original engine patch and syntax, purchase, plant, water, harvest, sale, pet cooldown, quest reward/idempotency, decor, save hook, tutorial progress, one-time reward and skip.');
 }
 run().catch(e=>{console.error(e);process.exit(1)});
