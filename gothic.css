@@ -135,3 +135,9 @@ dialog::backdrop,#mh-panel::backdrop,#mh-cover::backdrop{background:#000a;backdr
 @media(max-width:360px){header h1{font-size:15px!important}#app #gi-help,#app #bag{width:30px;min-width:30px}#mh-wallet span{padding:4px}#needs span{font-size:8px}#app #mh-nav button{font-size:9px}}
 @media(max-height:520px) and (orientation:landscape){#app header{padding:4px 10px}#app #needs{padding:3px 10px}#app #mh-nav{padding:4px 10px 7px}#app #mh-nav button{min-height:45px;flex-direction:row}#gi-quick{left:auto;right:8px;bottom:5px;transform:none;width:min(54%,380px);padding:4px}#app #gi-quick button{min-height:39px;font-size:10px}.gi-icon{width:20px;height:20px}#gi-guide{top:5px;max-width:230px;padding:6px}#gi-guide p{font-size:10px}#mh-visit{display:none}}
 @media(prefers-reduced-motion:reduce){#app .gi-target,dialog .gi-target,#mh-toast.gi-reward.show{animation:none!important}}
+/* Cathedral silhouettes: restrained, engraved silver ornaments on the main controls. */
+#app #mh-nav button{position:relative;overflow:visible;border-radius:22px 22px 11px 11px}
+#app #mh-nav button.active:after{content:'';position:absolute;top:-5px;left:calc(50% - 4px);width:8px;height:8px;background:#fff;border:1px solid #999;transform:rotate(45deg);box-shadow:0 0 7px #fff}
+#gi-quick:before,#gi-quick:after{content:'';pointer-events:none;position:absolute;width:8px;height:8px;border:1px solid #aaa;background:#141414;transform:rotate(45deg);top:calc(50% - 4px)}
+#gi-quick:before{left:-5px}#gi-quick:after{right:-5px}
+@media(max-width:600px){#app #mh-nav button{border-radius:16px 16px 8px 8px}}
