@@ -24,6 +24,26 @@
   replace("if(p.state==='locked'){if(!window.midnightFarm", "if(p.state==='growing'){window.midnightFarm('water',p)}else if(p.state==='locked'){if(!window.midnightFarm");
   replace("'Растёт'],ready:","'Полить'],ready:");
   replace("updateUI();requestAnimationFrame(frame);\n})();","window.Midnight.install({state,L,owned,values,save,adjust,react,stop,travel,startJob,furniture,openCloset,pull,updateUI,focus:()=>$('focus').click(),where:()=>inside,selected:()=>selected,selectPlot:id=>{if(inside||portal||fade||fitting)return false;const p=L.plots.find(p=>p.id===id);if(!p)return false;selected=id;stop();walk(clamp(p.x,-19,19),clamp(p.y-1.64,-24,24));center={x:p.x,y:p.y};zoom=2.2;follow=false;return true},busy:()=>portal||!!fade||fitting,job:()=>job,invalidate:()=>{layerKey=''}});\nupdateUI();requestAnimationFrame(frame);\n})();");
+  // Experimental Quaternius mesh: use the native renderer, not a second canvas.
+  try {
+    const assetResponse=await fetch('assets/quaternius/gothic_roof_test.gltf');
+    if(!assetResponse.ok)throw Error('Roof asset unavailable');
+    const asset=await assetResponse.json();
+    if(asset.asset?.version!=='2.0'||asset.buffers.length!==1||!asset.buffers[0].uri.startsWith('data:'))throw Error('Unsupported roof asset');
+    const raw=Uint8Array.from(atob(asset.buffers[0].uri.split(',')[1]),c=>c.charCodeAt(0));
+    const json=new TextEncoder().encode(JSON.stringify({...asset,buffers:[{byteLength:raw.length}]}));
+    const jn=(json.length+3)&~3,bn=(raw.length+3)&~3;
+    const bytes=new Uint8Array(28+jn+bn),view=new DataView(bytes.buffer);
+    [0x46546c67,2,bytes.length,jn,0x4e4f534a].forEach((v,i)=>view.setUint32(i*4,v,true));
+    bytes.fill(32,20,20+jn);bytes.set(json,20);
+    view.setUint32(20+jn,bn,true);view.setUint32(24+jn,0x004e4942,true);bytes.set(raw,28+jn);
+    let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const modelAnchor='const models=Object.fromEntries(Object.entries(DATA)';
+    const sceneAnchor='scene=L.placements.slice(1).map(p=>({...p}));';
+    if(!html.includes(modelAnchor)||!html.includes(sceneAnchor))throw Error('Incompatible scene');
+    replace(modelAnchor,'DATA.Q_RoofTest='+JSON.stringify(btoa(binary))+';\n'+modelAnchor);
+    replace(sceneAnchor,sceneAnchor+'scene.push({asset:"Q_RoofTest",x:-17,y:-23,z:.39,rot:0});');
+  } catch(e) { console.warn('Optional Gothic Village asset skipped:',e); }
   document.open();document.write(html);document.close();
  }catch(e){document.body.textContent='Ошибка запуска: '+e.message;}
 })();
