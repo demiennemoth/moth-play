@@ -9,10 +9,10 @@ import base64
 src=Path('hollow.js').read_text().replace('angle+t/52','18').replace('gate.onclick=open',"""gate.onclick=open
  window.sample=async id=>{await ensure(id);pick=id;return bounds[id]}
  window.testAction=action""")
-page.route('**/hollow.js',lambda route:route.fulfill(body=src,content_type='application/javascript'))
+page.route('**/hollow.js*',lambda route:route.fulfill(body=src,content_type='application/javascript'))
 import os
 page.goto(os.getenv('HOLLOW_URL','http://127.0.0.1:8765/midnight.html'))
-page.wait_for_function('!!window.sample',timeout=12000)
+page.wait_for_function('!!window.sample',timeout=90000)
 page.evaluate("document.querySelectorAll('dialog').forEach(d=>d.close());document.querySelector('#portal7').click()")
 page.set_viewport_size({'width':320,'height':480})
 Path(os.getenv('ICON_DIR','icons')).mkdir(exist_ok=True)

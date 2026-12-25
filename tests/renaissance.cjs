@@ -6,6 +6,7 @@ global.document={createElement:()=>({querySelector:()=>null}),body:{append(el){u
 require('../atelier.js')
 require('../estate-models.js')
 require('../living.js')
+require('../demienne.js')
 require('../hollow.js')
 const state={coins:30000,midnight:{dust:22,expansion:{models:['E01']},xp:321},worn:{head:'C01'}}
 let saved
@@ -111,3 +112,10 @@ assert.equal(h.bag.D06,oldUrns)
 act('tab2','plot2','itemP01','plant')
 assert.equal(h.plots[2].id,'P01')
 console.log('PASS room history, layout restore, chosen garden bed')
+const notes=Atelier.items.map(item=>Demienne.note(item.id))
+assert(notes.every(note=>typeof note==='string'&&note.length>10))
+assert.equal(new Set(notes).size,150)
+assert.equal(Demienne.pages.length,6)
+act('tab7','leaf5')
+assert(ui.innerHTML.includes('писать себе письмо'))
+console.log('PASS 150 object memories, six pages, final letter')

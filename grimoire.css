@@ -1,0 +1,76 @@
+/* Mourning silver, letterpress and ivory paper */
+#hollow,#mh-cover,#mh-panel{--silver:#d9d4cd;--ivory:#efe8d9;--brass:#d6cdbe;--glass:linear-gradient(112deg,#08070afc,#1b171efc,#0c0a0ffa);--ink:#121015}
+#hollow header,#hollow section,#mh-panel,#mh-cover[open],#app header,#app footer,#app #mh-nav,#app #needs{
+ background-color:#0c0b10;background-image:repeating-linear-gradient(124deg,#fff1 0,transparent 1px,transparent 6px),radial-gradient(ellipse at 50% 20%,#2b242b55,transparent 65%),linear-gradient(112deg,#07070a,#151318 50%,#08070c);
+ background-size:5px 5px,100% 100%,100% 100%;border-color:#938c88;color:#e3ddcf
+}
+#mh-cover[open],#mh-panel{
+ border-radius:3px;box-shadow:0 0 0 3px #09090c,0 0 0 4px #a29c95,inset 0 0 0 6px #0e0b0f,inset 0 0 0 7px #726b6e,0 18px 100px #000;
+}
+#mh-cover[open]{padding:34px 46px;gap:7px 34px;grid-template-columns:45% 1fr}
+#mh-cover[open] .cover-art{border-radius:48% 48% 6px 6px;max-height:68dvh;outline:1px solid #bfb2a0;box-shadow:0 0 0 9px #0f0d12,0 0 0 10px #696369;filter:sepia(.14)}
+#mh-cover[open] h2{color:#f4efe4;font-size:clamp(42px,7vw,72px);text-shadow:0 1px 15px #e8dece33}
+#mh-cover[open] h3,#mh-cover[open] small,#hollow .purse span,#hollow .locale b,#hollow b,#hollow .markers button,#hollow .markers button[data-h=loot],#hollow .markers button[data-h=door]{color:#e4ddd0}
+#mh-cover[open] .moon{height:44px;background:url(brooch.svg) center/contain no-repeat;font-size:0}
+#mh-cover[open] #living-start,#mh-cover[open] #mh-start,#mh-cover[open] #mh-lore,#hollow button,#mh-panel button,#app button{
+ color:#ede7df;background:linear-gradient(172deg,#29262d,#100e14 72%);border:1px solid #837d7c;border-radius:3px;
+}
+#mh-cover[open] #living-start,#hollow button:is(.lit,:focus-visible,:hover),#mh-panel button:hover,#hollow .atlas button.lit{
+ background:linear-gradient(#613240,#2b101e);border-color:#d6b6a6;color:#fff4df;box-shadow:inset 0 0 0 2px #160b0fc4
+}
+#mh-cover[open] #mh-lore{border-color:transparent;background:none;font-style:italic;text-decoration:underline;text-underline-offset:5px}
+#mh-cover::backdrop,#mh-panel::backdrop{background:radial-gradient(ellipse,#19161acc,#030304f5)}
+#hollow .engraving,#mh-cover .engraving{position:absolute;inset:0;pointer-events:none;z-index:2;display:block;--orn:clamp(64px,9vw,136px)}
+#hollow .engraving{inset:66px 5px 5px;box-shadow:inset 0 0 0 1px #999393,inset 0 0 0 4px #100f1188,inset 0 0 0 5px #92838977,inset 0 0 60px #060509ab}
+#hollow .engraving:after{content:'';position:absolute;inset:0 0 auto;height:50px;background:url(brooch.svg) center -15px/260px auto no-repeat;opacity:.94}
+.engraving i{position:absolute;width:var(--orn);aspect-ratio:1;background:url(lace.svg) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000)}
+.engraving i:nth-child(1){top:0;left:0}
+.engraving i:nth-child(2){right:0;top:0;transform:scaleX(-1)}
+.engraving i:nth-child(3){bottom:0;left:0;transform:scaleY(-1)}
+.engraving i:nth-child(4){bottom:0;right:0;transform:scale(-1)}
+#hollow.walking section{border:3px double #aba29a;border-radius:7px;background:var(--glass);box-shadow:0 0 0 3px #131015,0 8px 26px #000b;z-index:4}
+#hollow.walking nav.dock button{border-radius:2px;color:#e3dcd4}
+#hollow nav.dock button:is(:hover,.lit,:focus-visible){background:linear-gradient(#170f16,#602a3e);border-color:#bb9b8e}
+#hollow nav.dock button svg{filter:none}
+#hollow .markers button,#hollow.walking aside button,#hollow.walking output,#hollow header button{background:#0b0a10ed;border-color:#aaa29c;box-shadow:0 2px 6px #08080cb3;color:#ece3d6}
+#hollow.walking aside{z-index:3;right:18px}
+#hollow .markers button:after{border-top-color:#cec6bb}
+#hollow:not(.walking) section{border-top:3px double #a49b92}
+#hollow .tray button{border-radius:52px 52px 4px 4px;border:3px double #7c7572;background:radial-gradient(ellipse at 50% 29%,#332c34,#0b0a0f 69%)}
+#hollow .tray button.lit{border-color:#e4cfc3;background:radial-gradient(ellipse at 50% 29%,#5f293a,#0b0a0f 69%)}
+#hollow canvas.model-card,#mh-panel canvas.model-card{border-color:#a99e98;box-shadow:inset 0 0 0 3px #08070c,0 0 0 2px #423b40}
+#hollow .journal article,#hollow .atlas button{background:radial-gradient(ellipse at top,#2e2932,#09080b);border:3px double #928785}
+#hollow .journal article.current{outline-color:#a7978a;background:linear-gradient(#532637,#1c1018)}
+#hollow .caption{font:italic 16px/1.35 Georgia;margin:3px auto 8px;max-width:680px;color:#efe2c7}
+#hollow .caption:before{content:'❧ ';color:#b69a97}
+#hollow .letterleaf,#mh-panel .letterleaf{
+ position:relative;max-width:680px;margin:12px auto;padding:32px clamp(32px,8vw,82px);text-align:left;
+ background:radial-gradient(ellipse at center,#fbf3e2 10%,#ebdec9 69%,#b49d85),#e6d6b8;color:#281f20;
+ border:5px double #53443f;box-shadow:0 0 0 2px #c5b7a5,inset 0 0 32px #52342252,0 9px 24px #0009
+}
+.letterleaf:before,.letterleaf:after{content:'';position:absolute;pointer-events:none;inset:0;background:url(lace.svg) top left/74px auto no-repeat;filter:brightness(.28)}
+.letterleaf:after{transform:rotate(180deg)}
+#hollow .letterleaf small,#mh-panel .letterleaf small{display:block;color:#57443e;text-align:center;letter-spacing:2px;font:11px Georgia}
+#hollow .letterleaf h2,#mh-panel .letterleaf h2{font:italic 29px/1.15 Georgia;text-align:center;margin:10px auto;color:#301e25}
+#hollow .letterleaf p,#mh-panel .letterleaf p{color:#271e21;font:17px/1.5 Georgia;margin:12px auto}
+.letterleaf p:first-of-type:first-letter{font-size:2.1em;line-height:.7;color:#652637}
+.letterleaf em{display:block;text-align:right;font-size:20px;color:#632636}
+#hollow.reading section{height:calc(100% - 65px);padding-bottom:32px}
+#hollow .page-controls{position:sticky;bottom:-16px;background:#0a090ef5;padding:6px;z-index:1}
+#hollow .folio-title{margin:5px auto}
+#hollow .folio-title:before,#hollow .folio-title:after{border-color:#948d88}
+#hollow .portrait-name{font:italic 20px Georgia;letter-spacing:.5px}
+#hollow .byline{font-size:12px;letter-spacing:2px}
+#mh-panel .mh-card{background:#17141a;border:3px double #786c6b;box-shadow:none}
+@media(max-width:740px){
+ #mh-cover[open]{padding:24px 18px;gap:6px}
+ #mh-cover[open] .cover-art{width:72%;max-height:29dvh}
+ #mh-cover[open] .moon{display:block;height:24px;width:180px;flex-shrink:0}
+ #mh-cover[open] .engraving{--orn:62px}
+ #hollow .engraving{--orn:48px}
+ #hollow .engraving:after{background-size:160px;background-position:center -10px}
+ #hollow.walking aside{right:10px}
+ #hollow .letterleaf,#mh-panel .letterleaf{padding:27px 24px}
+ .letterleaf:before,.letterleaf:after{background-size:47px}
+ #hollow .letterleaf p,#mh-panel .letterleaf p{font-size:16px}
+}

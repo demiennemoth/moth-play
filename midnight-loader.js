@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MOTH: Midnight Hollow</title>');
-  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=9"><\/script><script src="model-cards.js?v=8"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=80"><\/script><script src="hollow.js?v=80"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-living80"><\/script></head>');
+  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=81"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=81"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-demienne81"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -78,6 +78,16 @@
     }
     color+=lamp*vec3(.41,.174,.046)*(1.+.065*sin(twilight*4.));
     color=mix(color,vec3(.092,.087,.164),farFog*.77);
+  }
+  outColor=vec4(pow(max(color`);
+  replace("outColor=vec4(pow(max(color",`if(surface!=7 && surface!=8 && weave==0.){
+    float grey=dot(color,vec3(.27,.62,.11));
+    float warmth=surface==9 ? .66 : .31;
+    vec3 ash=grey*vec3(.95,.91,1.08);
+    color=mix(ash,color,warmth);
+    color*=.93+.09*noise(local.xy*95.);
+    if(surface==3)color+=vec3(.13,.135,.16)*pow(1.-abs(dot(N,normalize(vec3(0.,.72,.69)))),3.);
+    if(surface==4)color+=.014*rim;
   }
   outColor=vec4(pow(max(color`);
   replace("in vec3 rawPos;","uniform float orbit;in vec3 rawPos;")

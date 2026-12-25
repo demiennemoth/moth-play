@@ -17,15 +17,26 @@ function model(k,i){
 const parts={}
 function shape(x,y,z,w,h,d,c,style=0,r=0){
  const p=parts[c]??={pos:[],norm:[],color:[16,8,0].map(b=>((palette[c]>>b&255)/255)**2).concat(1),surface:c===7?9:c===1?3:c===8?1:4}
- const N=style===1?4:10,H=style?1:6
+ const edge=(style===1||style===3)&&Math.min(w,h,d)>.105?Math.min(.022,.09*w,.09*d,.09*h):0
+ const N=style===1?(edge?8:4):10,H=edge?3:style?1:6
  function point(a,b){
  let t=a*2*PI/N+(style===1?PI/4:0),v=b/H,u=style===1?Math.SQRT2:style===2?1-v:style===3?1:sin(v*PI)
  let X=w*u*cos(t)/2,Y=h*(style?v-.5:-cos(v*PI)/2)
- return [x+X*cos(r)-Y*sin(r),y+X*sin(r)+Y*cos(r),z+d*u*sin(t)/2]}
+ let Z=d*u*sin(t)/2
+ if(edge){
+   const cap=b===0||b===H, inset=cap?edge*.75:0
+   Y=(b<2?-1:1)*(h/2-(cap?0:edge))
+   if(style===1){
+     const j=a%8
+     X=(j>=2&&j<=5?-1:1)*(w/2-inset-([1,2,5,6].includes(j)?edge:0))
+     Z=(j<4?1:-1)*(d/2-inset-([0,3,4,7].includes(j)?edge:0))
+   }else{X=(w/2-inset)*cos(t);Z=(d/2-inset)*sin(t)}
+ }
+ return [x+X*cos(r)-Y*sin(r),y+X*sin(r)+Y*cos(r),z+Z]}
  function tri(a,b,c){let [u,v,w]=b.map((t,j)=>t-a[j]),[l,m,n]=c.map((t,j)=>t-a[j]),q=[v*n-w*m,w*l-u*n,u*m-v*l],s=Math.hypot(...q);if(s<1e-9)return
  p.pos.push(...a,...b,...c);for(let j=0;j<3;j++)p.norm.push(...q.map(t=>t/s))}
  for(let a=0;a<N;a++){for(let b=0;b<H;b++){let A=point(a,b),B=point(a,b+1),C=point(a+1,b+1),D=point(a+1,b);tri(A,B,C);tri(A,C,D)}
- if(style)for(let b of [0,1])tri([x+(0.5-b)*h*sin(r),y+(b-.5)*h*cos(r),z],point(a+b,b),point(a+1-b,b))}
+ if(style)for(let b of [0,1])tri([x+(0.5-b)*h*sin(r),y+(b-.5)*h*cos(r),z],point(a+b,b*H),point(a+1-b,b*H))}
 }
 const o=shape,b=(x,y,w,h,c=1,r=0,z=0,d=.14)=>o(x,y,z,w,h,d,c,1,r),
 rod=(x,y,X,Y,c=1,w=.06,z=0)=>b((x+X)/2,(y+Y)/2,w,Math.hypot(X-x,Y-y),c,Math.atan2(x-X,Y-y),z),

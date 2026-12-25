@@ -40,7 +40,10 @@ window.ModelCards = (() => {
         vec3 N=normalize(n);
         float key=max(0.,dot(N,normalize(vec3(-.5,.85,.7))));
         float edge=pow(1.-abs(N.z),3.);
-        vec3 light=tint*(.48+.85*key)+vec3(.16,.12,.08)*edge;
+        float grey=dot(tint,vec3(.27,.62,.11));
+        vec3 base=mix(grey*vec3(.95,.91,1.08),tint,.41);
+        vec3 light=base*(.54+.92*key)+vec3(.14,.125,.14)*edge;
+        light+=vec3(.09,.08,.07)*pow(max(0.,dot(N,normalize(vec3(-.32,.42,1.)))),28.);
         color=vec4(sqrt(clamp(light,0.,1.)),1.);
       }`)
     gl.linkProgram(program)
