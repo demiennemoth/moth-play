@@ -1,0 +1,27 @@
+#hollow{position:fixed;inset:0;z-index:3000;pointer-events:none;color:#f4dfbb;font:16px Georgia,serif;--edge:#ae8654}
+#hollow>*{pointer-events:auto}
+body.roaming #app>*:not(#stage),body.roaming #stage>*:not(canvas),body.roaming #mh-atmosphere{visibility:hidden!important}
+body.roaming #stage{position:fixed!important;inset:0 0 34% 0!important;height:auto!important;width:100%!important;overflow:visible}
+body.roaming #canvas{width:100%;height:100%;touch-action:none}
+#hollow header,#hollow section{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#ffffff03 0 1px,transparent 1px 5px),radial-gradient(ellipse at top,#392637,#16131f 80%);border-block:3px double var(--edge);padding:6px 2vw}
+#hollow header{top:0;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px}
+#hollow section{bottom:0;height:35%;overflow:auto;text-align:center;padding-bottom:24px}
+#hollow nav{display:flex;overflow:auto;gap:5px;margin-bottom:6px;justify-content:safe center}
+#hollow button,#mh-nav #portal7{font:15px Georgia;color:#ffebc4;background:linear-gradient(#493244,#241b2a);border:1px solid #956f50;border-radius:12px 3px;padding:9px;margin:2px;white-space:nowrap;min-height:38px;cursor:pointer}
+#hollow button:hover,#hollow .lit{background:#713349;border-color:#fed388}
+#hollow button:disabled{opacity:.55}
+#hollow small{color:#d6b897;display:block;margin:6px}
+#hollow b{color:#f7d598;letter-spacing:1px}
+#hollow output{position:absolute;bottom:36%;left:50%;transform:translateX(-50%);background:#1b1124eb;padding:7px 16px;border:1px solid var(--edge);text-align:center;min-width:55%;animation:bloom .48s}
+#hollow output:empty{display:none}
+#hollow .tray{display:flex;overflow:auto;justify-content:safe center}
+#hollow .tray button{min-width:110px}
+#hollow canvas{display:block;margin:auto}
+@keyframes bloom{from{opacity:0;filter:brightness(4);transform:translateX(-50%) translateY(15px)}}
+#mh-nav:has(#portal7){grid-template-columns:repeat(7,1fr)}
+#mh-nav #portal7{padding:1px;min-width:0;font-size:13px}
+@media(max-width:600px){#mh-nav #portal7{font-size:10px}#hollow header{font-size:12px}#hollow button{font-size:14px;padding:7px}}
+#hollow img{border-radius:50% 50% 4px 4px;border:1px solid #ac8554}
+#hollow .tray button{font-size:13px}
+#hollow section{scrollbar-color:#916b49 #221726}
+@media(min-width:950px) and (min-height:560px){#app:not(.fitting)>#mh-nav:has(#portal7){grid-template-columns:1fr}}
