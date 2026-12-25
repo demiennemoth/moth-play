@@ -6,6 +6,7 @@ const catalog=[
 ['E03','Стол «Аббатство»','table',90,2.4,1.3],['E04','Стол «Алхимик»','table',100,2.4,1.3],
 ['E05','Шкаф «Архив»','wardrobe',120,2.1,1.7],['E06','Шкаф «Витраж»','wardrobe',140,2.1,1.7],
 ['E07','Кровать «Ноктюрн»','bed',160,3.2,4.6],['E08','Кровать «Склеп»','bed',180,3.2,4.6],
+['E11','Кресло «Ворон»','chair',95,1.8,1.5],['E12','Кресло «Терновник»','chair',110,1.8,1.5],['E13','Стол «Часовня»','table',125,2.4,1.3],['E14','Стол «Оракул»','table',145,2.4,1.3],['E15','Шкаф «Реликвии»','wardrobe',170,2.1,1.7],['E16','Шкаф «Лунный архив»','wardrobe',190,2.1,1.7],['E17','Кровать «Аббатиса»','bed',210,3.2,4.6],['E18','Кровать «Затмение»','bed',240,3.2,4.6],['E19','Ванна «Серебряная чаша»','bath',155,3,2],['E20','Ванна «Мраморная ночь»','bath',175,3,2],
 ['E09','Ванна «Лунный фарфор»','bath',110,3,2],['E10','Ванна «Обсидиан»','bath',130,3,2]];
 function mesh(id){const item=catalog.find(v=>v[0]===id);if(!item)return [];const [, ,type,,w,d]=item,alt=Number(id.slice(1))%2===0,cloth=alt?blue:velvet,parts=[];
 function box(x,y,z,a,h,b,color){const pos=[],norm=[];const faces=[[[1,0,0],[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]],[[-1,0,0],[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]],[[0,1,0],[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]],[[0,-1,0],[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]],[[0,0,1],[1,-1,1],[1,1,1],[-1,1,1],[-1,-1,1]],[[0,0,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]];for(const [n,...v] of faces)for(const i of [0,1,2,0,2,3]){pos.push(x+v[i][0]*a/2,y+v[i][1]*h/2,z+v[i][2]*b/2);norm.push(...n)}parts.push({pos:new Float32Array(pos),norm:new Float32Array(norm),idx:null,color,weave:0,surface:0})}
@@ -16,6 +17,11 @@ if(type==='table'){legs(1.05);box(0,1.1,0,w,.18,d,wood);box(0,1.21,0,w*.9,.05,d*
 if(type==='wardrobe'){legs(.18);box(0,1.65,0,w,3,d,wood);arch(-d*.43,3.1,w,.65);for(const x of [-w*.24,w*.24]){box(x,1.65,d*.51,w*.43,2.6,.08,alt?blue:wood);box(x,1.65,d*.57,.07,2.4,.05,silver);box(x*.22,1.45,d*.6,.09,.18,.1,silver)}}
 if(type==='bed'){legs(.35);box(0,.48,0,w,.35,d,wood);box(0,.75,0,w*.91,.3,d*.92,ivory);box(0,.94,d*.3,w*.92,.12,d*.4,cloth);arch(-d*.48,.6,w,2);arch(d*.48,.6,w,.65);for(const x of [-w*.23,w*.23])box(x,.98,-d*.3,w*.4,.22,.75,ivory);if(!alt)for(const x of [-w*.48,w*.48])for(const z of [-d*.48,d*.48])box(x,1.7,z,.12,3.4,.12,wood)}
 if(type==='bath'){legs(.25);const c=alt?wood:ivory;box(0,.35,0,w,.35,d,c);for(const x of [-w*.45,w*.45])box(x,.78,0,.22,.65,d,c);for(const z of [-d*.45,d*.45])box(0,.78,z,w,.65,.22,c);box(0,.72,0,w*.78,.04,d*.78,blue);box(-w*.35,1.2,-d*.38,.12,.55,.12,silver);box(-w*.35,1.45,-d*.25,.12,.12,.4,silver)}
+if(Number(id.slice(1))>=11){const gold=[.52,.34,.12,1];if(type==='chair'){for(const x of [-w*.42,w*.42]){box(x,2.1,-d*.42,.12,1.1,.12,silver);box(x,2.7,-d*.42,.23,.23,.23,gold)}for(let i=0;i<5;i++)box((i-2)*w/6,1.5,-d*.25,.06,.65,.06,gold)}
+if(type==='table'){for(const x of [-w*.42,w*.42])for(const z of [-d*.42,d*.42])box(x,.5,z,.24,.25,.24,gold);box(0,.35,0,w*.7,.12,.18,silver);if(alt)box(0,1.26,0,w*.25,.04,d*.85,cloth)}
+if(type==='wardrobe'){for(const x of [-w*.43,w*.43]){box(x,1.7,d*.56,.13,2.8,.13,silver);box(x,3.2,d*.56,.22,.25,.22,gold)}for(let i=0;i<3;i++)box(0,.7+i*.8,d*.61,.18,.18,.08,gold)}
+if(type==='bed'){for(const x of [-w*.48,w*.48])for(const z of [-d*.48,d*.48]){box(x,1.65,z,.14,3.3,.14,silver);box(x,3.35,z,.25,.2,.25,gold)}box(0,3.35,0,w,.12,d,wood);box(0,3.23,0,w*.95,.08,d*.95,cloth)}
+if(type==='bath'){for(const x of [-w*.48,w*.48])box(x,.99,0,.13,.12,d,silver);for(const z of [-d*.48,d*.48])box(0,.99,z,w,.12,.13,gold)}}
 return parts}
 return {catalog,mesh};
 })();
