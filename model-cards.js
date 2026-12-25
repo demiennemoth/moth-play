@@ -1,0 +1,162 @@
+// One WebGL surface for all visible cards. Inactive thumbnails retain their last frame.
+window.ModelCards = (() => {
+  const size = 180, meshes = new Map(), visible = new Set()
+  let gl, surface, program, view, tint, load, frame = 0, last = 0
+  function init() {
+    surface = document.createElement('canvas')
+    surface.width = surface.height = size
+    gl = surface.getContext('webgl2', {alpha:true, antialias:true})
+    if (!gl) return
+    program = gl.createProgram()
+    function compile(type, source) {
+      const shader = gl.createShader(type)
+      gl.shaderSource(shader, '#version 300 es\n'+source)
+      gl.compileShader(shader)
+      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
+      gl.attachShader(program,shader)
+      gl.deleteShader(shader)
+    }
+    compile(gl.VERTEX_SHADER,`
+      layout(location=0) in vec3 position;
+      layout(location=1) in vec3 normal;
+      uniform vec4 view;
+      out vec3 n;
+      vec3 rotate(vec3 p){
+        vec2 xz=mat2(view.x,-view.y,view.y,view.x)*p.xz;
+        vec2 yz=mat2(view.z,view.w,-view.w,view.z)*vec2(p.y,xz.y);
+        return vec3(xz.x,yz);
+      }
+      void main(){
+        vec3 p=rotate(position);
+        gl_Position=vec4(p.xy,-p.z*.5,1.);
+        n=rotate(normal);
+      }`)
+    compile(gl.FRAGMENT_SHADER,`
+      precision highp float;
+      in vec3 n;
+      uniform vec3 tint;
+      out vec4 color;
+      void main(){
+        vec3 N=normalize(n);
+        float key=max(0.,dot(N,normalize(vec3(-.5,.85,.7))));
+        float edge=pow(1.-abs(N.z),3.);
+        vec3 light=tint*(.48+.85*key)+vec3(.16,.12,.08)*edge;
+        color=vec4(sqrt(clamp(light,0.,1.)),1.);
+      }`)
+    gl.linkProgram(program)
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
+    gl.useProgram(program)
+    view = gl.getUniformLocation(program,'view')
+    tint = gl.getUniformLocation(program,'tint')
+    gl.enable(gl.DEPTH_TEST)
+    surface.addEventListener('webglcontextlost',e=>e.preventDefault())
+    surface.addEventListener('webglcontextrestored',()=>{
+      meshes.clear()
+      surface = gl = null
+      visible.forEach(prepare)
+    })
+  }
+  function upload(parts) {
+    const min=[Infinity,Infinity,Infinity], max=min.map(v=>-v)
+    for (const p of parts) p.pos.forEach((v,i)=>{
+      const j=i%3
+      min[j]=Math.min(min[j],v)
+      max[j]=Math.max(max[j],v)
+    })
+    const center=min.map((v,i)=>(v+max[i])/2)
+    let radius=0
+    for(const {pos} of parts) for(let j=0;j<pos.length;j+=3)
+      radius=Math.max(radius,Math.hypot(pos[j]-center[0],pos[j+1]-center[1],pos[j+2]-center[2]))
+    return parts.map(({pos,norm,idx,color})=>{
+      const vao=gl.createVertexArray()
+      gl.bindVertexArray(vao)
+      function buffer(target,data){
+        gl.bindBuffer(target,gl.createBuffer())
+        gl.bufferData(target,data,gl.STATIC_DRAW)
+      }
+      const vertices=pos.map((v,i)=>(v-center[i%3])*.95/radius)
+      ;[vertices,norm].forEach((data,j)=>{
+        buffer(gl.ARRAY_BUFFER,data)
+        gl.enableVertexAttribArray(j)
+        gl.vertexAttribPointer(j,3,gl.FLOAT,false,0,0)
+      })
+      if(idx)buffer(gl.ELEMENT_ARRAY_BUFFER,idx)
+      return {vao,color,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
+    })
+  }
+  function paint(c) {
+    const mesh=meshes.get(c.dataset.model)
+    if(!mesh||gl.isContextLost())return
+    const a=c.rotation
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+    gl.uniform4f(view,Math.cos(a),Math.sin(a),.92,.392)
+    for(const p of mesh){
+      gl.bindVertexArray(p.vao)
+      gl.uniform3f(tint,...p.color.slice(0,3))
+      if(p.type)gl.drawElements(gl.TRIANGLES,p.count,p.type,0)
+      else gl.drawArrays(gl.TRIANGLES,0,p.count)
+    }
+    const ctx=c.getContext('2d')
+    ctx.clearRect(0,0,size,size)
+    ctx.drawImage(surface,0,0)
+    c.classList.add('rendered')
+  }
+  function animate(t){
+    frame=0
+    if(t-last>=50){
+      last=t
+      for(const c of visible)if(c.spin){c.rotation+=.055;paint(c)}
+    }
+    if([...visible].some(c=>c.spin))frame=requestAnimationFrame(animate)
+  }
+  async function prepare(c){
+    const id=c.dataset.model
+    if(!surface)init()
+    if(!gl)return
+    if(!meshes.has(id)){
+      const parts=id.startsWith('E')?EstateModels.mesh(id):await load(id)
+      if(!parts?.length||!visible.has(c))return
+      if(!meshes.has(id))meshes.set(id,upload(parts))
+    }
+    paint(c)
+  }
+  let observer
+  function mount(root,source){
+    if(source)load=source
+    if(!window.IntersectionObserver)return
+    if(!observer)observer=new IntersectionObserver(entries=>{
+      for(const {target:c,isIntersecting} of entries){
+        if(isIntersecting&&c.isConnected){visible.add(c);prepare(c)}
+        else{visible.delete(c);c.spin=false;if(!c.isConnected)observer.unobserve(c)}
+      }
+    })
+    for(const c of visible)if(!c.isConnected)visible.delete(c)
+    for(const c of root.querySelectorAll('canvas[data-model]')){
+      if(c.rotation!=null)continue
+      c.rotation=-.38
+      observer.observe(c)
+      c.onpointerenter=e=>{
+        if(e.pointerType==='mouse'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          c.spin=true
+          if(!frame)frame=requestAnimationFrame(animate)
+        }
+      }
+      c.onpointerleave=()=>{c.spin=false}
+      c.onpointerdown=e=>{
+        c.spin=false
+        c.start=e.clientX
+        c.base=c.rotation
+        c.dragged=false
+        c.setPointerCapture(e.pointerId)
+      }
+      c.onpointermove=e=>{
+        if(!c.hasPointerCapture(e.pointerId))return
+        const dx=e.clientX-c.start
+        if(Math.abs(dx)>4)c.dragged=true
+        if(c.dragged){c.rotation=c.base+dx*.034;paint(c)}
+      }
+      c.onclick=e=>{if(c.dragged){e.stopPropagation();c.dragged=false}}
+    }
+  }
+  return {mount}
+})()

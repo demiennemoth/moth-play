@@ -39,7 +39,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(pending[id])return pending[id]
  const a=lookup[id]
  if(a.k)return install(id,model(a.k,a.i))
- pending[id]=fetch('gothic/'+id+'.glb').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>install(id,g.loadGLB(new Uint8Array(b)))).catch(()=>{msg='Ошибка загрузки '+id;delete pending[id];if(active)render()})
+ pending[id]=fetch('gothic/'+id+'.glb').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>install(id,g.loadGLB(new Uint8Array(b)))).catch(()=>{msg='Ошибка загрузки '+id;delete pending[id];if(active&&pick===id){pick=null;render()}})
  return pending[id]
  }
  // Reuse a single mesh for each finish.
@@ -100,6 +100,9 @@ window.Hollow=function(g,m,nav,dialog){
  const button=(a,n,d=false,on=false)=>'<button data-h="'+a+'" '+(d?'disabled':'')+' class="'+(on?'lit':'')+'">'+n+'</button>'
  const tabs=['Карта','Дом','Сад','Соседи','Лавка','Альбом','Оракул']
  const rarity=['Обычный','Редкий','Чудесный']
+ function portrait(id){
+ return '<canvas class="model-card" width="180" height="180" data-model="'+id+'" title="Потяните, чтобы повернуть" style="--still:url(icons/'+id+'.webp)"></canvas>'
+ }
  function render(){
  let body='',b=button,a=lookup[pick],list=group(cat),scene=h.rooms[room]
  if(edit)body='Коснитесь пола для установки · '+lookup[edit.id].name+' '+b('spin','↻ '+edit.rot+'°')+b('cancel','Отмена')
@@ -108,7 +111,7 @@ window.Hollow=function(g,m,nav,dialog){
  else if(tab===2)body=farm(b)
  else if(tab===3){
  let i=npc,l=lives[i],f=h.friends[i]||0,gift=at(2,i),name=at(6,i).name
- body='<nav>'+lives.map((_,j)=>b('npc'+j,at(6,j).name,false,i===j)).join('')+'</nav><b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0))+'</b> · '+places[homes[i]]+' · '+(shift()?jobs[i]:'Вечерняя прогулка')+'<br>«'+l[f>=2?2:1]+'»<br>'+b('visit','Навестить')+b('talk','Поговорить')+b('gift','Подарок · '+gift.name+' × '+count(gift.id))+b('order',f===0?'Познакомиться':f===1?'Заказ · урожай × 2':f===2?'Заказ · чай':'Дружба · '+at(7,i).name,f>=3)
+ body='<nav>'+lives.map((_,j)=>b('npc'+j,portrait(at(6,j).id)+at(6,j).name,false,i===j)).join('')+'</nav><b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0))+'</b> · '+places[homes[i]]+' · '+(shift()?jobs[i]:'Вечерняя прогулка')+'<br>«'+l[f>=2?2:1]+'»<br>'+b('visit','Навестить')+b('talk','Поговорить')+b('gift','Подарок · '+gift.name+' × '+count(gift.id))+b('order',f===0?'Познакомиться':f===1?'Заказ · урожай × 2':f===2?'Заказ · чай':'Дружба · '+at(7,i).name,f>=3)
  }else{
  const draw=tab===6
  body='<nav>'+groups.map((n,j)=>b('cat'+j,n,draw&&j===6,j===cat)).join('')+'</nav>'
@@ -127,10 +130,11 @@ window.Hollow=function(g,m,nav,dialog){
  if(a.k===2&&count(pick))body+=b('plant','Посадить')
  body+=b('cancel','Закрыть')
  }
- body+='<div class="tray">'+list.filter(v=>tab!==5||!filter||(filter===1?count(v.id):!h.seen[v.id])).map(v=>b('item'+v.id,'<img width="74" height="74" loading="lazy" src="icons/'+v.id+'.webp"><br>'+v.id+' '+['◇','✦','♛'][v.tier]+'<br>'+v.name+'<br>'+(v.k===6?places[homes[v.i]]:v.price+' ☽ · ×'+count(v.id)),false,v===a)).join('')+'</div>'
+ body+='<div class="tray">'+list.filter(v=>tab!==5||!filter||(filter===1?count(v.id):!h.seen[v.id])).map(v=>b('item'+v.id,portrait(v.id)+v.id+' '+['◇','✦','♛'][v.tier]+'<br>'+v.name+'<br>'+(v.k===6?places[homes[v.i]]:v.price+' ☽ · ×'+count(v.id)),false,v===a)).join('')+'</div>'
  }
  const scroll=ui.querySelector('.tray')?.scrollLeft||0
  ui.innerHTML='<header><b>☾ '+places[place]+'</b><span>'+s.coins+' ☽ · '+m.dust+' ✧</span>'+b('exit','Вернуться')+'</header><output>'+msg+'</output><section><nav>'+tabs.map((n,j)=>b('tab'+j,n,false,j===tab)).join('')+'</nav>'+body+'</section>'
+ window.ModelCards?.mount(ui,async id=>{await ensure(id);return cache[id]})
  if(ui.querySelector('.tray'))ui.querySelector('.tray').scrollLeft=scroll
  }
  function farm(b){

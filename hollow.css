@@ -25,3 +25,19 @@ body.roaming #canvas{width:100%;height:100%;touch-action:none}
 #hollow .tray button{font-size:13px}
 #hollow section{scrollbar-color:#916b49 #221726}
 @media(min-width:950px) and (min-height:560px){#app:not(.fitting)>#mh-nav:has(#portal7){grid-template-columns:1fr}}
+#mh-panel canvas.model-card,#hollow canvas.model-card {
+ display:block;width:94px;height:94px;margin:0 auto 5px;
+ background:var(--still,none) center/cover,radial-gradient(ellipse at 50% 80%,#584056,#171526 72%);
+ border:1px solid #ba955e;border-radius:48px 48px 7px 7px;
+ box-shadow:inset 0 0 0 3px #120f1c,0 3px 8px #120a16;
+ cursor:grab;touch-action:pan-y;
+}
+#hollow canvas.model-card.rendered{--still:none!important}
+#mh-panel canvas.model-card{width:128px;height:128px;border-radius:64px 64px 9px 9px}
+#mh-panel .mh-card:has(.model-card) .mh-icon{display:none}
+#hollow nav canvas.model-card{width:65px;height:65px}
+#hollow .model-card:active,#mh-panel .model-card:active{cursor:grabbing;border-color:#ffe8a6}
+#hollow section:has(.model-card){height:clamp(35%,310px,56%)}
+@media(max-width:600px){#hollow canvas.model-card{width:78px;height:78px}}
+body.roaming:has(#hollow .model-card) #stage{bottom:clamp(35%,310px,56%)!important}
+#hollow:has(.model-card) output{bottom:calc(clamp(35%,310px,56%) + 6px)}
