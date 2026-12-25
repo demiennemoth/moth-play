@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MOTH: Midnight Hollow</title>');
-  replace('</head>','<link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><script src="midnight.js?v=0.6"><\/script></head>');
+  replace('</head>','<link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><script src="midnight.js?v=0.6"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
   replace("mood:'Настроение'};","mood:'Настроение',bond:'Доверие'};");
