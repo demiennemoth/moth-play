@@ -6,8 +6,9 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MOTH: Midnight Hollow</title>');
-  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=9"><\/script><script src="model-cards.js?v=8"><\/script><script src="hollow.js?v=9"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-paths9"><\/script></head>');
+  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=9"><\/script><script src="model-cards.js?v=8"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=80"><\/script><script src="hollow.js?v=80"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-living80"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
+  replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
   replace("mood:'Настроение'};","mood:'Настроение',bond:'Доверие'};");
   replace('mood:3};','mood:3,bond:0};');
@@ -46,7 +47,7 @@
    color*=.58+.21*cos(x*38.)+.09*grain;
    if(a<.87&&y>.5)color=vec3(.12,.21,.4)+vec3(.24,.02,.08)*sin(y*4.)-vec3(.11)*step(.82,cos((y+x)*9.)*cos((y-x)*9.));
  }`);
-  replace("in vec3 world,normal,local;", "in vec3 world,normal,local; uniform vec2 uCenter;")
+  replace("in vec3 world,normal,local;", "in vec3 world,normal,local; uniform vec2 uCenter; uniform float twilight;")
   replace("outColor=vec4(pow(max(color",`if(room<0.){
     vec2 p=vec2(world.x,-world.z);
     vec2 q=mod(p+vec2(9.,8.),vec2(18.,16.))-vec2(9.,8.);
@@ -64,20 +65,35 @@
       color=mix(vec3(.019,.059,.063)*(.45+moss)+vec3(.021,.005,.033)*grain,stone,road);
       color+=vec3(.18,.115,.056)*(1.-smoothstep(.012,.065,abs(length(q)-3.03)));
       color+=vec3(.049,.04,.075)*exp(-dot(q,q)*.24);
+      vec2 lake=(p-vec2(-21.7,-19.7))/vec2(2.85,1.93);
+      float bank=length(lake)+.04*noise(p*2.);
+      if(bank<1.){
+        float wave=sin(p.y*35.+sin(p.x*3.)+twilight*2.);
+        color=vec3(.018,.056,.136)+vec3(.21,.31,.43)*smoothstep(.72,1.,wave)*exp(-lake.x*lake.x*6.);
+        color+=vec3(.09,.17,.18)*smoothstep(.84,1.,bank);
+      }
+      vec2 grove=vec2(abs(q.x)-4.5,q.y-4.8);
+      color*=1.-.53*exp(-dot(grove,grove)*.44);
       color*=1.-.6*exp(-dot(p-uCenter+vec2(0.,1.15),p-uCenter+vec2(0.,1.15))*2.4);
     }
-    color+=lamp*vec3(.41,.174,.046);
+    color+=lamp*vec3(.41,.174,.046)*(1.+.065*sin(twilight*4.));
     color=mix(color,vec3(.092,.087,.164),farFog*.77);
   }
   outColor=vec4(pow(max(color`);
+  replace("in vec3 rawPos;","uniform float orbit;in vec3 rawPos;")
+  replace("gl_Position=vec4(x/uHalf.x", "float ox=x; x=ox*cos(orbit)-z*sin(orbit);z=ox*sin(orbit)+z*cos(orbit);gl_Position=vec4(x/uHalf.x")
+  replace("const name=animation(),time=", "const name=L.clips[window.hollowMotion]?window.hollowMotion:animation(),time=")
   replace("if(fitting){res=88;",`if(window.hollowFrame && gl){
     const W=Math.max(7,5*c.width/c.height), H=W*c.height/c.width;
     gl.uniform2f(u.uCenter,0,1.3);gl.uniform2f(u.uHalf,W,H);
     gl.uniform1f(u.uSin,.72);gl.uniform1f(u.uCos,.694);
     gl.uniform1f(u.room,0);
     let composite=false;
-    window.hollowFrame(draw,actor,W,H,ts,(size,height,x,z,outdoors)=>{
-      if(outdoors){
+    const twilight=u.twilight??=gl.getUniformLocation(prog,'twilight')
+    gl.uniform1f(twilight,ts/1000);
+    const orbit=u.orbit??=gl.getUniformLocation(prog,'orbit');
+    window.hollowFrame(draw,actor,W,H,ts,(size,height,x,z,outdoors,rotation=0)=>{
+      if(outdoors){gl.uniform1f(orbit,rotation);
         gl.uniform2f(u.uHalf,size,height);gl.uniform2f(u.uCenter,x,z);
         gl.uniform1f(u.room,-1);return
       }
@@ -95,6 +111,8 @@
       composite=true;
     });
     if(composite)copyLayer(1,2,gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(orbit,0);
+    if(window.scenePhoto){window.scenePhoto();window.scenePhoto=null}
     requestAnimationFrame(frame);return
   }if(fitting){res=88;`);
   document.open();document.write(html);document.close();

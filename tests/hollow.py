@@ -59,7 +59,7 @@ snap('hall')
 page.reload()
 enter()
 assert len(hollow()['rooms'][0])==2
-actions('tab1','take0')
+actions('tab1','inspect0','take0')
 assert hollow()['bag']['D06']==2
 actions('tab2','plot0','itemP01','plant','plot0')
 assert hollow()['plots'][0]['wet']

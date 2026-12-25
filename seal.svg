@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="86" fill="#17101d"/>
+<g fill="none" stroke="#dcaf68" stroke-width="8">
+<circle cx="256" cy="256" r="220"/><circle cx="256" cy="256" r="207" stroke-width="2"/>
+<path id="wing" fill="#6d2344" d="M253 227Q48 62 89 205Q98 269 201 276Q108 326 172 365Q238 388 253 272Z"/>
+<use href="#wing" transform="translate(512 0) scale(-1 1)"/>
+<path d="M256 319V209Q256 168 208 145M256 209Q256 168 304 145"/>
+<circle cx="159" cy="209" r="24"/><circle cx="353" cy="209" r="24"/>
+</g></svg>

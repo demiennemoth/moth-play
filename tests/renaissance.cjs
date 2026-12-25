@@ -5,6 +5,7 @@ let ui,gate
 global.document={createElement:()=>({querySelector:()=>null}),body:{append(el){ui=el},classList:{add(){},remove(){}}}}
 require('../atelier.js')
 require('../estate-models.js')
+require('../living.js')
 require('../hollow.js')
 const state={coins:30000,midnight:{dust:22,expansion:{models:['E01']},xp:321},worn:{head:'C01'}}
 let saved
@@ -59,3 +60,54 @@ for(let round=0;round<2;round++){
  assert.equal(h.bag.C05,beforeLights+1)
 }
 console.log('PASS four altars, one-time reward')
+const route=Living.route(0,0,6,0,[[3,0,1.3]],()=>true)
+assert(route.length>1)
+assert.deepEqual(route.at(-1),[6,0])
+const clock=Date.now
+let time=clock()
+Date.now=()=>time
+let tick=200000
+function venue(id){
+ act('tab0','go'+id,'door')
+ for(let j=0;j<48;j++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{})
+ assert(ui.innerHTML.includes('data-h="work"'),id)
+}
+h.stock=12;h.feed=2;h.honey=4
+venue(2);act('work','back','tab7','read','read')
+assert.equal(h.life.chapter,2)
+venue(3);act('bake','serve')
+venue(5);act('work')
+venue(6);act('work')
+venue(7);act('work')
+venue(8);act('work','back','tab7','read','read')
+assert.equal(h.life.chapter,4)
+venue(4);act('work','back','tab7','read')
+assert.equal(h.life.chapter,5)
+venue(9);act('work');time+=2200;act('reel')
+venue(10);act('work');time+=2000;act('reel')
+assert.equal(h.life.fish,1)
+venue(11);act('work')
+assert.equal(h.life.perfume,1)
+venue(12);act('thread','thread')
+assert.equal(h.life.silk,2)
+venue(13);act('work')
+const start=state.coins
+act('tab6','cat1','ten')
+assert.equal(state.coins,start-200)
+assert(h.history.slice(0,10).some(id=>Atelier.items.find(a=>a.id===id).tier===2))
+Date.now=clock
+console.log('PASS obstacle routing, 12 venues, 5 chapters, fishing, crafting, multi-draw')
+act('tab1')
+h.rooms[0]=[{id:'D06',x:1,y:2,rot:0,up:.14}]
+const oldUrns=h.bag.D06
+act('saveplan','take0')
+assert.equal(h.bag.D06,oldUrns+1)
+act('undo')
+assert.equal(h.bag.D06,oldUrns)
+assert.equal(h.rooms[0].length,1)
+act('redo','applyplan')
+assert.equal(h.rooms[0].length,1)
+assert.equal(h.bag.D06,oldUrns)
+act('tab2','plot2','itemP01','plant')
+assert.equal(h.plots[2].id,'P01')
+console.log('PASS room history, layout restore, chosen garden bed')
