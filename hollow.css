@@ -41,3 +41,46 @@ body.roaming #canvas{width:100%;height:100%;touch-action:none}
 @media(max-width:600px){#hollow canvas.model-card{width:78px;height:78px}}
 body.roaming:has(#hollow .model-card) #stage{bottom:clamp(35%,310px,56%)!important}
 #hollow:has(.model-card) output{bottom:calc(clamp(35%,310px,56%) + 6px)}
+/* Travelling HUD */
+#hollow{--gold:#c7a46d;--ink:#120f1c;--ruby:#65233b;--panel:linear-gradient(100deg,#100e19f7,#291b2df7 52%,#100e19f7)}
+#hollow header,#hollow section{background:var(--panel);border-color:#95764e;box-shadow:0 0 22px #090711aa}
+#hollow header{padding:4px max(12px,env(safe-area-inset-left));height:56px;flex-wrap:nowrap}
+#hollow header b{font-variant:small-caps;font-size:19px}
+#hollow button{border:1px solid #795e48;background:linear-gradient(#392839,#1c1624);border-radius:16px 3px;color:#f5e1b9;padding:9px 13px;transition:background .18s,border-color .18s}
+#hollow button:is(:hover,:focus-visible,.lit){border-color:#edc785;background:linear-gradient(#742940,#39182b)}
+#hollow nav{margin:0 auto 6px;max-width:100%;gap:3px}
+#hollow nav i{font:20px Georgia;color:#e5bc7b;margin-right:6px;vertical-align:middle}
+body.roaming:has(.walking) #stage{bottom:72px!important}
+#hollow.walking section{height:74px;padding:6px 1vw;overflow:hidden}
+#hollow.walking nav{justify-content:center}
+#hollow.walking nav button{min-height:54px;min-width:0;flex:0 1 124px;font-size:16px}
+#hollow.walking output{bottom:88px;min-width:0;white-space:nowrap;pointer-events:none}
+#hollow .markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#hollow .markers button{position:absolute;left:0;top:0;pointer-events:auto;background:#140f1de8;color:#ffe4a3;border:1px solid #b3986b;border-radius:20px;padding:5px 13px;min-height:30px;font-size:14px;box-shadow:0 3px 8px #0007}
+#hollow .markers button:after{content:"";position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#ceb788}
+#hollow aside{position:absolute;right:10px;bottom:94px;display:grid}
+#hollow aside button{border-radius:50%;width:40px;height:40px;padding:0;font:22px Georgia}
+#hollow.walking:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,#100b20aa 99%)}
+#hollow .conversation{max-width:660px;margin:6px auto;line-height:1.55;font-size:18px}
+#hollow .conversation div{margin-top:12px}
+#hollow .atlas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:auto;max-width:850px;background:linear-gradient(90deg,transparent 11%,#786449 12% 88%,transparent 89%) center/100% 1px no-repeat}
+#hollow .atlas button{min-width:0;white-space:normal;min-height:62px;background:radial-gradient(ellipse at top,#402a41,#1a1323);border:1px solid #95764e}
+#hollow .atlas button.lit{background:var(--ruby)}
+#hollow .atlas small{margin:4px 0 0}
+#hollow.mapping section{height:min(68%,390px)}
+#hollow.mapping output{bottom:min(69%,400px)}
+@media(max-width:680px){
+ #hollow header b{font-size:14px;letter-spacing:0}
+ #hollow header{font-size:12px;gap:3px;padding-inline:7px}
+ #hollow button{font-size:14px;padding:8px}
+ #hollow.walking nav{gap:0}
+ #hollow.walking nav button{margin:1px;font-size:12px;padding:3px 0;flex:1}
+ #hollow nav i{display:block;margin:0 0 3px}
+ #hollow .atlas{gap:0}
+ #hollow .atlas button{font-size:12px;overflow-wrap:anywhere;padding:4px 2px}
+ #hollow .markers button{font-size:12px;padding:4px 8px}
+ #hollow .conversation{font-size:16px}
+}
+#hollow.walking output{white-space:normal;width:max-content;max-width:80%;font-size:14px;border-radius:12px 3px}
+#hollow.speaking section{padding-top:10px;background:linear-gradient(90deg,#0d0a15,#301d31 50%,#0d0a15)}
+#hollow.speaking b:before,#hollow.speaking b:after{content:" ❧ ";color:#ae875c}

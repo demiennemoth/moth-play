@@ -27,10 +27,19 @@ def actions(*keys):
 def tap():
  page.locator('#canvas').click(position={'x':243,'y':242})
 enter()
-act('go2')
-actions('find','go4','find','go2')
+def loot():
+ page.wait_for_selector('[data-h=loot]')
+ page.locator('[data-h=loot]').evaluate('b=>b.click()')
+ page.wait_for_function("document.querySelector('#hollow output').innerText.includes('✧')")
+loot()
+actions('tab0','go4')
+loot()
+actions('tab0','go2')
 snap('world')
-actions('tab3','talk')
+page.wait_for_selector('[data-h=meet0]')
+page.locator('[data-h=meet0]').evaluate('b=>b.click()')
+page.wait_for_selector('.conversation')
+actions('back')
 assert hollow()['friends']['0']==1
 actions('tab4','itemG01')
 page.wait_for_timeout(800)

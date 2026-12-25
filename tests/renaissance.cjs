@@ -29,7 +29,9 @@ assert.equal(Atelier.items.find(a=>a.id===h.history[0]).tier,2)
 assert.equal(state.midnight.dust,dust+16)
 h.stock=20;h.tea=10
 for(let i=0;i<10;i++){
- act('tab3','npc'+i,'visit','talk','order','order')
+ act('tab0','go'+[2,2,5,3,4,8,6,3,7,9][i],'meet'+i)
+ for(let t=0;t<45;t++)window.hollowFrame(()=>{},()=>{},8,6,performance.now()+i*2500+t*50,()=>{})
+ act('order','order')
  assert.equal(h.friends[i],3)
  assert(h.bag['C'+String(i+1).padStart(2,'0')])
 }
@@ -47,3 +49,13 @@ assert.equal(JSON.parse(saved).midnight.xp,321)
 assert.deepEqual(JSON.parse(saved).midnight.expansion.models,['E01'])
 assert.equal(JSON.parse(saved).worn.head,'C01')
 console.log('PASS geometry, legacy fields, pity and duplicates, all neighbor orders, buildings, automatic watering, tea and alchemy')
+const beforeLights=h.bag.C05||0
+for(let round=0;round<2;round++){
+ for(let i=10;i<14;i++){
+  act('tab0','go'+i,'loot')
+  for(let t=0;t<25;t++)window.hollowFrame(()=>{},()=>{},8,6,30000+round*8000+i*1500+t*50,()=>{})
+ }
+ assert.equal(Object.keys(h.lights).length,4)
+ assert.equal(h.bag.C05,beforeLights+1)
+}
+console.log('PASS four altars, one-time reward')

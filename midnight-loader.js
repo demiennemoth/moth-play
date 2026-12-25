@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MOTH: Midnight Hollow</title>');
-  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=8"><script src="atelier.js"><\/script><script src="model-cards.js?v=8"><\/script><script src="hollow.js?v=8"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-cards8"><\/script></head>');
+  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=9"><\/script><script src="model-cards.js?v=8"><\/script><script src="hollow.js?v=9"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-paths9"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
   replace("mood:'Настроение'};","mood:'Настроение',bond:'Доверие'};");
@@ -46,16 +46,55 @@
    color*=.58+.21*cos(x*38.)+.09*grain;
    if(a<.87&&y>.5)color=vec3(.12,.21,.4)+vec3(.24,.02,.08)*sin(y*4.)-vec3(.11)*step(.82,cos((y+x)*9.)*cos((y-x)*9.));
  }`);
+  replace("in vec3 world,normal,local;", "in vec3 world,normal,local; uniform vec2 uCenter;")
+  replace("outColor=vec4(pow(max(color",`if(room<0.){
+    vec2 p=vec2(world.x,-world.z);
+    vec2 q=mod(p+vec2(9.,8.),vec2(18.,16.))-vec2(9.,8.);
+    float farFog=smoothstep(2.,13.,p.y-uCenter.y);
+    float lamp=exp(-length(vec2(abs(q.x)-4.6,q.y-1.6))*.78);
+    if(surface==13){
+      float moss=noise(p*2.)*.55+noise(p*.6)*.45;
+      vec2 cobble=p*vec2(1.34,2.1);
+      cobble.x+=.5*mod(floor(cobble.y),2.);
+      vec2 gap=abs(fract(cobble)-.5);
+      float seam=smoothstep(.395,.49,max(gap.x,gap.y));
+      float dist=min(min(abs(q.x),abs(q.y)),length(q)-2.15);
+      float road=1.-smoothstep(1.15,1.58,dist+.55*(moss-.5));
+      vec3 stone=vec3(.118,.108,.16)*(.59+.44*hash(floor(cobble))-.38*seam+.22*grain);
+      color=mix(vec3(.019,.059,.063)*(.45+moss)+vec3(.021,.005,.033)*grain,stone,road);
+      color+=vec3(.18,.115,.056)*(1.-smoothstep(.012,.065,abs(length(q)-3.03)));
+      color+=vec3(.049,.04,.075)*exp(-dot(q,q)*.24);
+      color*=1.-.6*exp(-dot(p-uCenter+vec2(0.,1.15),p-uCenter+vec2(0.,1.15))*2.4);
+    }
+    color+=lamp*vec3(.41,.174,.046);
+    color=mix(color,vec3(.092,.087,.164),farFog*.77);
+  }
+  outColor=vec4(pow(max(color`);
   replace("if(fitting){res=88;",`if(window.hollowFrame && gl){
     const W=Math.max(7,5*c.width/c.height), H=W*c.height/c.width;
     gl.uniform2f(u.uCenter,0,1.3);gl.uniform2f(u.uHalf,W,H);
     gl.uniform1f(u.uSin,.72);gl.uniform1f(u.uCos,.694);
     gl.uniform1f(u.room,0);
-    window.hollowFrame(draw,actor,W,H,ts,(size,height)=>{
+    let composite=false;
+    window.hollowFrame(draw,actor,W,H,ts,(size,height,x,z,outdoors)=>{
+      if(outdoors){
+        gl.uniform2f(u.uHalf,size,height);gl.uniform2f(u.uCenter,x,z);
+        gl.uniform1f(u.room,-1);return
+      }
       const hy=Math.max(size,size*c.height/c.width)*.84;
       gl.uniform2f(u.uHalf,hy*c.width/c.height,hy);
       gl.uniform2f(u.uCenter,0,height*.48);
+    },(stamp,paint)=>{
+      if(c.width*c.height>2500000||!allocateLayers()){paint();return}
+      if(layerKey!==stamp){
+        gl.bindFramebuffer(gl.FRAMEBUFFER,layers.frames[0]);
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        paint();layerKey=stamp;
+      }
+      copyLayer(0,1,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      composite=true;
     });
+    if(composite)copyLayer(1,2,gl.COLOR_BUFFER_BIT);
     requestAnimationFrame(frame);return
   }if(fitting){res=88;`);
   document.open();document.write(html);document.close();
