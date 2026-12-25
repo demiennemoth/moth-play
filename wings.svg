@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="none">
+<defs>
+<linearGradient id="v" x2="1" y2=".08"><stop stop-color="#070509"/><stop offset=".25" stop-color="#411323"/><stop offset=".44" stop-color="#84354a"/><stop offset=".58" stop-color="#552033"/><stop offset=".83" stop-color="#200a16"/><stop offset="1" stop-color="#060409"/></linearGradient>
+<linearGradient id="b" x2=".12" y2="1"><stop stop-color="#060407"/><stop offset=".29" stop-color="#3c1524"/><stop offset=".43" stop-color="#783043"/><stop offset=".57" stop-color="#3e1323"/><stop offset=".82" stop-color="#120810"/><stop offset="1" stop-color="#562336"/></linearGradient>
+<linearGradient id="s" x2="0" y2="1"><stop stop-color="#4f4143"/><stop offset=".32" stop-color="#ffebcc"/><stop offset=".47" stop-color="#937762"/><stop offset=".67" stop-color="#49383a"/><stop offset=".88" stop-color="#e3c9ac"/><stop offset="1" stop-color="#746365"/></linearGradient>
+<path id="fold" d="M0 0H82Q124 250 0 488Q62 644 90 800H0Z" fill="url(#v)" stroke="#220b17"/>
+<path id="ruff" d="M0 0Q140 225 400 4V0Z" fill="url(#b)" stroke="#160b10"/>
+<g id="drop" fill="url(#s)" stroke="#decbb5" stroke-width=".6"><circle r="5"/><path d="M0 5V18L6 30 0 53 -6 30 0 18Z"/></g>
+<g id="rose" fill="url(#s)"><path id="petal" d="M0 0Q-25 -22 0 -43Q25 -22 0 0M0 -7Q13 -21 0 -37Q-13 -21 0 -7" fill-rule="evenodd"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/><circle r="12"/><circle r="8" fill="#63192b" stroke="#f7d8ba"/><circle r="3" cx="-2" cy="-3" fill="white"/></g>
+</defs>
+<path d="M0 0H171Q172 280 42 478Q122 610 143 800H0" fill="#0c0509"/>
+<use href="#fold" transform="translate(43) scale(1.48 1)"/><use href="#fold" transform="translate(26) scale(1.12 1)"/><use href="#fold" transform="translate(13) scale(.8 1)"/><use href="#fold" transform="scale(.6 1)"/>
+<g fill="none" stroke="url(#s)" stroke-width="5"><path d="M164 0Q197 210 44 485Q134 694 174 800"/><path d="M160 0Q193 210 40 485Q130 694 170 800" stroke-width="2"/><path d="M0 440L51 475Q75 578 98 515Q115 447 52 475L0 500"/><path d="M0 450L56 480L0 490"/></g>
+<use href="#drop" transform="translate(89 528) scale(1.8)"/><use href="#rose" transform="translate(44 478)"/>
+<use href="#ruff"/><use href="#ruff" transform="scale(1 .8)"/><use href="#ruff" transform="scale(1 .57)"/><use href="#ruff" transform="scale(1 .32)"/>
+<g fill="none" stroke="url(#s)" stroke-width="4"><path d="M0 0Q140 225 400 4M0 0Q140 180 400 0M0 0Q140 72 400 0"/><path d="M0 0Q140 238 400 6" stroke-dasharray="1 6" stroke-linecap="round"/><path d="M45 60Q108 234 205 113Q308 181 400 0" stroke-width="2"/></g>
+<use href="#drop" x="117" y="162"/><use href="#drop" x="300" y="124"/><use href="#rose" transform="translate(204 111) scale(.68)"/><use href="#drop" x="204" y="138"/>
+</svg>

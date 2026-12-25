@@ -1,0 +1,167 @@
+/* Proscenium */
+:root{--stage-black:#070609;--pewter:#c1b6a8;--wine:#4b132a;--petal:#f4e3d0}
+#mh-cover[open],#hollow{--rail:clamp(94px,10vw,148px);--rim:14px;--base:77px;--silk:radial-gradient(ellipse at top,#271b24,#0c090f 62%);--engraved:linear-gradient(90deg,transparent,#a5937d 25%,#f4e6d3 50%,#a5937d 75%,transparent)}
+#mh-cover[open]::before,#mh-cover[open]::after,#hollow .curtains:before,#hollow .curtains:after{content:'';position:absolute;top:0;bottom:0;left:0;width:50.1%;background:url(wings.svg) center/100% 100% no-repeat;pointer-events:none}
+#mh-cover[open]::after,#hollow .curtains:after{left:auto;right:0;transform:scaleX(-1)}
+#mh-cover[open]{inset:0;width:100vw;height:100dvh;max-height:none;max-width:none;box-sizing:border-box;padding:0;margin:0;border:0;border-radius:0;display:block;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#4a3644 0,#140f19 36%,#050406 68%);box-shadow:none}
+#mh-cover[open] .playbill{position:relative;z-index:3;min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px 0;box-sizing:border-box;background:radial-gradient(#ffeede99 .6px,transparent 1px) 15% 23%/107px 163px,radial-gradient(#fff6 .6px,transparent 1px) 30% 11%/139px 83px}
+#mh-cover[open] .playbill small{font:11px Georgia;letter-spacing:4px;color:#d9c4a8}
+#mh-cover[open] .playbill h2{font:italic clamp(52px,min(11vw,12vh),132px)/1 Georgia;letter-spacing:-.08em;color:#f5e9d8;text-shadow:1px 3px #241619,0 0 24px #dca09066}
+#mh-cover[open] .playbill h3{font:normal clamp(13px,2.1vh,20px) Georgia;letter-spacing:.68em;padding-left:.68em;margin:4px auto 2vh}
+#mh-cover .cameo{position:relative;width:min(34vh,50vw);height:min(40vh,61vw);border-radius:50%;border:5px double #b8a993;outline:1px solid #736258;outline-offset:6px;box-shadow:0 0 0 13px #130e15,0 0 0 14px #64524c,0 0 60px #000}
+#mh-cover[open] .cameo .cover-art{width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:none;outline:0;border:0}
+#mh-cover .cameo:after{content:'';position:absolute;inset:auto -27% -14% ;height:27%;background:url(brooch.svg) center/contain no-repeat;filter:drop-shadow(0 3px 4px black)}
+#mh-cover[open] .playbill p{font:italic 20px Georgia;margin:clamp(20px,4vh,44px) 0 8px;color:#ecd3ba}
+#mh-cover[open] .playbill button:is(#living-start,#mh-start,#mh-lore){font:18px Georgia;min-height:44px;width:min(320px,74vw);margin:0;padding:5px 0;color:#e0d4c5;border:0;border-radius:0;background:var(--engraved) top/100% 1px no-repeat;box-shadow:none;text-decoration:none}
+#mh-cover[open] .playbill button:is(#living-start,#mh-start,#mh-lore):is(:hover,:focus-visible),#mh-cover[open] .playbill #living-start{background:var(--engraved) top/100% 1px no-repeat,linear-gradient(90deg,transparent,#6f233d,transparent);color:white;outline:none}
+#mh-cover .playbill button:before,#mh-cover .playbill button:after{content:'✧';padding:0 12px;color:#c5b099}
+#mh-cover[open] .engraving{--orn:min(16vw,160px);inset:7px;border:3px double #b3a493}
+#hollow.walking{background:linear-gradient(to right,#080709 var(--rail),transparent var(--rail) calc(100% - var(--rail)),#080709 0),linear-gradient(#09070b var(--rim),transparent var(--rim) calc(100% - var(--base)),#09070b 0)}
+body.roaming:has(#hollow.walking) #stage{inset:14px clamp(94px,10vw,148px) 77px!important;width:auto!important}
+#hollow.walking .engraving,#hollow .curtains{position:absolute;inset:var(--rim) var(--rail) var(--base);pointer-events:none;z-index:1}
+#hollow .curtains{overflow:hidden}
+#hollow .curtains:before,#hollow .curtains:after{width:32%;height:110%;top:-4%}
+#hollow.walking .engraving{border:4px double #bbaa97;outline:1px solid #605756;outline-offset:3px;box-shadow:inset 0 0 65px #030306;--orn:clamp(65px,9vw,162px)}
+#hollow.walking .engraving:after{display:none}
+#hollow.walking .markers{z-index:2}
+#hollow.walking .markers button[data-h]{background:#09080de8;border:0;border-block:1px solid #bdb1a4;border-radius:0;box-shadow:0 4px 12px #0009;color:#fff4db}
+#hollow.walking header{display:contents}
+#hollow.walking .locale,#hollow.walking .purse,#hollow.walking header button,#hollow .instrument,#hollow.walking aside{position:absolute;z-index:4;text-align:center;left:0;width:var(--rail);box-sizing:border-box}
+#hollow.walking .locale{top:12px;left:50%;transform:translateX(-50%);background:var(--silk);width:max-content;padding:6px 36px 10px;clip-path:polygon(0 0,100% 0,93% 80%,70% 88%,50% 100%,30% 88%,7% 80%);pointer-events:none}
+#hollow.walking .locale b{font:small-caps 22px Georgia;letter-spacing:3px}
+#hollow.walking .locale small{font-size:12px}
+#hollow.walking header button,#hollow .instrument button,#hollow.walking aside button{border:0;background:none;box-shadow:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:4px;align-items:center}
+#hollow.walking header button[data-h=exit]{top:4%;font:italic 16px Georgia}
+#hollow.walking header button[data-h=exit] svg{width:52px;height:46px}
+#hollow.walking header button[data-h=tab8]{bottom:3%;font-size:13px}
+#hollow.walking .purse{top:18%;display:grid;gap:6px;justify-content:center;font:18px Georgia}
+#hollow .instrument{top:31%}
+#hollow .instrument button{width:100%;font:italic 15px Georgia}
+#hollow .instrument i{display:block;width:83%;aspect-ratio:1;background:url(dial.svg) center/contain no-repeat}
+#hollow .instrument meter{width:76%;height:14px;margin-top:8px;display:block;margin-inline:auto}
+#hollow meter::-webkit-meter-bar{background:#211c1e;border:1px solid #b19d8b}
+#hollow meter::-webkit-meter-optimum-value{background:linear-gradient(#d7727a,#730f32)}
+#hollow.walking aside{top:64%;bottom:auto;grid-template-columns:repeat(2,1fr);justify-items:center;gap:1px}
+#hollow.walking aside button{width:40px;height:40px;font-size:23px;border:1px solid #776960;border-radius:50%}
+#hollow.walking aside button:last-child{grid-column:span 2}
+#hollow.walking section{top:0;bottom:0;right:0;left:auto;transform:none;width:var(--rail);max-width:none;padding:0;background:none;border:0;box-shadow:none;z-index:4}
+#hollow.walking nav.dock{height:100%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:0;padding:0}
+#hollow.walking nav.dock button{flex:none;padding:0;width:100%;font-size:14px;gap:3px}
+#hollow.walking nav.dock button svg{width:clamp(36px,7vh,62px);height:clamp(36px,7vh,62px);box-sizing:border-box;padding:8px;border:3px double #b3a290;border-radius:50%;background:radial-gradient(#31252d,#0c090c);outline:1px dashed #7e746d;outline-offset:2px}
+#hollow.walking :is(aside,header,.instrument,nav.dock) button:hover{filter:brightness(1.6);background:none;color:white}
+#hollow.walking output{bottom:9px;min-height:53px;box-sizing:border-box;display:grid;place-items:center;line-height:1.3;width:calc(100% - var(--rail)*2);max-width:none;min-width:0;border:3px double #aa9786;border-radius:0;background:url(lace.svg) left top/55px no-repeat,var(--silk);padding:4px 40px;font:italic 17px Georgia;pointer-events:none}
+#hollow.walking output:empty:after{content:'✧　 Moth Demienne　 ✧';letter-spacing:3px;color:#c2b19f}
+#hollow.walking section{height:auto;overflow:auto}
+#hollow:not(.walking) section,#mh-panel[open]{background:url(lace.svg) left top/86px no-repeat,url(lace.svg) right bottom/86px no-repeat,radial-gradient(ellipse at 50% 20%,#2c2029aa,transparent 70%),repeating-linear-gradient(45deg,#161117 0 1px,#0b090d 1px 5px);border:4px double #958576;text-align:center}
+#hollow:not(.walking) nav.dock{margin:0 auto 10px;border-bottom:1px solid #6f635a}
+#hollow:not(.walking) nav.dock button{flex-direction:column;gap:2px}
+#hollow:not(.walking) button,#mh-panel[open] button{border-radius:0;background:#100e13;border:1px solid #847469;box-shadow:inset 0 0 0 3px #100e13,inset 0 0 0 4px #473c3b}
+#hollow:not(.walking) button:is(.lit,:hover),#mh-panel[open] button:hover{background:#562336;color:#fff4db}
+#hollow .sealname{font:italic 27px Georgia;letter-spacing:1px;margin:6px auto 12px;color:#e8d9c7}
+#hollow .sealname:before,#hollow .sealname:after{content:'✧';font-size:.65em;padding:0 12px}
+#hollow:is(.folio,.mapping,.reading) section{inset:76px 4vw 3vh;height:auto;padding:16px 3vw 32px;box-shadow:0 0 0 100vmax #060609b8}
+#hollow:is(.folio,.mapping,.reading,.counter) output{z-index:5;bottom:6px;min-width:0;pointer-events:none}
+#hollow .journal,#hollow.mapping .atlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;max-width:1060px;margin:12px auto;overflow:visible}
+#hollow .journal article,#hollow.mapping .atlas button{box-sizing:border-box;width:auto;min-width:0;min-height:110px;padding:24px 12px 14px;white-space:normal;border:3px double #948378;border-radius:0;background:url(brooch.svg) top center/116px auto no-repeat,radial-gradient(#241923,#080709)}
+#hollow .journal article.current,#hollow.mapping .atlas button.lit{background-color:#502136;background-blend-mode:normal,screen}
+#hollow.reading section{display:flex;flex-direction:column;justify-content:safe center;align-items:center;background:url(wings.svg) left/32% 100% no-repeat,#09070a}
+#hollow.reading .letterleaf{width:min(610px,94%);box-sizing:border-box}
+#hollow.reading button{min-width:46px;min-height:44px}
+#hollow .visitor{width:96px;float:left;margin-right:15px;border-radius:50%;border:4px double var(--pewter);background:#09070a}
+#hollow.speaking section,#hollow.venue section{inset:auto 4vw 2vh;height:auto;max-height:42%;padding:22px 4vw}
+#hollow .conversation{font:italic 19px/1.45 Georgia}
+#hollow.counter section:has(.tray){inset:69px 0 0 43%;height:auto;padding:10px 12px 16px}
+body.roaming:has(#hollow.counter .tray) #stage{inset:69px 57% 0 0!important;width:auto!important}
+#hollow.counter:before{content:'';position:absolute;inset:69px 57% 0 0;background:url(wings.svg) left/42% 100% no-repeat,url(brooch.svg) center 96%/64% auto no-repeat;pointer-events:none;border:5px double #928474}
+#hollow.counter .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:9px;overflow:auto;max-height:54vh;padding:8px;align-content:start;scrollbar-width:thin}
+#hollow.counter .tray button{min-width:0;margin:0;padding:10px 5px;background:url(lace.svg) left top/44px no-repeat,radial-gradient(ellipse,#392e39,#08070a 73%);border:3px double #a08d7a}
+#hollow.counter .tray button:is(:hover,.lit){border-color:#ffe8b6;background-color:#60233d;background-blend-mode:normal,screen}
+#hollow.counter nav:not(.dock){flex-wrap:wrap;gap:1px}
+#hollow.counter nav:not(.dock) button{padding:7px 10px;font-size:14px}
+#hollow.counter .seek{display:block;margin:6px}
+#hollow.counter .seek input{border-radius:0;width:80%;max-width:340px}
+@media(max-width:740px),(max-height:570px){
+ #hollow.walking{--rail:0px;--rim:60px;--base:114px}
+ body.roaming:has(#hollow.walking) #stage{inset:60px 0 114px!important}
+ #hollow.walking .instrument{display:none}
+ #hollow.walking header{display:flex;height:60px;gap:2px;padding:2px 6px}
+ #hollow.walking header button,#hollow.walking .locale,#hollow.walking .purse{position:static;width:auto;transform:none;padding:0;background:none;clip-path:none}
+ #hollow.walking .purse{font-size:14px;gap:2px}
+ #hollow.walking .locale b{font-size:17px}
+ #hollow.walking header button span{display:none}
+ #hollow.walking header button{min-width:42px}
+ #hollow.walking header button[data-h=exit] svg{width:32px}
+ #hollow.walking section{inset:auto 0 0;height:68px;width:100%}
+ #hollow.walking nav.dock{flex-direction:row}
+ #hollow.walking nav.dock button{font-size:11px;width:14%;gap:4px}
+ #hollow.walking nav.dock button svg{width:36px;height:36px;padding:5px}
+ #hollow.walking output{bottom:69px;min-height:43px;font-size:13px;padding:3px 20px}
+ #hollow.walking aside{top:auto;bottom:116px;left:50%;transform:translateX(-50%);display:flex;width:auto;gap:5px}
+ #hollow.walking aside button{background:#0d0a11dc}
+ #hollow .curtains:before,#hollow .curtains:after{width:23%}
+ #hollow.counter section:has(.tray){inset:37% 0 0;padding:5px}
+ body.roaming:has(#hollow.counter .tray) #stage{inset:56px 0 63%!important}
+ #hollow.counter:before{inset:56px 0 63%;background-size:27% 100%,0}
+ #hollow.counter .tray{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));max-height:none;gap:4px}
+ #hollow.counter .tray button{font-size:12px}
+ #hollow.counter nav:not(.dock){flex-wrap:nowrap}
+ #hollow .sealname{font-size:20px;margin:4px}
+ #hollow:is(.folio,.mapping,.reading) section{inset:64px 3px 4px;padding:6px}
+ #hollow .journal,#hollow.mapping .atlas{grid-template-columns:1fr 1fr}
+ #hollow .journal article,#hollow.mapping .atlas button{padding-inline:6px;font-size:14px}
+ #hollow .journal p{font-size:14px}
+ #mh-cover[open]:before,#mh-cover[open]:after{width:39%}
+}
+#hollow .workbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px;max-width:1120px;margin:12px auto}
+#hollow .workbench fieldset{min-width:0;border:3px double #87776b;background:#0a080c9e;padding:6px}
+#hollow .workbench legend{padding:0 12px;color:#dac6ad;font:italic 18px Georgia}
+#hollow .beds img{vertical-align:middle;width:44px}
+#hollow.garden .beds button{background:radial-gradient(#30322d,#0b0e0e);border-radius:29px 29px 0 0;padding:16px}
+#hollow:is(.garden,.interior) section{height:45%}
+body.roaming:has(#hollow:is(.garden,.interior)) #stage{bottom:45%!important}
+#hollow:is(.garden,.interior) output{bottom:46%;pointer-events:none}
+#hollow:is(.garden,.interior) section nav.dock{position:sticky;top:-10px;background:#100d12;z-index:2}
+#hollow.counter .tray{max-height:clamp(188px,42vh,580px);scroll-snap-type:none;scrollbar-color:#ad9484 #171219}
+@media(max-width:740px){
+ #hollow.counter section:has(.tray){inset:33% 0 0}
+ body.roaming:has(#hollow.counter .tray) #stage{inset:56px 0 67%!important}
+ #hollow.counter:before{bottom:67%}
+ #hollow.counter .caption{margin:4px auto;font-size:14px}
+ #hollow.counter section:has(.tray) button{padding:5px;font-size:13px}
+ #hollow.counter section:has(.tray) nav.dock button{font-size:10px;padding:3px 0}
+ #hollow.counter .tray{max-height:33vh}
+}
+/* The original shelter and dressing room share the same theatre. */
+body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{content:'';position:absolute;inset:0 auto 0 0;width:28%;z-index:1;pointer-events:none;background:url(wings.svg) center/100% 100% no-repeat;box-shadow:none}
+body:not(.roaming) #app #stage:after{left:auto;right:0;transform:scaleX(-1)}
+body:not(.roaming) #app #stage{outline:3px double #c2ad92;outline-offset:-5px}
+#app #mh-nav button:is([data-nav],#portal7),#app #gi-quick button{background:radial-gradient(ellipse at 50% 30%,#312632,#0b090d 74%);border:3px double #908070;border-radius:60% 60% 0 0;font-family:Georgia;padding:5px 1px}
+#app #mh-nav button.active[data-nav]{background:linear-gradient(#73243c,#261422)}
+#app #needs div:nth-child(n) em{background:linear-gradient(#e4ada5,#962944 42%,#520e24)}
+#app #needs div:nth-child(even) em{background:linear-gradient(#e3dee4,#827793 42%,#47384c)}
+#mh-panel[open] .mh-card{border:3px double #837367;background:url(lace.svg) left top/55px no-repeat,radial-gradient(#2d212a,#0c0a0e);padding:16px}
+#mh-panel[open] .mh-head{background:#0e0a10;border-bottom:3px double #b29e88}
+@media(max-height:520px) and (orientation:landscape){
+ #hollow.walking{--base:64px;--rim:46px}
+ #hollow.walking header{height:46px}
+ body.roaming:has(#hollow.walking) #stage{inset:46px 0 64px!important}
+ #hollow.walking aside{bottom:68px;left:auto;right:6px;transform:none;display:grid;grid-template-columns:repeat(2,1fr)}
+ #hollow.walking output{bottom:64px;width:62%;font-size:12px;min-height:30px}
+ #hollow.walking output:empty{display:none}
+ #hollow.walking section{height:63px}
+ #hollow.counter section:has(.tray){inset:50px 0 0 38%}
+ body.roaming:has(#hollow.counter .tray) #stage{inset:50px 62% 0 0!important}
+ #hollow.counter:before{inset:50px 62% 0 0}
+}
+/* Each pin follows the same row and column as the world. */
+#hollow.mapping .atlas{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;background:linear-gradient(90deg,transparent 49.5%,#b3937666 50%,transparent 50.5%) center/25% 100%,linear-gradient(transparent 49%,#b3937666 50%,transparent 51%) center/100% 33.333%;padding:8px}
+#hollow.mapping .atlas button{display:flex;flex-direction:column;justify-content:center;align-items:center;font:16px Georgia;gap:4px;padding:4px;box-shadow:none;background:radial-gradient(ellipse,#44333b 0%,#17121a 53%,transparent 73%);border:0}
+#hollow.mapping .atlas img{width:clamp(54px,9vh,86px);border:3px double #c9b392;border-radius:50%;background:#09070a;outline:1px dashed #80766b;outline-offset:3px;margin:6px;box-shadow:0 0 0 6px #171217}
+#hollow.mapping .atlas button:is(.lit,:hover) img{background:#62203a;border-color:#ffe8b7;box-shadow:0 0 34px #d48167aa}
+#hollow.mapping .atlas small{margin:0;color:#d7bca9}
+@media(max-width:650px){
+ #hollow.mapping .atlas{gap:10px 0;padding:0}
+ #hollow.mapping .atlas button{font-size:12px;overflow-wrap:anywhere;line-height:1.2}
+ #hollow.mapping .atlas img{width:min(14vw,57px)}
+ #hollow.mapping .atlas small{font-size:11px}
+}
