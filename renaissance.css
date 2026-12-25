@@ -1,0 +1,29 @@
+/* Renaissance HUD experiment: hand-authored vector ornament, no generated assets. */
+:root{--ink:#100e16;--silver:#eee3ce;--chrome:linear-gradient(#f3deb1,#a68a56 48%,#725a36 50%,#d1b582);--lacquer:linear-gradient(145deg,#352b40,#17131e 55%,#211a29);--frame:linear-gradient(125deg,#282130,#100e16 65%,#211a27)}
+#app header,#app footer,#app #mh-nav,#app #needs{background:var(--frame);border-color:#806b48}
+#app header{padding:10px 18px;box-shadow:0 3px 15px #0009}
+#app header h1{color:#f3dfb7!important;letter-spacing:.13em!important;font-weight:400!important}
+#app #mh-wallet span{border:1px solid #76613f;background:#17121c;border-radius:4px}
+#app #needs em,#app #needs div:nth-child(n) em{background:var(--chrome);box-shadow:none}
+#app #needs i{border-radius:0;border-color:#6a5638}
+#app button,dialog button,#app #tools button,#app #rack button{border-color:#8c7550;border-radius:5px;color:#f2e3c9;background:var(--lacquer)}
+#app #mh-nav{gap:4px;padding-top:5px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#app #mh-nav button,#app #gi-quick button{background: url("renaissance-arch.svg") center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;padding:17px 4px 8px;min-height:78px;font-family:Georgia,serif;color:#f4e3c6}
+#app #mh-nav button.active,#app #gi-quick button:first-child{background:url("renaissance-arch.svg") center/100% 100% no-repeat;color:#fff3d4;filter:brightness(1.45);box-shadow:none}
+#app #mh-nav button.active:after,#gi-quick:before,#gi-quick:after{content:none}
+#gi-quick{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;gap:4px;width:min(92%,460px)}
+#app #gi-quick button{min-height:74px}
+#gi-guide,dialog,#mh-panel,#mh-cover,.mh-card{background:var(--frame);border:1px solid #a68a56;border-radius:5px;box-shadow:inset 0 0 0 3px #17121c,inset 0 0 0 4px #655235,0 12px 30px #000b}
+.mh-head{background:var(--frame);border-color:#8c7550}
+.mh-head h2,dialog h2,.mh-card b,#gi-guide b{color:#f1dbb2}
+#stage{border:1px solid #806b48}
+@media(min-width:950px) and (min-height:560px){
+#app:not(.fitting){grid-template-columns: minmax(0,1fr) 126px;grid-template-rows:auto auto minmax(0,1fr) auto}
+#app:not(.fitting)>header,#app:not(.fitting)>#needs{grid-column:1/-1}
+#app:not(.fitting)>#stage{grid-column:1;grid-row:3}
+#app:not(.fitting)>footer{grid-column:1;grid-row:4}
+#app:not(.fitting)>#mh-nav{grid-column:2;grid-row:3/5;grid-template-columns:1fr;grid-template-rows:repeat(6,minmax(0,1fr));padding:6px;gap:4px}
+#app:not(.fitting)>#mh-nav button{min-height:0;padding:12px 3px 5px}
+}
+@media(max-width:600px){#app header{padding:7px 6px}#app header h1{letter-spacing:.03em!important}#app #mh-nav button{min-height:62px;padding:12px 1px 5px;font-size:10px}#app #gi-quick button{min-height:60px;padding:12px 1px 5px;font-size:10px}}
+@media(max-height:520px) and (orientation:landscape){#app #mh-nav button,#app #gi-quick button{min-height:42px;padding:5px 2px;background-size:100% 100%}}
