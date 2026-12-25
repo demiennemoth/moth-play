@@ -1,7 +1,7 @@
 // Only the game and its own assets participate. Unrelated GitHub Pages routes pass through.
-const cacheName='midnight-theatre-82'
+const cacheName='midnight-ossuary-83'
 const base=self.registration.scope
-const shell=['midnight.html','index.html','midnight-loader.js','midnight.css','gothic.css','renaissance.css','hollow.css','living.css','atelier.js','model-cards.js','living.js','hollow.js','estate-models.js','midnight.js','midnight-cover.jpg','renaissance-arch.svg','midnight.webmanifest','icons/N10.webp','life04/home.json','seal.svg','demienne.js','grimoire.css','lace.svg','wings.svg','dial.svg','theatre.css','brooch.svg']
+const shell=['midnight.html','index.html','midnight-loader.js','midnight.css','gothic.css','renaissance.css','hollow.css','living.css','atelier.js','model-cards.js','living.js','hollow.js','estate-models.js','midnight.js','midnight-cover.jpg','renaissance-arch.svg','midnight.webmanifest','icons/N10.webp','life04/home.json','seal.svg','demienne.js','grimoire.css','lace.svg','blackletter.ttf','ossuary.css','ossuary.svg','hollow-night.png','dial.svg','theatre.css','brooch.svg']
 const pathOf=url=>url.split('?')[0].slice(base.length)
 const allowed=path=>shell.includes(path)||/^(life04\/C\d\d\.(png|glb)|gothic\/G\d\d\.glb|icons\/[A-Z]\d\d\.webp)$/.test(path)
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
