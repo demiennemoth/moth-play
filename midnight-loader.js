@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="nocturne.css"><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=84"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=nocturne84"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css"><script src="village.js"><\/script><script src="woodcut.js"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=85"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=woodcut85"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -76,11 +76,60 @@
       color*=1.-.53*exp(-dot(grove,grove)*.44);
       color*=1.-.6*exp(-dot(p-uCenter+vec2(0.,1.15),p-uCenter+vec2(0.,1.15))*2.4);
     }
-    color+=lamp*vec3(.64,.226,.06)*(1.+.065*sin(twilight*4.));
-    color=mix(color,vec3(.086,.126,.217),farFog*.59);
+    vec2 delta=p-uCenter;
+    float depth=dot(delta,vec2(-sin(orbit),cos(orbit)));
+    float fog=smoothstep(3.,21.,depth);
+    if(surface==13 && length((p-vec2(-21.7,-19.7))/vec2(2.85,1.93))>1.){
+      vec2 uvRock=p*vec2(.153,.195);
+      float radius=length(q-vec2(0.,-1.55));
+      if(abs(radius-2.36)<.19)uvRock=vec2(atan(q.x,q.y+1.55)*1.91,(radius-2.36)*.26);
+      vec3 rock=texture(town,vec2(.004,.504)+fract(uvRock)*.492).rgb;
+      float wet=smoothstep(.15,.83,noise(p*2.7)+grain);
+      color=pow(rock,vec3(2.2))*(.32+.34*wet);
+      if(abs(radius-2.36)<.19)color=color*1.62+vec3(.047,.031,.023);
+      color*=1.-.76*exp(-dot(q-vec2(0.,-2.),q-vec2(0.,-2.))*1.6);
+      color*=1.-.8*exp(-pow(abs(q.y+5.05)*2.,2.))*smoothstep(.75,1.3,abs(q.x));
+      color*=1.-.55*smoothstep(4.,7.,abs(q.x));
+      color*=1.-.6*exp(-dot(q-vec2(2.25,3.8),q-vec2(2.25,3.8))*.5);
+      color+=vec3(.68,.279,.067)*wet*exp(-abs(abs(q.x)-4.6)*3.2-abs(q.y)*.36);
+      color*=1.-.53*exp(-dot(delta+vec2(0.,2.95),delta+vec2(0.,2.95))*2.4);
+    }
+    if(surface==14||surface==15){
+      float a=abs(N.x)>.6?local.z/3.:local.x/4.;
+      vec2 wall=vec2(a+.5,1.-local.y/(surface==15?3.612:3.234));
+      vec3 paint=texture(town,vec2(surface==15?.503:.003,.003)+clamp(wall,0.,1.)*.494).rgb;
+      color=pow(paint,vec3(2.2))*(.65+.21*N.z);
+      color+=vec3(.68,.27,.055)*smoothstep(.15,.49,paint.r-paint.b);
+    }
+    if(surface==16||surface==17){
+      vec2 uvRoof=vec2(local.x+local.z,local.y)*.26;
+      color=pow(texture(town,vec2(.504)+fract(uvRoof)*.492).rgb,vec3(2.2))*.55;
+    }
+    if(surface==18){
+      if(uColor.r>.06){
+        vec2 plank=vec2(local.x,local.y+local.z)*.47;
+        color*=.37+1.35*texture(timber,plank).rgb;
+      }
+      color*=.21+.28*noise(local.xy*41.);
+      color+=vec3(.014,.019,.033)*max(N.y,0.);
+    }
+    if(surface==19)color=vec3(1.7,.74,.19);
+    if(surface==20)color=vec3(.012,.036,.044)*(.04+.65*abs(dot(N,L))+.74*noise(local.xz*36.));
+    if(surface<13&&surface!=7&&surface!=8&&surface!=9){
+      color=pow(max(color,vec3(0.)),vec3(.86))*vec3(.56,.64,.76);
+      if(color.r>color.g*1.35)color.r=mix(color.r,color.g,.53);
+    }
+    color+=lamp*lamp*vec3(.26,.097,.022)*(surface==18?.08:1.)*(1.+.065*sin(twilight*4.));
+    color=mix(color,vec3(.042,.069,.124)+vec3(.025)*noise(p*.7),fog*.91);
+    if(surface==21){
+      vec2 sky=vec2(local.x,local.y-30.);
+      float luna=length(sky-vec2(-3.6,3.8));
+      color=vec3(.022,.048,.095)+vec3(.044,.067,.095)*noise(sky*.6)+vec3(.077,.097,.14)*exp(-luna*.5);
+      color+=vec3(.58,.65,.76)*(1.-smoothstep(.83,.88,luna))*(.7+.3*noise(sky*6.));
+    }
   }
   outColor=vec4(pow(max(color`);
-  replace("outColor=vec4(pow(max(color",`if(surface!=7 && surface!=8 && weave==0.){
+  replace("outColor=vec4(pow(max(color",`if(room>=0. && surface!=7 && surface!=8 && weave==0.){
     vec2 pane=world.xz+world.y*vec2(.55,-.34);
     float moon=exp(-pow(abs(pane.x+.5*pane.y-1.6)*.32,2.));
     vec2 lead=abs(fract(pane*vec2(.74,.59))-.5);
@@ -96,8 +145,33 @@
     if(surface==4)color+=.014*rim;
   }
   outColor=vec4(pow(max(color`);
-  replace("in vec3 rawPos;","uniform float orbit;in vec3 rawPos;")
+  replace("in vec3 rawPos;","uniform float orbit;uniform float room;in vec3 rawPos;")
   replace("gl_Position=vec4(x/uHalf.x", "float ox=x; x=ox*cos(orbit)-z*sin(orbit);z=ox*sin(orbit)+z*cos(orbit);gl_Position=vec4(x/uHalf.x")
+  replace('(-p.y*uSin-z*uCos)/120.,1.);','(-p.y*uSin-z*uCos)/120.,room<0.?1.-.085*z-.036*p.y:1.);')
+  replace('uniform float twilight;', 'uniform float twilight;uniform sampler2D town;uniform sampler2D timber;uniform float orbit;')
+  replace('function frame(ts){',`if(gl){
+   function bindMaterial(slot,name,file){
+    const tile=gl.createTexture();
+    gl.uniform1i(gl.getUniformLocation(prog,name),slot);
+    gl.activeTexture(gl.TEXTURE0+slot);
+    gl.bindTexture(gl.TEXTURE_2D,tile);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([75,81,98,255]));
+    const image=new Image();
+    image.onload=()=>{
+      gl.activeTexture(gl.TEXTURE0+slot);
+      gl.bindTexture(gl.TEXTURE_2D,tile);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.activeTexture(gl.TEXTURE0);
+      layerKey='';
+    };
+    image.src='engraving/'+file;
+    gl.activeTexture(gl.TEXTURE0);
+   }
+   bindMaterial(0,'town','village.webp');
+   bindMaterial(1,'timber','wood.jpg');
+  }
+  function frame(ts){`)
   replace("const name=animation(),time=", "const name=L.clips[window.hollowMotion]?window.hollowMotion:animation(),time=")
   replace("if(fitting){res=88;",`if(window.hollowFrame && gl){
     const W=Math.max(7,5*c.width/c.height), H=W*c.height/c.width;
@@ -111,7 +185,7 @@
     window.hollowFrame(draw,actor,W,H,ts,(size,height,x,z,outdoors,rotation=0)=>{
       if(outdoors){gl.uniform1f(orbit,rotation);
         gl.uniform2f(u.uHalf,size,height);gl.uniform2f(u.uCenter,x,z);
-        gl.uniform1f(u.room,-1);return
+        gl.uniform1f(u.uSin,.39);gl.uniform1f(u.uCos,.921);gl.uniform1f(u.room,-1);return
       }
       const hy=Math.max(size,size*c.height/c.width)*.84;
       gl.uniform2f(u.uHalf,hy*c.width/c.height,hy);

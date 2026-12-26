@@ -20,10 +20,11 @@ window.Hollow=function(g,m,nav,dialog){
  ['гусеница-садовница','Мне снится полёт. Я боюсь высоты даже на лестнице.','Начну с нижней ветки.'],
  ['мотылёк-смотритель','Я зажигаю погасшие звёзды. Последняя боится темноты.','Теперь ей есть с кем светить.']]
  const homes=[2,2,5,3,4,8,6,3,7,9]
+ let meshRevision=0
  const cache={},pending={},bounds={}
  let target=null,previous=0,active=false,place=0,room=0,tab=0,cat=0,pick=null,edit=null,angle=0,msg='',W,H,px=0,py=-2,turn=0,filter=0,npc=0
  const ui=document.createElement('div');ui.id='hollow';ui.hidden=true;document.body.append(ui)
- const gate=document.createElement('button');gate.id='portal7';gate.innerHTML='<img src="nocturne/key.svg" alt="" width="21" height="30">Мир';nav.append(gate)
+ const gate=document.createElement('button');gate.id='portal7';gate.innerHTML='<img src="engraving/key.png" alt="" width="21" height="30">Мир';nav.append(gate)
  const now=()=>Date.now(),day=()=>Math.floor(now()/86400000),season=()=>Math.floor(day()/7)%4,weather=()=>life.weather?sky():['Туман','Дождь','Ясно','Ветер'][day()%4]
  const count=id=>h.bag[id]||0,add=(id,n=1)=>{h.bag[id]=count(id)+n;if(n>0)h.seen[id]=1}
  const pay=n=>{if(s.coins<n){msg='Нужно ещё '+(n-s.coins)+' ☽';return false}s.coins-=n;return true}
@@ -33,7 +34,7 @@ window.Hollow=function(g,m,nav,dialog){
  for(let p of parts)for(let j=0;j<p.pos.length;j++){let v=p.pos[j],l=j%3;lo[l]=Math.min(lo[l],v);hi[l]=Math.max(hi[l],v)}
  let size=hi.map((v,j)=>v-lo[j]),scale=id.startsWith('G')?Math.min(1,3.8/Math.max(...size)):1
  for(let p of parts)p.pos=p.pos.map((v,j)=>(v-(j%3===1?lo[1]:(hi[j%3]+lo[j%3])/2))*scale)
- bounds[id]=size.map(v=>v*scale);g.addMesh('hollow-'+id,parts);cache[id]=parts
+ bounds[id]=size.map(v=>v*scale);g.addMesh('hollow-'+id,parts);cache[id]=parts;meshRevision++
  }
  async function ensure(id){
  if(cache[id])return
@@ -64,11 +65,23 @@ window.Hollow=function(g,m,nav,dialog){
  const region=(x,y)=>grid[1-Math.round(y/16)]?.[1+Math.round(x/18)]
  const verses=['Мельник прятал свет под жерновом.','На дне колодца зажглась вторая луна.','Часы на площади отбили тринадцать.','Страж уступил дорогу рассвету.']
  const names=['Тис','Терновник','Рябина','Ель','Вереск','Алтарь','Искра','Тень','Дом','Светильник']
+ window.Village?.(install)
  const paths=[],obstacles=[]
  let seed=3789
  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  function prop(id,x,y,rotation=0,radius=0){
   paths.push([id,x,y,rotation])
+  if(window.Village){
+   const rec=paths[paths.length-1]
+   if(id==='Дом'){rec[0]='inn';rec[3]=x<0?22:-18}
+   if(id==='Вереск'||id==='P08'&&y<0&&y>-8){rec[0]='heath';if(Math.abs(x)<4&&y>-5&&y<0)rec[1]=Math.sign(x)*5.35}
+   if(id==='Алтарь')rec[0]='post'
+   if(id==='A02'&&x===2.25&&y>18)rec[0]='chapel'
+   if(id==='A01'&&x===2.25&&y===4.8)rec[0]='chapel'
+   if(id==='Светильник')rec[0]='gaslight'
+   if(['Рябина','Тис','Ель','Терновник'].includes(id))rec[0]=id==='Терновник'?'ash':'fir'
+   if(id==='A06'&&Math.abs(y+6.7)<.01){rec[0]=Math.abs(x)<4?'seat':'palisade';rec[2]=-5.05;rec[1]*=.83;rec[3]=x<0?12:-12}
+  }
   if(radius)obstacles.push([x,y,radius])
  }
  const silhouettes={
@@ -339,20 +352,26 @@ window.Hollow=function(g,m,nav,dialog){
   }
  }
  function street(show,actor,t,focus,w,y,backdrop){
-  W=Math.max(5.1,6.1*w/y)/zoom;H=W*y/w
-  ;[cx,cy]=spin(0,1.15,-bearing);cx+=px;cy+=py
+  W=Math.max(4.5,4.97*w/y)/zoom;H=W*y/w
+  ;[cx,cy]=spin(0,2.95,-bearing);cx+=px;cy+=py
   bearing+=(desired-bearing)*Math.min(1,Math.max(.15,(t-(street.last||0))/100))
   if(Math.abs(desired-bearing)<.001)bearing=desired
   street.last=t
   focus(W,H,cx,cy,true,bearing)
   marks=[]
-  const inView=(x,z)=>{let [a,b]=spin(x-cx,z-cy);return Math.abs(a)<W+2.6&&Math.abs(b)<H/.72+6}
-  backdrop(['paths',cx,cy,W,H,bearing,life.light,!!cache.G25,place===10&&!life.light?Math.floor(t/210):0].join('/'),()=>{
+  const inView=(x,z)=>{let [a,b]=spin(x-cx,z-cy);return Math.abs(a)<W*(1+.085*b)+3.5&&b<22&&b> -10}
+  backdrop(['paths',meshRevision,place,cx,cy,W,H,bearing,life.light,!!cache.G25,place===10&&!life.light?Math.floor(t/210):0].join('/'),()=>{
   show('ground',cx,cy,-.18)
+  if(window.Village){
+   const [mx,my]=spin(0,32,-bearing)
+   show('firmament',cx+mx,cy+my,-30,bearing*180/Math.PI)
+   if(cy<8)show('viaduct',0,12,0)
+  }
   for(const [id,x,z,r] of paths){
    if(!inView(x,z))continue
+   if(place===2&&z>10&&cy<6)continue
    const [sx,sy]=spin(x-px,z-py)
-   if(sy<.36&&sy>-5.8&&Math.abs(sx)<(id==='Дом'?2.63:1.75)&&!['Вереск','A06'].includes(id))continue
+   if(sy<.36&&sy>-8.5&&Math.abs(sx)<(['Дом','inn','chapel'].includes(id)?2.63:1.75)&&!['Вереск','heath','A06','seat','palisade'].includes(id))continue
    if(life.light&&id==='Вереск')continue
    show(id,x,z,0,r)
   }
@@ -370,13 +389,13 @@ window.Hollow=function(g,m,nav,dialog){
   for(let i=0;i<homes.length;i++){
    let [x,z,up]=resident(i,t)
    if(!inView(x,z)||locked(homes[i]))continue
-   show('Тень',x,z,.014)
+   show('Тень',x,z,-.075)
    show(at(6,i).id,x,z,up,18*Math.sin(t/770+i))
    if(homes[i]===place)marks.push(['meet'+i,x,z,up+2.32,at(6,i).name+' · '+(h.friends[i]?'♡':'!')])
   }
   const [doorX,doorY]=centers[place]
   marks.push(['door',doorX+2.25,doorY+3.46,.65,'↟ '+venue()[0]])
-  show('Тень',px,py,.012)
+  show('Тень',px,py,-.075)
   actor({x:px,y:py,z:target?.09*Math.abs(Math.sin(t/120)):0,rot:turn})
   if(tab!==-1||!markers)return
   const rect=canvas.getBoundingClientRect()
@@ -385,7 +404,7 @@ window.Hollow=function(g,m,nav,dialog){
    let el=markers.children[j],p=marks[j]
    if(!el)continue
    if(!p){el.hidden=true;continue}
-   let [key,x,z,h,label]=p,[a,b]=spin(x-cx,z-cy),left=(.5+a/(2*W))*rect.width,top=(.5-(b*.72+h*.694)/(2*H))*rect.height
+   let [key,x,z,h,label]=p,[a,b]=spin(x-cx,z-cy),scale=1+.085*b-.036*h,left=(.5+a/(2*W*scale))*rect.width,top=(.5-(b*.39+h*.921)/(2*H*scale))*rect.height
    if(key!=='door'&&left>=20&&left<=rect.width-20)left=clamp(left,58,rect.width-58)
    if(key==='door'){
     left=clamp(left,95,rect.width-96);top=clamp(top,92,rect.height-85)
@@ -540,13 +559,13 @@ window.Hollow=function(g,m,nav,dialog){
  const scroll=ui.querySelector('.tray')?.scrollLeft||0
  const roaming=tab===-1
  const icons=['map','house','leaf','wing','shop','case','star','book']
- const toolbar=tabs.map((n,j)=>j===3?'':b('tab'+j,ico(icons[j])+'<span>'+n+'</span>',false,j===tab)).join('')
+ const toolbar=window.Woodcut?Woodcut.nav(tabs,b,tab):tabs.map((n,j)=>j===3?'':b('tab'+j,ico(icons[j])+'<span>'+n+'</span>',false,j===tab)).join('')
  ui.className=roaming?'walking':tab===3?'speaking':tab===0?'mapping':tab===9?'venue':tab===10?'reading':tab>=7?'folio':tab===6?'counter oracle':tab===4||tab===5?'counter':tab===1?'interior':'garden'
  const skyClass=['Дождь','Снег','Ветер','Туман'].indexOf(weather())
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Мой дом','Лунный сад','','Лавка древностей','Альбом редкостей','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>☽ '+s.coins+'</span><span>✧ '+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>☽ '+s.coins+'</span><span>✧ '+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
  const search=ui.querySelector('.seek input')
@@ -783,8 +802,15 @@ window.Hollow=function(g,m,nav,dialog){
  }else{
  if(here()){
   if(tab!==-1){action('back');return}
-  ;[x,y]=spin(x,y-1.3,-bearing);x+=cx;y+=cy
-  const touch=marks.find(([key,a,b,h])=>{let [u,v]=spin(x-a,y-b);return Math.hypot(u,v-(key==='door'?0:(h-1.36)*.964))<1.43})
+  const ray=(y-1.3)*.72
+  const depth=ray/Math.max(.05,.39-.085*ray)
+  ;[x,y]=spin(x*(1+.085*depth),depth,-bearing);x+=cx;y+=cy
+  const touch=marks.find(([key,a,b,h])=>{
+   const [u,v]=spin(a-cx,b-cy)
+   const level=key==='door'?.65:h*.55,scale=1+.085*v-.036*level
+   const sx=(u/scale/W+1)*r.width*.5,sy=(1-(.39*v+.921*level)/scale/H)*r.height*.5
+   return Math.hypot(sx-e.clientX+r.left,sy-e.clientY+r.top)<Math.max(22,r.height*.065)
+  })
   if(touch){action(touch[0]);return}
   msg='';walkTo(x,y)
  }
@@ -807,7 +833,7 @@ window.Hollow=function(g,m,nav,dialog){
  render()
  }
  for(let type of ['pointerdown','pointermove','pointerup','click'])canvas.addEventListener(type,tap,true)
- setInterval(()=>{if(active){const info=ui.querySelector('.locale small');if(info)info.textContent=clock()+' · '+weather()+' · '+Math.round(g.values?.energy??100)+'% сил'}},15000)
+ setInterval(()=>{if(active){const time=ui.querySelector('time'),bar=ui.querySelector('.gauge i');if(time)time.textContent=clock();if(bar){let v=Math.round(g.values?.energy??100)+'%';bar.style.width=v;ui.querySelector('.vital span').textContent=v}const info=ui.querySelector('.locale small');if(info)info.textContent=clock()+' · '+weather()+' · '+Math.round(g.values?.energy??100)+'% сил'}},15000)
  setInterval(()=>{
   if(!active||tab!==2||edit)return
   h.plots.forEach((p,j)=>{

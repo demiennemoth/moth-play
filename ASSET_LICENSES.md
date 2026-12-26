@@ -1,3 +1,5 @@
+Новый комплект для ветки woodcut описан в [engraving/LICENSES.md](engraving/LICENSES.md). Ниже — сведения о предшествующей ветке nocturne.
+
 # Источники графики Midnight Hollow · Moth Demienne
 
 ## Новая графика

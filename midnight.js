@@ -66,7 +66,7 @@ window.Midnight={install(g){
 
  const dialog=document.createElement('dialog');dialog.id='mh-panel';dialog.innerHTML='<div class="mh-head"><h2 id="mh-heading"></h2><button aria-label="Закрыть" id="mh-close">×</button></div><div id="mh-feedback" role="status"></div><div id="mh-content"></div>';document.body.append(dialog);
  $('mh-close').onclick=()=>dialog.close();
- const nav=document.createElement('nav');nav.id='mh-nav';nav.setAttribute('aria-label','Разделы игры');nav.innerHTML=[['home','⌂','Дом'],['yard','✿','Ферма'],['care','♡','Моль'],['shop','◇','Лавка'],['quests','☷','Задания'],['collection','✧','Альбом']].map(([id,_,label])=>'<button data-nav="'+id+'">'+icon(id)+'<span>'+label+'</span></button>').join('');$('app').append(nav);
+ const nav=document.createElement('nav');nav.id='mh-nav';nav.setAttribute('aria-label','Разделы игры');nav.innerHTML=[['home','⌂','Дом'],['yard','✿','Ферма'],['care','♡','Моль'],['shop','◇','Лавка'],['quests','☷','Задания'],['collection','✧','Альбом']].map(([id,_,label])=>'<button data-nav="'+id+'">'+'<img alt="" src="engraving/'+({home:'home',yard:'garden',care:'moth',shop:'shop',quests:'journal',collection:'album'})[id]+'.png"><span>'+label+'</span></button>').join('');$('app').append(nav);
  const wallet=document.createElement('div');wallet.id='mh-wallet';$('bag').before(wallet);
  const toast=document.createElement('div');toast.id='mh-toast';toast.setAttribute('role','status');$('stage').append(toast);
  const visit=document.createElement('div');visit.id='mh-visit';visit.innerHTML='<button data-go="farm">'+icon('seeds')+'<span>Семена</span></button>';$('stage').append(visit);

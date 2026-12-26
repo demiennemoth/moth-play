@@ -1,0 +1,116 @@
+// Local vertices, Y up. Parts of one material share a draw call.
+window.Village = function(install) {
+ let parts
+ function face(s,c,a,b,d,e){
+  const key=s+'/'+c, part=parts[key]??={surface:s,color:[...c,1],pos:[],norm:[]}
+  const [x,y,z]=b.map((v,i)=>v-a[i]),[u,v,w]=d.map((q,i)=>q-a[i])
+  const n=[y*w-z*v,z*u-x*w,x*v-y*u],len=Math.hypot(...n)||1
+  for(const p of e?[a,b,d,a,d,e]:[a,b,d]){part.pos.push(...p);part.norm.push(...n.map(t=>t/len))}
+ }
+ const iron=[.022,.021,.028],oak=[.087,.049,.036],rock=[.135,.145,.179],light=[1,.39,.058]
+ function box(x,y,z,w,h,d,c=iron,s=18){
+  const p=Array.from({length:8},(_,i)=>[x+(i&1?.5:-.5)*w,y+(i&2?h:0),z+(i&4?.5:-.5)*d])
+  for(const seq of [[4,5,7,6],[1,0,2,3],[0,4,6,2],[5,1,3,7],[6,7,3,2],[0,1,5,4]])face(s,c,...seq.map(i=>p[i]))
+ }
+ function taper(x,y,z,r,h,c=iron,s=18,top=0,N=8){
+  const point=(i,a,b)=>[x+a*Math.cos(i*6.283185/N),b,z+a*Math.sin(i*6.283185/N)]
+  for(let i=0;i<N;i++)face(s,c,point(i,r,y),point(i,top,y+h),point(i+1,top,y+h),point(i+1,r,y))
+ }
+ function mesh(id,f){
+  parts={};f()
+  const array=Object.values(parts)
+  for(const p of array){p.pos=new Float32Array(p.pos);p.norm=new Float32Array(p.norm)}
+  if(id==='gaslight')for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v:v*.84)
+  if(['inn','chapel'].includes(id))for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v*.84:v)
+  if(id==='seat'||id==='viaduct')for(let part of array)part.pos=part.pos.map((v,i)=>id==='seat'?v*.85:i%3===1?v*.43:v)
+  install(id,array)
+ }
+ for(let church=0;church<2;church++)mesh(church?'chapel':'inn',()=>{
+  let h=church?4.3:3.85
+  box(0,0,0,4,h,3,rock,14+church)
+  for(let sign of [-1,1]){
+   face(16,rock,[0,h+2,-1.69],[0,h+2,1.69],[2.25*sign,h-.12,1.69],[2.25*sign,h-.12,-1.69])
+   face(17,rock,[-2,h,sign*1.5],[2,h,sign*1.5],[0,h+2,sign*1.5])
+   for(let side of [-1,1]){
+    let x=1.89*sign,z=side*1.49
+    box(x,0,z,.23,h,.28,church?rock:oak)
+    box(x,0,z,.38,.48,.44,rock)
+    if(church){
+     box(x,h,z,.23,.62,.27,rock)
+     taper(x,h+.62,z,.22,1.17,iron,16)
+     taper(x,h+1.79,z,.04,.48)
+    }
+   }
+   for(let j=0;j<3;j++)box(0,0,sign*(1.56+j*.13),1.55+j*.16,.27-.085*j,.17,rock)
+   box(0,h,sign*1.52,4.2,.12,.17,oak)
+  }
+  if(church){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
+  else box(1.25,h,0,.45,2.1,.42,rock)
+ })
+ mesh('gaslight',()=>{
+  for(const [y,r,h,t] of [[0,.22,.21,.2],[.21,.16,.51,.08],[.72,.063,1.53,.05],[2.25,.1,.2,.26],[3,.36,.33,.06],[3.3,.062,.27,0]])taper(0,y,0,r,h,iron,18,t)
+  box(0,2.45,0,.37,.55,.37,light,19)
+  for(let i of [-1,1])for(let j of [-1,1])box(i*.19,2.41,j*.19,.045,.61,.045)
+  for(let y of [2.4,2.84,2.97])box(0,y,0,.44,.042,.44)
+ })
+ mesh('seat',()=>{
+  for(let x of [-.96,.96]){box(x,0,.22,.075,.65,.075);box(x,0,-.24,.08,1.16,.08);box(x,.62,0,.08,.07,.63)}
+  for(let i=0;i<3;i++){box(0,.68+i*.17,-.22,2.32,.14,.08,oak);box(0,.46,i*.18-.18,2.32,.07,.155,oak)}
+ })
+ mesh('palisade',()=>{
+  for(let i=-6;i<=6;i++){let x=i*.21;box(x,0,0,.038,1,.038);taper(x,1,0,.076,.24)}
+  for(let y of [.23,.83])box(0,y,0,2.65,.05,.05)
+ })
+ mesh('ash',()=>{
+  function twig(a,length,r,heading,n,phase){
+   const b=[a[0]+length*Math.sin(heading),a[1]+length*Math.cos(heading),a[2]+.32*length*Math.sin(phase)]
+   const ring=(p,k,t)=>[p[0]+Math.cos(t)*k*Math.cos(heading),p[1]-Math.cos(t)*k*Math.sin(heading),p[2]+Math.sin(t)*k]
+   for(let j=0;j<5;j++){
+    const t=j*1.256637,s=t+1.256637
+    face(18,iron,ring(a,r,t),ring(b,r*.68,t),ring(b,r*.68,s),ring(a,r,s))
+   }
+   if(n>0){
+    twig(b,length*.78,r*.7,heading+.34*Math.cos(phase*3),n-1,phase+.84)
+    twig(b,length*.66,r*.54,heading+(n%2?-.72:.92),n-1,phase+2.7)
+   }
+  }
+  twig([0,0,0],1.66,.25,.1,7,.6)
+  twig([0,1.43,0],1.32,.16,-.81,6,1.8)
+ })
+ mesh('heath',()=>{
+  for(let i=0;i<190;i++){
+   let a=i*2.4,r=Math.sqrt(i/190)*.66,x=r*Math.cos(a),z=r*Math.sin(a),h=.14+(.77-r)*(.6+.32*Math.sin(i*37))
+   face(20,iron,[x-.09,h*.22,z],[x*1.38,h,z*1.38],[x+.09,h*.22,z+.075])
+   face(20,iron,[x,h*.22,z-.09],[x*1.38,h,z*1.38],[x,h*.22,z+.09])
+  }
+ })
+ mesh('post',()=>{
+   box(0,0,0,.68,1.66,.53,[.16,.045,.025])
+   for(let y of [0,.15,1.22,1.59])box(0,y,0,.77,.09,.63)
+   box(0,1.34,.27,.54,.07,.07)
+   taper(0,1.68,0,.57,.36,oak,16,0,4)
+   box(0,.84,.28,.4,.24,.02,[.63,.47,.29])
+ })
+ mesh('viaduct',()=>{
+  for(let i=-3;i<=3;i++){
+   let x=i*2.3
+   box(x,0,0,.48,5,.65,rock)
+   box(x,4.86,0,2.31,.72,.72,rock)
+   for(let j=1;j<=7;j++)box(x,4+j*.125,0,.49+.029*j*j,.13,.64,rock)
+  }
+ })
+ mesh('firmament',()=>box(0,0,0,150,90,.01,rock,21))
+ mesh('fir',()=>{
+  taper(0,0,0,.15,4,oak)
+  for(let k=0;k<18;k++)for(let j=0;j<21;j++){
+   let t=2.4*k+j*.3,d=1.16-k*.054,b=.24+k*.22
+   const shoot=(a,r,h)=>[Math.cos(a)*r,h,Math.sin(a)*r]
+   face(20,iron,shoot(t,d*.28,b+.93),shoot(t-.2,d*.81,b+.22),shoot(t,d*(1+.18*Math.cos(45*t)),b+.12*Math.sin(13*t)),shoot(t+.21,d*.88,b+.2))
+  }
+  for(let k=0;k<12;k++)for(let j=0;j<9;j++){
+   let a=j*.698+k*1.3,r=.83-k*.052,y=.35+k*.31
+   let f=(b,h)=>[Math.cos(b)*r,h,Math.sin(b)*r]
+   face(20,[.018,.067,.058],[0,y+1.2,0],f(a-.47,y+.27),f(a,y),f(a+.47,y+.27))
+  }
+ })
+}
