@@ -47,6 +47,25 @@ window.Village = function(install) {
   if(church){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
   else box(1.25,h,0,.45,2.1,.42,rock)
  })
+ // Courtyard paving and planter surfaces have their own moonlight shader.
+ mesh('cloister',()=>box(0,0,0,54,.18,22,rock,22))
+ mesh('finial',()=>{
+   for(const [y,w,h] of [[0,.85,.22],[.22,.71,.2],[.42,.54,1.26],[1.68,.74,.1],[1.78,.65,.14]])box(0,y,0,w,h,w,rock,23)
+   taper(0,1.92,0,.4,.52,rock,23,0,4)
+   taper(0,2.44,0,.075,.36)
+ })
+ for(const wet of [0,1])mesh(wet?'loamWet':'loam',()=>{
+   box(0,0,0,1.99,.16,1.66,oak,24+wet)
+   for(let j=-2;j<=2;j++)box(0,.15,j*.29,1.86,.046,.16,oak,24+wet)
+   for(const sign of [-1,1]){
+    box(sign*.99,0,0,.11,.23,1.83,rock,23)
+    box(0,0,sign*.84,2,.22,.11,rock,23)
+    for(const z of [-.84,.84]){
+     box(sign*.98,0,z,.18,.27,.18,iron)
+     taper(sign*.98,.27,z,.115,.14,rock,23,0,4)
+    }
+   }
+ })
  mesh('gaslight',()=>{
   for(const [y,r,h,t] of [[0,.22,.21,.2],[.21,.16,.51,.08],[.72,.063,1.53,.05],[2.25,.1,.2,.26],[3,.36,.33,.06],[3.3,.062,.27,0]])taper(0,y,0,r,h,iron,18,t)
   box(0,2.45,0,.37,.55,.37,light,19)

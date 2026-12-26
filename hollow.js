@@ -422,7 +422,10 @@ window.Hollow=function(g,m,nav,dialog){
  if(typeof window.addEventListener==='function'){
   window.addEventListener('keydown',e=>{
    if(!active||e.target?.tagName==='INPUT')return
-   if(e.key==='Escape'){action(tab===-1?'exit':'back');return}
+   if(e.key==='Escape'){
+    const camera=ui.querySelector('.watch details[open]')
+    if(camera){camera.open=false;camera.querySelector('summary').focus();return}
+    action(tab===-1?'exit':'back');return}
    if(tab!==-1||!here())return
    if(/^(Key[WASD]|Arrow(Up|Left|Right|Down))$/.test(e.code)){keys.add(e.code);e.preventDefault()}
    if(!e.repeat&&['KeyQ','KeyR'].includes(e.code))desired+=(e.code==='KeyQ'?-1:1)*Math.PI/4
@@ -474,7 +477,24 @@ window.Hollow=function(g,m,nav,dialog){
   if(place===8)life.exhibits.forEach((v,j)=>show('C'+String(j+1).padStart(2,'0'),j-4,-3.5))
   actor({x:0,y:-1.3,z:.14,rot:160});return
  }
- show('floor'+(place?1:style().floor),0,0,-.17)
+ const courtyard=place===1&&!!window.Village
+ if(courtyard){
+  backdrop(['cloister',W,H,meshRevision,life.light].join('/'),()=>{
+   show('cloister',0,0,-.19)
+   for(let i=-6;i<=6;i++)show('palisade',i*2.6,4.55)
+   for(let i=-3;i<=3;i++)show('finial',i*5.2,4.55)
+   for(const sign of [-1,1]){
+    show('gaslight',sign*5.42,.8)
+    if(!life.light)show('heath',sign*5.3,-2.62)
+    show('ash',sign*8.15,1.6)
+    for(let i=0;i<5;i++){
+     if(!life.light)show('heath',sign*(5.95+.34*Math.sin(i)),i*1.52-3.42,0,i*71)
+     show((i+(sign>0?1:0))%3===1?'ash':'fir',sign*(7.2+i*1.85),2.6*Math.cos(i+sign*.76),0,17*i)
+     show('palisade',sign*(7.01+i*2.58),-3.9)
+    }
+   }
+  })
+ }else show('floor'+(place?1:style().floor),0,0,-.17)
  if(!place){
  guest=homeVisitor()
  if(guest>=0)show(at(6,guest).id,-3.6,-2.8,.1+.08*Math.sin(t/310))
@@ -490,9 +510,9 @@ window.Hollow=function(g,m,nav,dialog){
   for(const dx of [-1,1])for(const dy of [-1,1])show(preview.blocked?'badCorner':'goodCorner',preview.x+dx*a/2,preview.y+dy*b/2,preview.up+.04)
  }
  }else if(place===1){
- h.plots.forEach((p,j)=>{let x=j%4*2.35-3.52,z=1.6-Math.floor(j/4)*2.21;show('soil',x,z);if(p){
+ h.plots.forEach((p,j)=>{let x=j%4*2.35-3.52,z=1.6-Math.floor(j/4)*2.21;show(courtyard?(p?.wet?'loamWet':'loam'):'soil',x,z);if(p){
  const growth=p.start?clamp((now()-p.start)/Math.max(1,p.until-p.start),0,1):1
- show(growth<.34?'Вереск':p.id,x,z,.17)
+ show(growth<.34?'Вереск':p.id,x,z,.20)
  if(growth===1)show('Искра',x,z,.44+(bounds[p.id]?.[1]||.6)+.1*Math.sin(t/240))
  }})
  let buildings=Object.keys(h.built)
@@ -565,7 +585,7 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Мой дом','Лунный сад','','Лавка древностей','Альбом редкостей','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>☽ '+s.coins+'</span><span>✧ '+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>☽ '+s.coins+'</span><span>✧ '+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
  const search=ui.querySelector('.seek input')
@@ -610,12 +630,19 @@ window.Hollow=function(g,m,nav,dialog){
  }
  function action(v){
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
- msg=''
+ if(!['closer','farther','left','right','resetview'].includes(k))msg=''
  if(k!=='audio')Living.play(life)
  if(k==='door'&&tab===-1){
   const [a,b]=centers[place];walkTo(a+2.25,b+2.68,{door:true,x:a+2.25,y:b+2.68})
  }
- if(k==='left'||k==='right')desired+=(k==='left'?-1:1)*Math.PI/4
+ if(tab===-1&&['left','right','closer','farther','resetview'].includes(k)){
+   if(k==='resetview'){desired=0;zoom=1}
+   else if(k==='left'||k==='right')desired+=(k==='left'?-1:1)*Math.PI/4
+   else zoom=clamp(zoom+(k==='closer'?.18:-.18),.64,1.54)
+   const status=ui.querySelector('.exposure small')
+   if(status)status.textContent=Math.round(zoom*100)+'% · '+((Math.round(desired*180/Math.PI)%360+360)%360)+'°'
+   return
+ }
  if(k==='tab'||k==='back'||k==='exit'){furn=-1;insideVenue=false;catchAt=0;rolls=[];query='';preview=null}
  if(tab===9&&['thread','work','reel','bake','serve','soup','sellperfume'].includes(k))venueAction(k)
  if(k==='guest'&&guest>=0&&life.stamps.guest!==day()){
@@ -634,7 +661,7 @@ window.Hollow=function(g,m,nav,dialog){
  if((tab===8||k==='snap')&&settings(k))return
  if(k==='exit'){Living.ambience(false);keys.clear();active=false;window.hollowMotion=null;document.body.classList.remove('roaming');ui.hidden=true;window.hollowFrame=null;g.invalidate();edit=pick=null;return}
  if(k==='back'){keys.clear();goal=target=edit=pick=null;meeting=-1;if(place<2)navigate(journey);else tab=-1}
- if(k==='closer'||k==='farther')zoom=clamp(zoom+(k==='closer'?.18:-.18),.64,1.54)
+
  if(k==='meet'&&tab===-1)approach(n)
  if(k==='loot'&&tab===-1){const [x,y]=centers[place];walkTo(x+3.45,y-3.98,{find:true,x:x+3.45,y:y-3.15})}
  if(k==='tab'){bed=-1;if(n===3)return;keys.clear();goal=target=edit=pick=null;meeting=-1;tab=n;if(n===1||n===2)navigate(n-1);if(n===6&&cat===6)cat=7}
@@ -754,6 +781,10 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='elixir'){if(h.tea&&h.honey){h.tea--;h.honey--;m.dust+=built(10)?5:3}else msg='Нужны чай и мёд'}
  save();render()
  }
+ document.addEventListener?.('pointerdown',e=>{
+  const camera=active&&ui.querySelector('.watch details[open]')
+  if(camera&&!camera.contains(e.target))camera.open=false
+ })
  ui.onclick=e=>{let b=e.target.closest('button');if(b)action(b.dataset.h)}
  function tableKey(p){return p.x+'@'+p.y}
  function isTable(p){return ['G07','G08','G09','G10','G11'].includes(p.id)}

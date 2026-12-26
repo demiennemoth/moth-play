@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css"><script src="village.js"><\/script><script src="woodcut.js"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=85"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=woodcut85"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=86"><script src="village.js?v=86"><\/script><script src="woodcut.js?v=86"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=86"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=woodcut85"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -51,35 +51,16 @@
   replace("outColor=vec4(pow(max(color",`if(room<0.){
     vec2 p=vec2(world.x,-world.z);
     vec2 q=mod(p+vec2(9.,8.),vec2(18.,16.))-vec2(9.,8.);
-    float farFog=smoothstep(2.,13.,p.y-uCenter.y);
     float lamp=exp(-length(vec2(abs(q.x)-4.6,q.y-1.6))*.78);
-    if(surface==13){
-      float moss=noise(p*2.)*.55+noise(p*.6)*.45;
-      vec2 cobble=p*vec2(1.34,2.1);
-      cobble.x+=.5*mod(floor(cobble.y),2.);
-      vec2 gap=abs(fract(cobble)-.5);
-      float seam=smoothstep(.395,.49,max(gap.x,gap.y));
-      float dist=min(min(abs(q.x),abs(q.y)),length(q)-2.15);
-      float road=1.-smoothstep(1.15,1.58,dist+.55*(moss-.5));
-      vec3 stone=vec3(.083,.074,.132)*(.59+.44*hash(floor(cobble))-.38*seam+.22*grain);
-      color=mix(vec3(.019,.059,.063)*(.45+moss)+vec3(.021,.005,.033)*grain,stone,road);
-      color+=vec3(.18,.115,.056)*(1.-smoothstep(.012,.065,abs(length(q)-3.03)));
-      color+=vec3(.049,.04,.075)*exp(-dot(q,q)*.24);
-      vec2 lake=(p-vec2(-21.7,-19.7))/vec2(2.85,1.93);
-      float bank=length(lake)+.04*noise(p*2.);
-      if(bank<1.){
-        float wave=sin(p.y*35.+sin(p.x*3.)+twilight*2.);
-        color=vec3(.018,.056,.136)+vec3(.21,.31,.43)*smoothstep(.72,1.,wave)*exp(-lake.x*lake.x*6.);
-        color+=vec3(.09,.17,.18)*smoothstep(.84,1.,bank);
-      }
-      vec2 grove=vec2(abs(q.x)-4.5,q.y-4.8);
-      color*=1.-.53*exp(-dot(grove,grove)*.44);
-      color*=1.-.6*exp(-dot(p-uCenter+vec2(0.,1.15),p-uCenter+vec2(0.,1.15))*2.4);
-    }
     vec2 delta=p-uCenter;
     float depth=dot(delta,vec2(-sin(orbit),cos(orbit)));
     float fog=smoothstep(3.,21.,depth);
-    if(surface==13 && length((p-vec2(-21.7,-19.7))/vec2(2.85,1.93))>1.){
+    vec2 lake=(p-vec2(-21.7,-19.7))/vec2(2.85,1.93);
+    if(surface==13 && length(lake)<1.){
+      float wave=sin(p.y*35.+sin(p.x*3.)+twilight*2.);
+      color=vec3(.018,.056,.136)+vec3(.21,.31,.43)*smoothstep(.72,1.,wave)*exp(-lake.x*lake.x*6.);
+      color+=vec3(.09,.17,.18)*smoothstep(.84,1.,length(lake));
+    }else if(surface==13){
       vec2 uvRock=p*vec2(.153,.195);
       float radius=length(q-vec2(0.,-1.55));
       if(abs(radius-2.36)<.19)uvRock=vec2(atan(q.x,q.y+1.55)*1.91,(radius-2.36)*.26);
@@ -129,7 +110,28 @@
     }
   }
   outColor=vec4(pow(max(color`);
-  replace("outColor=vec4(pow(max(color",`if(room>=0. && surface!=7 && surface!=8 && weave==0.){
+  replace("outColor=vec4(pow(max(color",`if(room==0. && surface>=18){
+    vec2 garden=world.xz;
+    float distanceLamp=length(vec2(abs(garden.x)-5.42,garden.y+.8));
+    float pool=exp(-distanceLamp*1.15);
+    if(surface==22||surface==23){
+     vec2 st=surface==22?garden:local.xy+local.z;
+     vec3 stone=texture(town,vec2(.004,.504)+fract(st*vec2(.19,.27))*.492).rgb;
+     color=pow(stone,vec3(2.2))*(surface==22?.38:.86);
+     color*=1.-.72*smoothstep(4.,10.,abs(garden.x));
+     color*=1.-.8*smoothstep(3.,6.,abs(garden.y));
+     color*=1.-.62*exp(-dot(garden-vec2(0.,2.),garden-vec2(0.,2.)));
+    }
+    if(surface==24||surface==25){
+     float clod=noise(local.xz*21.)*.72+noise(local.xz*47.)*.28;
+     color=(surface==24?vec3(.165,.083,.045):vec3(.045,.037,.035))*(.36+clod);
+     if(surface==25)color+=vec3(.11,.18,.26)*smoothstep(.61,.79,clod);
+    }
+    if(surface==20)color=vec3(.018,.059,.054)*(.11+.4*facing+.9*noise(local.xz*24.));
+    if(surface==19)color=vec3(1.7,.64,.18);
+    color+=vec3(.46,.19,.058)*pool*(surface==18?.06:1.);
+  }
+  if(room>=0. && surface<18 && surface!=7 && surface!=8 && weave==0.){
     vec2 pane=world.xz+world.y*vec2(.55,-.34);
     float moon=exp(-pow(abs(pane.x+.5*pane.y-1.6)*.32,2.));
     vec2 lead=abs(fract(pane*vec2(.74,.59))-.5);
