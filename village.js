@@ -45,6 +45,38 @@ window.Village = function(install) {
    box(0,h,sign*1.52,4.2,.12,.17,oak)
   }
   if(church){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
+  if(church){
+   // Cut individual voussoirs on two intersecting arcs. The opening stays clear.
+   function course(cx,y,r,width,start,end,count,z){
+    for(let i=0;i<count;i++){
+     const a=start+(end-start)*(i+.025)/count,b=start+(end-start)*(i+.975)/count
+     const at=(t,l,d)=>[cx+l*Math.cos(t),y+l*Math.sin(t),d]
+     const front=[at(a,r,z),at(a,r+width,z),at(b,r+width,z),at(b,r,z)]
+     face(26,rock,...front)
+     for(let j=0;j<4;j++){
+      const p=front[j],q=front[(j+1)%4]
+      face(26,rock,q,p,[p[0],p[1],1.505],[q[0],q[1],1.505])
+     }
+    }
+   }
+   const peak=Math.acos(.45/1.05)
+   for(const side of [-1,1]){
+    for(const [r,w,z] of [[1.05,.095,1.66],[1.15,.12,1.76]]){
+     course(-side*.45,1.51,r,w,side<0?Math.PI-peak:0,side<0?Math.PI:peak,8,z)
+     box(side*(r-.45+w/2),.24,1.59,w,1.27,(z-1.59)*2,rock,26)
+    }
+    for(const [y,w,h] of [[.23,.38,.29],[1.43,.34,.12]])box(side*.71,y,1.68,w,h,.28,rock,26)
+    const x=side*1.04
+    box(x,.15,1.65,.23,1.14,.28,rock,26)
+    taper(x,1.29,1.65,.17,.48,rock,26)
+    box(x,1.05,1.88,.085,.08,.42)
+    box(x,1.13,2.01,.16,.34,.16,light,19)
+    for(const y of [1.12,1.46])box(x,y,2.01,.25,.055,.25)
+    taper(x,1.51,2.01,.2,.26)
+    for(const s of [-1,1])box(x+s*.074,1.13,2.09,.025,.34,.025)
+   }
+   course(0,3.28,.435,.115,0,Math.PI*2,16,1.63)
+  }
   else box(1.25,h,0,.45,2.1,.42,rock)
  })
  // Courtyard paving and planter surfaces have their own moonlight shader.

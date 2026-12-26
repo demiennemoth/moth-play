@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=87"><script src="village.js?v=87"><\/script><script src="woodcut.js?v=87"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=87"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=woodcut85"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=88"><script src="village.js?v=88"><\/script><script src="woodcut.js?v=88"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=88"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=woodcut85"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -73,6 +73,10 @@
       color*=1.-.55*smoothstep(4.,7.,abs(q.x));
       color*=1.-.6*exp(-dot(q-vec2(2.25,3.8),q-vec2(2.25,3.8))*.5);
       color+=vec3(.68,.279,.067)*wet*exp(-abs(abs(q.x)-4.6)*3.2-abs(q.y)*.36);
+      if(abs(p.x-2.25)<3. && abs(p.y-2.79)<3.){
+        vec2 spill=vec2(abs(p.x-2.25)-1.04,p.y-2.79);
+        color+=vec3(.34,.123,.026)*wet*exp(-dot(spill,spill)*1.45);
+      }
       color*=1.-.53*exp(-dot(delta+vec2(0.,2.95),delta+vec2(0.,2.95))*2.4);
     }
     if(surface==14||surface==15){
@@ -95,6 +99,24 @@
       color+=vec3(.014,.019,.033)*max(N.y,0.);
     }
     if(surface==19)color=vec3(1.7,.74,.19);
+    if(surface==26){
+      float grainStone=noise(local.xy*38.);
+      color=vec3(.113,.127,.164)*(.6+grainStone)*(.35+.74*max(dot(N,L),0.)+.22*abs(N.z));
+    }
+    if(surface==15 && local.z>1.49){
+      vec2 rose=(local.xy/vec2(1.,.84)-vec2(0.,3.28))/.44;
+      float radius=length(rose);
+      if(radius<1.){
+        float petals=cos(8.*atan(rose.y,rose.x));
+        float pane=min(.84-radius,1.-petals-.13);
+        float lead=max(.18-radius,min(radius-.27,pane));
+        color=mix(vec3(.012,.012,.02),vec3(1.38,.46,.085)*(.86+.25*petals),smoothstep(.0,.065,lead));
+      }
+    }
+    if(surface==26||surface==15){
+      vec3 offset=vec3(abs(local.x)-1.04,local.y-1.09,local.z-2.01);
+      color+=vec3(.63,.205,.037)*exp(-dot(offset,offset)*3.1)*(.94+.06*sin(5.*twilight+local.x));
+    }
     if(surface==20)color=vec3(.012,.036,.044)*(.04+.65*abs(dot(N,L))+.74*noise(local.xz*36.));
     if(surface<13&&surface!=7&&surface!=8&&surface!=9){
       color=pow(max(color,vec3(0.)),vec3(.86))*vec3(.56,.64,.76);

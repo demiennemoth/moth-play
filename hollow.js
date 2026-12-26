@@ -33,7 +33,8 @@ window.Hollow=function(g,m,nav,dialog){
  let lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v)
  for(let p of parts)for(let j=0;j<p.pos.length;j++){let v=p.pos[j],l=j%3;lo[l]=Math.min(lo[l],v);hi[l]=Math.max(hi[l],v)}
  let size=hi.map((v,j)=>v-lo[j]),scale=id.startsWith('G')?Math.min(1,3.8/Math.max(...size)):1
- for(let p of parts)p.pos=p.pos.map((v,j)=>(v-(j%3===1?lo[1]:(hi[j%3]+lo[j%3])/2))*scale)
+ // The projecting porch must not shift the authored wall origin or its shader coordinates.
+ if(id!=='chapel')for(let p of parts)p.pos=p.pos.map((v,j)=>(v-(j%3===1?lo[1]:(hi[j%3]+lo[j%3])/2))*scale)
  bounds[id]=size.map(v=>v*scale);g.addMesh('hollow-'+id,parts);cache[id]=parts;meshRevision++
  }
  async function ensure(id){
@@ -354,10 +355,10 @@ window.Hollow=function(g,m,nav,dialog){
  }
  function street(show,actor,t,focus,w,y,backdrop){
   W=Math.max(4.5,4.97*w/y)/zoom;H=W*y/w
-  ;[cx,cy]=spin(0,2.95,-bearing);cx+=px;cy+=py
   bearing+=(desired-bearing)*Math.min(1,Math.max(.15,(t-(street.last||0))/100))
   if(Math.abs(desired-bearing)<.001)bearing=desired
   street.last=t
+  ;[cx,cy]=spin(0,2.95,-bearing);cx+=px;cy+=py
   focus(W,H,cx,cy,true,bearing)
   marks=[]
   const inView=(x,z)=>{let [a,b]=spin(x-cx,z-cy);return Math.abs(a)<W*(1+.085*b)+3.5&&b<22&&b> -10}
@@ -368,13 +369,32 @@ window.Hollow=function(g,m,nav,dialog){
    show('firmament',cx+mx,cy+my,-30,bearing*180/Math.PI)
    if(cy<8)show('viaduct',0,12,0)
   }
+  const translucent=[]
   for(const [id,x,z,r] of paths){
    if(!inView(x,z))continue
    if(place===2&&z>10&&cy<6)continue
    const [sx,sy]=spin(x-px,z-py)
-   if(sy<.36&&sy>-8.5&&Math.abs(sx)<(['Дом','inn','chapel'].includes(id)?2.63:1.75)&&!['Вереск','heath','A06','seat','palisade'].includes(id))continue
-   if(life.light&&id==='Вереск')continue
-   show(id,x,z,0,r)
+   if(life.light&&(id==='Вереск'||id==='heath'))continue
+   const radius=['Дом','inn','chapel'].includes(id)?2.63:1.75
+   const cover=clamp((radius+.45-Math.abs(sx))/.9,0,1)*clamp((.36-sy)/1.1,0,1)*clamp((sy+8.5)/1.5,0,1)
+   const fade=['post','gaslight','Вереск','heath','A06','seat','palisade'].includes(id)?0:cover
+   if(!fade)show(id,x,z,0,r)
+   else if(fade<1)translucent.push({id,x,z,r,fade,sy})
+  }
+  if(translucent.length){
+   const gl=g.gl
+   gl.enable(gl.BLEND)
+   gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)
+   try{
+    for(const item of translucent.sort((a,b)=>b.sy-a.sy)){
+     gl.blendColor(0,0,0,1-item.fade)
+     show(item.id,item.x,item.z,0,item.r)
+    }
+   }finally{
+    gl.disable(gl.BLEND)
+    gl.blendFunc(gl.ONE,gl.ZERO)
+    gl.blendColor(0,0,0,0)
+   }
   }
   })
   for(const id of districts){
@@ -397,11 +417,15 @@ window.Hollow=function(g,m,nav,dialog){
   const [doorX,doorY]=centers[place]
   marks.push(['door',doorX+2.25,doorY+3.46,.65,'↟ '+venue()[0]])
   show('Тень',px,py,-.075)
-  actor({x:px,y:py,z:target?.09*Math.abs(Math.sin(t/120)):0,rot:turn})
+  // Reserve a nearer depth interval for Moth while keeping self-occlusion.
+  g.gl.depthRange(0,.35)
+  try{actor({x:px,y:py,z:target?.09*Math.abs(Math.sin(t/120)):0,rot:turn})}
+  finally{g.gl.depthRange(0,1)}
   if(tab!==-1||!markers)return
   const rect=canvas.getBoundingClientRect()
   const compass=ui.querySelector('.instrument i');if(compass)compass.style.transform='rotate('+bearing+'rad)'
-  for(let j=0;j<4;j++){
+  const labels=[]
+  for(let j=3;j>=0;j--){
    let el=markers.children[j],p=marks[j]
    if(!el)continue
    if(!p){el.hidden=true;continue}
@@ -412,6 +436,22 @@ window.Hollow=function(g,m,nav,dialog){
     if(Math.abs(left-rect.width*.5)<133&&Math.abs(top-rect.height*.5)<105)top=92
    }
    el.hidden=left<20||left>rect.width-20||top<68||top>rect.height-18
+   if(!el.hidden&&(rect.width<=900||rect.height<=540)){
+    const radius=key==='door'?66:46
+    const low=68-rect.top,high=innerHeight-(innerHeight<=500?101:144)-rect.top
+    const base=clamp(top,low,high)
+    placement: for(const dx of [0,80,-80,140,-140,220,-220]){
+     const x=clamp(left+dx,radius+4,rect.width-radius-4)
+     for(let step=0;step<2*Math.ceil(innerHeight/38);step++){
+      const y=base+Math.ceil(step/2)*(step%2?-38:38)
+      if(y<low||y>high)continue
+      if(Math.abs(x-rect.width/2)<radius+44&&Math.abs(y-rect.height/2)<76)continue
+      if(labels.some(l=>Math.abs(l.x-x)<radius+l.r&&Math.abs(l.y-y)<36))continue
+      left=x;top=y;break placement
+     }
+    }
+    labels.push({x:left,y:top,r:radius})
+   }
    if(el.dataset.h!==key){el.dataset.h=key;el.textContent=label}
    el.style.transform='translate('+(left+rect.left)+'px,'+(top+rect.top)+'px) translate(-50%,-50%)'
   }
