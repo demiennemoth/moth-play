@@ -12,7 +12,7 @@ for attempt in {1..30}; do
   if [[ $status == "errored $rev" ]]; then exit 1; fi
   if [[ $status == "built $rev" ]]; then
     match=yes
-    for file in midnight.html midnight-loader.js woodcut.js woodcut.css hollow.js village.js midnight-worker.js; do
+    for file in midnight.html midnight-loader.js woodcut.js woodcut.css hollow.js village.js midnight-worker.js engraving/leaf-{0..5}.webp; do
       git show "$rev:$file" > "$dir/local"
       if ! curl --max-time 25 -fsSL "$base/$file?v=${rev:0:8}" -o "$dir/remote" || ! cmp -s "$dir/local" "$dir/remote"; then
         echo "Unexpected or unavailable $file"

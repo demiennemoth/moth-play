@@ -126,7 +126,7 @@ window.Hollow=function(g,m,nav,dialog){
  ]
  const scheduleText=i=>phrases[i]?.[schedule()]||[jobs[i],'Завтракает у окна',jobs[i],'Гуляет перед сном'][schedule()]
  const flash=(name,ms=2600)=>{gesture.name=name;gesture.end=now()+ms}
- let furn=-1,guest=-1,bed=-1,leaf=0
+ let furn=-1,guest=-1,bed=-1,leaf=0,bookmark=null
  function homeVisitor(){
   const friends=homes.map((_,i)=>i).filter(i=>h.friends[i]>=3)
   return friends.length?friends[day()%friends.length]:-1
@@ -164,7 +164,7 @@ window.Hollow=function(g,m,nav,dialog){
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
-  if(tab===7)return heading('book','Тринадцатый час')+b('leaf'+life.chapter,'✒ Записки Moth Demienne · '+(life.chapter+1)+'/6')+'<div class="journal">'+Living.chapters.map(([name,task,lore],i)=>'<article class="'+(i===life.chapter?'current':'')+'"><small>Глава '+(i+1)+'</small><b>'+name+'</b><p>'+(i<life.chapter?lore:i===life.chapter?task:'Запечатано')+'</p>'+(i===life.chapter?b('read','Прочитать · +25 ☽',!done[i]):i<life.chapter?'✦':'')+'</article>').join('')+'</div><small>Знакомства '+Object.keys(h.friends).length+'/10 · Экспонаты '+life.exhibits.length+'/9 · Огни '+Object.keys(h.lights).length+'/4</small><div class="memories">'+life.memories.map(t=>'<small>❧ '+t+'</small>').join('')+'</div>'
+  if(tab===7)return Woodcut.journal(b,h,life,place,bookmark??life.chapter)
   if(tab===8)return heading('settings','Механизмы')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До импорта')+b('offline','Скачать для офлайн-игры')+'</div><small>Q / R — камера · WASD — идти · E — взаимодействие · Esc — назад. Импорт и восстановление создают резервную копию.</small>'
@@ -186,6 +186,7 @@ window.Hollow=function(g,m,nav,dialog){
    }[place]
    return heading('moon',label)+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
    (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
+   (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
    (place===3?b('bake','Испечь пирог')+b('serve','Продать за 54 ☽')+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','На улицу')
   }
  }
@@ -594,8 +595,7 @@ window.Hollow=function(g,m,nav,dialog){
   for(const node of ui.querySelectorAll('button[data-h]'))if(labels[node.dataset.h]){
    node.title=labels[node.dataset.h];node.setAttribute('aria-label',node.title)
   }
-  const current=ui.querySelector('.journal .current')
-  if(current)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.clientWidth/2+current.clientWidth/2
+
  }
  if(search){
   search.value=query
@@ -632,6 +632,9 @@ window.Hollow=function(g,m,nav,dialog){
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
  if(k!=='audio')Living.play(life)
+ if(k==='postroute'&&place===2&&tab===7){tab=-1;k='door'}
+ if(k==='folio'&&tab===7&&n>=0&&n<=life.chapter)bookmark=n
+ if(k==='tab'&&n===7)bookmark=tab===10?leaf:null
  if(k==='door'&&tab===-1){
   const [a,b]=centers[place];walkTo(a+2.25,b+2.68,{door:true,x:a+2.25,y:b+2.68})
  }
@@ -654,7 +657,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  if(k==='atlasdial')tab=0
  if(k==='leaf'&&n>=0&&n<=life.chapter&&n<6){leaf=n;tab=10}
- if(k==='read'&&chapter()&&Living.progress(h)[life.chapter]){msg=chapter()[2];memory(msg);life.chapter++;s.coins+=25}
+ if(k==='read'&&chapter()&&Living.progress(h)[life.chapter]){msg=chapter()[2];memory(msg);bookmark=null;life.chapter++;s.coins+=25}
  if(k==='favorite'&&pick){const i=life.favorites.indexOf(pick);if(i<0)life.favorites.push(pick);else life.favorites.splice(i,1)}
  if(k==='undo')reverseEdit(undone,redone,true)
  if(k==='redo')reverseEdit(redone,undone,false)

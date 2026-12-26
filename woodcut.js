@@ -13,5 +13,20 @@ window.Woodcut = (() => {
  <div class="vital">Силы <span>${energy}%</span><div class="gauge"><i style="width:${energy}%"></i></div></div>
  <output role="status">${msg}</output><div class="returns">${b('exit',image('key')+'Приют')+b('tab8',image('gear')+'Настройки')}</div>`
  }
- return {nav,walk}
+ function journal(b,h,life,place,index){
+  const current=life.chapter, task=Living.chapters[current]
+  const [title,text]=Demienne.pages[index]
+  const plates=['Моль, ножницы и катушка','Конверт с сургучной печатью','Разбитая маска','Медальон с жуком','Фонарь','Часовая башня']
+  const action=!task?'':Living.progress(h)[current]?b('read','Прочитать главу · +25 ☽'):
+   current===0?place===2?b('postroute','Идти на почту'):b('tab0','Открыть карту'):''
+  return `<div class="codex">
+   <div class="signature"><img src="engraving/leaf-${index}.webp" alt="${plates[index]}" width="512" height="512">
+   <div role="group" aria-label="Страницы дневника">${['I','II','III','IV','V','VI'].map((r,i)=>b('folio'+i,r,i>current,i===index)).join('')}</div></div>
+   <div class="entry"><small>Записки Moth Demienne　·　${index+1} / 6</small>
+   <h2>${title}</h2><p>${text}</p>${b('leaf'+index,'Читать целиком')}
+   <div class="errand">${task?`<strong>${task[0]}</strong><p>${task[1]}</p>${action}`:'Тринадцатый час · Все главы прочитаны'}</div></div>
+  </div><small>Знакомства ${Object.keys(h.friends).length}/10 · Экспонаты ${life.exhibits.length}/9 · Огни ${Object.keys(h.lights).length}/4</small>
+  <div class="memories">${life.memories.map(t=>'<small>❧ '+t+'</small>').join('')}</div>`
+ }
+ return {nav,walk,journal}
 })()

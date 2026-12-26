@@ -151,3 +151,27 @@ body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{backg
  #hollow.garden .beds button[data-h] img{flex:none;width:30px;height:30px;object-fit:contain;border:0}
  #hollow.garden .supplies{font-size:14px}
 }
+
+/* Moth’s six engraved leaves */
+#hollow.folio .codex{display:grid;grid-template-columns:45% 1fr;align-items:center;gap:4%;max-width:980px;margin:2vh auto;color:#e3dfd6;text-align:left;background:#000}
+#hollow .signature{text-align:center}
+#hollow .signature img{display:block;width:100%;height:clamp(210px,42vh,440px);object-fit:contain}
+#hollow .signature button{width:clamp(36px,4vw,54px);min-width:0;padding:0;height:44px;margin:1px;font:18px Georgia,serif}
+#hollow .signature button.lit{color:white;border-color:#aaa49b;box-shadow:inset 0 0 14px #ffffff38}
+#hollow .entry h2{margin:10px 0;font:normal clamp(27px,2.7vw,42px) Georgia,serif;color:#f6f2e9}
+#hollow .entry small{letter-spacing:.13em;text-transform:uppercase;font-size:12px}
+#hollow .entry p{margin:8px 0;font:clamp(16px,1.3vw,20px)/1.45 Georgia,serif;color:#cecac1}
+#hollow .errand{margin-top:12px;padding-top:22px;background:url(engraving/rule.png) left top/100% 14px no-repeat}
+#hollow .errand strong{font:small-caps 22px Georgia,serif}
+#hollow .codex button:focus-visible{outline:2px solid ivory}
+@media(max-width:740px){
+ #hollow.folio .codex{display:block;text-align:center;margin:8px auto 16px}
+ #hollow .signature img{height:clamp(130px,21vh,210px)}
+ #hollow .entry{margin:12px auto;width:95%}
+ #hollow .entry p{line-height:1.32}
+ #hollow .entry small{letter-spacing:.05em}
+}
+#hollow.folio .signature img{border:0;border-radius:0;box-shadow:none;background:none}
+#hollow.folio .entry button{font:17px Georgia,serif;min-height:44px;color:#f5f3ed;padding:6px 14px}
+#hollow.folio .entry small,#hollow.folio .codex+small{color:#bab6af}
+#hollow.folio output:not(:empty),#hollow.venue output:not(:empty){background:#000;color:#ebe7de;border:1px solid #736f67;box-shadow:0 0 12px #000;width:min(88%,440px);box-sizing:border-box}
