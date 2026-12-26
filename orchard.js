@@ -62,6 +62,73 @@ window.Orchard={
     face(28,i%4?moss:sage,[u-.09,0,v],[u+.09,0,v],[u+Math.sin(a)*.23,t,v+Math.cos(a)*.29])
    }
   }
+  // Bent riparian willows. Branch cross-sections rotate in the horizontal plane.
+  mesh('willow',()=>{
+   const bark=[.105,.075,.05]
+   function stem(a,b,r,s){
+    const P=(p,t,w)=>[p[0]+Math.cos(t)*w,p[1],p[2]+Math.sin(t)*w]
+    for(let i=0;i<8;i++){
+     const t=i*Math.PI/4,u=t+Math.PI/4
+     face(18,bark,P(a,t,r),P(b,t,s),P(b,u,s),P(a,u,r))
+    }
+   }
+   const root=[0,0,0],crook=[-.52,2.4,.15],heart=[.24,4.35,.31]
+   stem(root,crook,.64,.41);stem(crook,heart,.41,.26)
+   for(let j=0;j<13;j++){
+    const a=2.4*j,u=Math.cos(a),v=Math.sin(a)
+    stem([u*1.52,0,v*1.33],[-.18,.92,.05],.136,.32)
+    const l=2.33+rand()*1.34,h=4.52+rand()*2.38
+    const elbow=[l*u*.58,h-.65,l*v*.62],end=[l*u,h,l*v]
+    stem(j%3?crook:heart,elbow,.19,.096);stem(elbow,end,.096,.048)
+    for(let k=0;k<14;k++){
+     const x=end[0]+rand()*1.86-.93,z=end[2]+rand()*1.65-.82
+     const drop=1+rand()*3.05,w=.05+rand()*.1
+     const leaf=(f,b)=>[x+.48*u*Math.sin(3*f)+.32*f+b,h-f*drop,z+.38*v*Math.sin(3*f)+b*.68]
+     const c=[sage,moss,[.067,.14,.118]][k%3]
+     for(let q=0;q<7;q++){
+      const t=q/7
+      face(28,c,leaf(t,0),leaf(t+.06,w),leaf(t+.18,0),leaf(t+.058,-w))
+      if(q%2===0)face(28,c,leaf(t,0),leaf(t+.055,-w),leaf(t+.107,-.28))
+     }
+    }
+   }
+  })
+  // Arched yew walk. Radiating stones around an open passage.
+  mesh('arbour',()=>{
+   for(const side of [-1,1]){
+    for(let j=0;j<7;j++)box(side*1.97,j*.405,0,.47,.397,.61,rock,26)
+    for(const y of [0,.28,2.64])box(side*1.97,y,0,.68,.19,.78,rock,26)
+    taper(side*1.97,2.8,0,.29,1.21,rock,26)
+    box(side*1.97,1.68,.46,.24,.46,.23,light,19)
+    taper(side*1.97,2.14,.46,.24,.32)
+   }
+   const at=(a,r,z)=>[Math.cos(a)*r,2.81+Math.sin(a)*r,z]
+   for(let i=0;i<21;i++){
+    const a=i*Math.PI/21,b=a+.147
+    for(const z of [-.26,.26])face(26,rock,at(a,1.75,z),at(a,2.19,z),at(b,2.19,z),at(b,1.75,z))
+    for(const r of [1.75,2.19])face(26,rock,at(a,r,-.26),at(a,r,.26),at(b,r,.26),at(b,r,-.26))
+    for(let j=0;j<5;j++){
+     const t=a+rand()*.15,h=rand()*.63
+     face(28,moss,at(t,2.28,.32),at(t+.112,2.05,.34),at(t+.051,1.96-h,.37))
+    }
+   }
+   taper(0,4.97,0,.24,.72,iron,18)
+  })
+  for(let n=0;n<4;n++)mesh('bank'+n,()=>{
+   for(let k=0;k<8+n;k++){
+    const x=rand()*2.8-1.4,z=rand()*1.75-.875
+    herbs(x,z,.22+rand()*.66,10)
+    if(k%3===0){
+     const y=.42+rand()*.47
+     taper(x,0,z,.029,y,moss,28,.02,5)
+     for(let j=0;j<6;j++){
+      const a=j*1.0472,c=n%2?bone:[.34,.182,.215]
+      const petal=(u,r,h)=>[x+Math.cos(u)*r,y+h,z+Math.sin(u)*r]
+      face(28,c,[x,y,z],petal(a-.66,.16,.13),petal(a,.22,.11),petal(a+.66,.16,.13))
+     }
+    }
+   }
+  })
   mesh('thicket',()=>{
    for(let j=0;j<4;j++)herbs(rand()*1.4-.7,rand()-.5,.36+rand()*.5,19)
    for(let i=0;i<5;i++){
@@ -159,6 +226,23 @@ window.Orchard={
  populate(scene,L,state){
   const put=(name,x,y,z=0,rot=0)=>scene.push({asset:'hollow-'+name,x,y,z,rot})
   put('spring',12,-21)
+  put('arbour',0,-14.46)
+  put('arbour',0,12.41,0,180)
+  put('willow',-12.65,-17.85,0,12)
+  put('willow',9.17,2,0,84)
+  put('willow',-15,18,0,151)
+  if(globalThis.Reliquary?.ready){
+   put('fallen',-10.17,-16.77,0,-13)
+   put('stones',2.68,-21.22,0,-35)
+   put('stones',-14.27,3,0,73)
+   put('lamp',-8.52,-16.24,.19)
+   put('saint',-8.61,2.45,0,35)
+  }
+  for(let i=0;i<24;i++){
+   const t=i*.61
+   if(Math.abs(Math.sin(t))<.42||Math.cos(t)<-.28)continue
+   put('bank'+i%4,Math.sin(t)*4.84-7.5,-17.48+Math.cos(t)*1.24,0,i*37)
+  }
   put('glasshouse',6.9,-19)
   put('workshop',-10,26.8)
   put('elder',-.26,23.5)
@@ -170,9 +254,9 @@ window.Orchard={
    }
    for(let j=0;j<9;j++)put(j%4?'cypress':'ash',side*(1+j*2.6),27+Math.sin(j)*1.6,.1,j*72)
    for(let j=0;j<5;j++)put('palisade',side*(4.4+j*2.66),3.7)
-   for(const y of [-15,2.6,21])put('gaslight',side*2.45,y)
+   for(const y of [-15,2.6,21])if(y!==-15)put('gaslight',side*2.45,y)
    put('seat',side*5,1.8,0,side*12)
-   put('elder',side*13.9,1.4,0,side*33)
+   put(side===1?'elder':'willow',side*13.9,1.4,0,side*33)
    put('elder',side*16,-16,0,side*80)
    put('briar',side*12,-15.6)
    put('thicket',side*10,-15.73)
@@ -181,7 +265,7 @@ window.Orchard={
   }
   for(const [i,p] of L.plots.entries()){
    const v=state.plots[p.id]
-   if(v.state==='locked')put(i%3?'thicket':'briar',p.x+.54*Math.sin(i*37),p.y+.55*Math.cos(i*13),.015,i*73)
+   if(v.state==='locked')put(i%6===1?'thicket':i%9===2?'briar':'bank'+(i*7+Math.floor(i/8))%4,p.x+.54*Math.sin(i*37),p.y+.55*Math.cos(i*13),.015,i*73)
    if(['growing','ready'].includes(v.state)){
     const crop=['moon','shade'].includes(v.crop)?v.crop:'turnip'
     const stage=v.state==='ready'?3:v.until-Date.now()<({turnip:9,moon:16.5,shade:27.5}[crop]*1000)?2:1

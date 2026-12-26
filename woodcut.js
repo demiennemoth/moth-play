@@ -11,7 +11,7 @@ window.Woodcut = (() => {
  <nav class="plates">${toolbar}</nav>
  <div class="weather sky${sky}"></div><div class="markers">${'<button hidden></button>'.repeat(4)}</div>
  <div class="vital">Силы <span>${energy}%</span><div class="gauge"><i style="width:${energy}%"></i></div></div>
- <output role="status">${msg ? msg : route==='mail' ? b('deliver',image('journal')+'К Эдгару за письмом') : route==='journal' ? b('journalroute',image('album')+'Прочесть письмо') : ''}</output><div class="returns">${b('exit',image('key')+'Приют')+b('tab8',image('gear')+'Настройки')}</div>`
+ <output role="status">${msg ? msg : route==='mail' ? b('deliver',image('journal')+'К Эдгару за письмом') : route==='journal' ? b('journalroute',image('album')+'Прочесть письмо') : ''}</output><div class="returns">${b('exit',image('key')+'Приют')+b('farmroute',image('garden')+'Ферма')+b('tab8',image('gear','Настройки'))}</div>`
  }
  function journal(b,h,life,place,index){
   const current=life.chapter, task=Living.chapters[current]

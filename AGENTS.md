@@ -23,3 +23,7 @@
 ## Orchard 89
 
 Ферма приюта использует L.plots и Orchard, а Лунный сад использует h.plots. Не смешивай схемы. Сохраняй ключи P01–P80. После изменения камеры или геометрии запускай node tests/mesh-audit.cjs, node tests/orchard-test.cjs, python tests/orchard.py и python tests/touch-square.py. Для всех заведений используй python tests/venues.py. Профиль изолирован, перемещение между кадрами ускорено. Проверяй содержимое скриншотов, а также сам WebGL-контекст.
+
+## Reliquary 91
+
+При изменении скелета проверяй Reliquary.tailor, включая анимацию крыльев и примерку. Для collection.bin проверь scripts/collect.py и ASSET_LICENSES.md. При обновлении графики запускай tests/mesh-audit.cjs, tests/depth.py, tests/farm-touch.py и tests/postmark.py. Не путай число индексов с числом компонент массива позиций. Для сравнения кадров в SwiftShader ограничивай число параллельных браузеров.

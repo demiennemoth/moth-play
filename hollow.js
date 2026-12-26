@@ -53,6 +53,16 @@ window.Hollow=function(g,m,nav,dialog){
  }
  install('glow',model(1,10).filter(p=>p.surface===9))
  const finishes=[[.19,.095,.105],[.055,.15,.15],[.16,.11,.21]]
+ // The finish identifies both the location and its material family.
+ const rooms=[
+  [.32,.168,.074],[.29,.116,.058],[.35,.22,.07],[.13,.14,.164],
+  [.115,.223,.171],[.092,.235,.202],[.24,.15,.074],[.27,.065,.066],
+  [.108,.186,.244],[.13,.194,.117],[.18,.103,.119],[.199,.178,.14]
+ ]
+ rooms.forEach((c,j)=>{
+  panel('wallSet'+j,13,3.8,.24,c)
+  panel('floorSet'+j,13,.16,10,c)
+ })
  finishes.forEach((c,j)=>{panel('floor'+j,13,.16,10,c);panel('wall'+j,13,3.8,.24,c)})
  panel('soil',2,.16,1.72,[.21,.11,.06]);panel('trim',.14,3.91,.34,[.54,.32,.13])
  const style=()=>h.style[room]??={wall:1,floor:0}
@@ -67,6 +77,7 @@ window.Hollow=function(g,m,nav,dialog){
  const verses=['Мельник прятал свет под жерновом.','На дне колодца зажглась вторая луна.','Часы на площади отбили тринадцать.','Страж уступил дорогу рассвету.']
  const names=['Тис','Терновник','Рябина','Ель','Вереск','Алтарь','Искра','Тень','Дом','Светильник']
  window.Village?.(install)
+ if(g.gl)window.Reliquary?.load(install).catch(e=>console.warn(e))
  const paths=[],obstacles=[]
  let seed=3789
  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -354,6 +365,12 @@ window.Hollow=function(g,m,nav,dialog){
   }
  }
  function street(show,actor,t,focus,w,y,backdrop){
+ function cast(show,x,z,y){
+  const gl=g.gl
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)
+  try{show('Тень',x,z,y)}
+  finally{gl.depthMask(true);gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO)}
+ }
   W=Math.max(4.5,4.97*w/y)/zoom;H=W*y/w
   bearing+=(desired-bearing)*Math.min(1,Math.max(.15,(t-(street.last||0))/100))
   if(Math.abs(desired-bearing)<.001)bearing=desired
@@ -386,6 +403,10 @@ window.Hollow=function(g,m,nav,dialog){
   for(const id of districts){
    const [x,z]=centers[id]
    if(!inView(x,z))continue
+   if(cache.saint&&[2,5,8,11].includes(id)){
+    const [side,forward]=spin(x-1.42-px,z+4.3-py)
+    if(forward>0||Math.abs(side)>1.65)show('saint',x-1.42,z+4.3,0,26)
+   }
    if(h.lights[id])show('glow',x+3.45,z-3.15,2.16)
    if(h.found[id]!==day()){
     show('Искра',x+3.45,z-3.15,2.24+.16*Math.sin(t/350))
@@ -396,13 +417,13 @@ window.Hollow=function(g,m,nav,dialog){
   for(let i=0;i<homes.length;i++){
    let [x,z,up]=resident(i,t)
    if(!inView(x,z)||locked(homes[i]))continue
-   show('Тень',x,z,-.075)
+   cast(show,x,z,-.075)
    show(at(6,i).id,x,z,up,18*Math.sin(t/770+i))
    if(homes[i]===place)marks.push(['meet'+i,x,z,up+2.32,at(6,i).name+' · '+(h.friends[i]?'♡':'!')])
   }
   const [doorX,doorY]=centers[place]
   marks.push(['door',doorX+2.25,doorY+3.46,.65,'↟ '+venue()[0]])
-  show('Тень',px,py,-.075)
+  cast(show,px,py,-.075)
   // Fading silhouettes must never punch holes through residents.
   const translucent=street.translucent||[]
   if(translucent.length){
@@ -465,7 +486,7 @@ window.Hollow=function(g,m,nav,dialog){
 
  panel('goodCorner',.16,.22,.16,[.2,.92,.6]);panel('badCorner',.16,.22,.16,[.97,.016,.06])
  panel('ground',110,.16,110,[.05,.05,.08])
- names.forEach((id,i)=>install(id,model(8,i)))
+ names.forEach((id,i)=>install(id,i===7?[{pos:[-1,0,-1,1,0,-1,1,0,1,-1,0,-1,1,0,1,-1,0,1],norm:Array(6).fill([0,1,0]).flat(),surface:34,color:[0,0,0,1]}].map(p=>({...p,pos:new Float32Array(p.pos),norm:new Float32Array(p.norm)})):model(8,i)))
  if(typeof window.addEventListener==='function'){
   window.addEventListener('keydown',e=>{
    if(!active||e.target?.tagName==='INPUT')return
@@ -504,15 +525,30 @@ window.Hollow=function(g,m,nav,dialog){
  if(pick&&!edit){if(cache[pick]){focus(Math.max(...bounds[pick]),bounds[pick][1]);show(pick,0,0,0,angle+t/52)}else ensure(pick);return}
  if(here()){street(show,actor,t,focus,w,y,backdrop);return}
  if(insideVenue){
-  show('floor'+place%3,0,0,-.17);show('wall'+(place+1)%3,0,5)
+  show('floorSet'+(place-2),0,0,-.17);show('wallSet'+(place-2),0,5)
   for(let i=-6;i<=6;i+=2)show('trim',i,4.81)
   if(place===2)for(const side of [-1,1])show('pigeonholes',side*2.68,4.14)
   if(place===2)show('mailcart',-2.34,.68,0,18)
+  if(cache.cabinet){
+   const relic=['oil','tapers','lamp','blade','lamp','tapers','blade','lamp','oil','oil','tapers','oil'][place-2]
+   if([3,6,8,11,12].includes(place))show('cabinet',place%2?-4.87:4.87,3.8,0,place%2?17:-17)
+   if([2,3,4,8,9,12,13].includes(place))show('pendant',place%2?2.45:-2.45,3.36,2.38)
+   const tableX=place%2?2.54:-2.76,tableY=place===2?-2.25:-1.51
+   show('tea',tableX,tableY,0,12)
+   show(relic,tableX,tableY,.85,19)
+   if([5,10].includes(place))show('saint',-4.1,3.55,0,23)
+   if(place===9)show('canopy',-4,2.4,0,15)
+   if(place===7||place===10){
+    show('stones',4.2,3.31)
+    for(let i=0;i<5;i++)show('bank'+i%4,3.7+.26*i,3+Math.sin(i),.32,65*i)
+   }
+   if(place===13)show('mailcart',-2.37,1.08,0,-20)
+  }
   const props=['D10 D22','D24 T10','D15 C05','C02 D06','P01 D08','P06 P07','C03 C01','C13 D04','T08 P10','D07 T10','T11 C03','D15 D22'][place-2].split(' ')
   props.forEach((v,i)=>{const x=i?4.65:-4.65;show('G04',x,-.85);show(v,x,-.85,bounds.G04?.[1]||.76)})
   const furniture=venue()[2].split(' ')
   const surface=bounds[furniture[1]]?.[1]||.92
-  furniture.forEach((id,j)=>show(id,[-4.8,0,.12,-3.3,4.5][j],[3,2,2,-1.7,2.4][j],j===2?surface:0))
+  furniture.forEach((id,j)=>show(id,[place%2?4.7:-4.7,0,.12,place%2?-3.3:3.3,place%2?-2.9:2.9][j],[3,2,2,-1.7,2.4][j],j===2?surface:0))
   for(let side of [-1,1]){
    show('G23',side*5.7,-3.8)
    show('D04',side*3.1,4.6,1.05)
@@ -521,8 +557,8 @@ window.Hollow=function(g,m,nav,dialog){
   }
   if([4,5,6,9,11].includes(place))show('D01',0,-1.75)
   const accents=['G16','G01','D15','A14','P04','P20','D19','D20','T08','T10','G26','G05']
-  show(accents[place-2],3.8,-2.5,0,-24)
-  show('D05',0,4.5,1.2)
+   show(accents[place-2],place%2?-4:4,-3.39,0,-24)
+  if([2,4,5,7,9,13].includes(place))show('D05',0,4.5,1.2)
   const host=homes.indexOf(place)
   if(host>=0)show(at(6,host).id,2.3,.4,.13+.07*Math.sin(t/370))
   if(place===8)life.exhibits.forEach((v,j)=>show('C'+String(j+1).padStart(2,'0'),j-4,-3.5))
@@ -547,6 +583,10 @@ window.Hollow=function(g,m,nav,dialog){
   })
  }else show('floor'+(place?1:style().floor),0,0,-.17)
  if(!place){
+ if(cache.canopy){
+  show(room%2?'cabinet':'canopy',-4.92,2.79,0,10)
+  show('pendant',2.98,3.4,2.29)
+ }
  guest=homeVisitor()
  if(guest>=0)show(at(6,guest).id,-3.6,-2.8,.1+.08*Math.sin(t/310))
  show('wall'+style().wall,0,5)
@@ -715,6 +755,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='undo')reverseEdit(undone,redone,true)
  if(k==='redo')reverseEdit(redone,undone,false)
  if((tab===8||k==='snap')&&settings(k))return
+ if(k==='farmroute'){action('exit');nav.querySelector('[data-nav=yard]').click();return}
  if(k==='exit'){Living.ambience(false);keys.clear();active=false;window.hollowMotion=null;document.body.classList.remove('roaming');ui.hidden=true;window.hollowFrame=null;g.invalidate();edit=pick=null;return}
  if(k==='back'){keys.clear();goal=target=edit=pick=null;meeting=-1;if(place<2)navigate(journey);else tab=-1}
 

@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=90"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=90"><\/script><script src="living.js?v=90"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=90"><script src="orchard.js?v=90"><\/script><script src="village.js?v=90"><\/script><script src="woodcut.js?v=90"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=90"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=90"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="reliquary.js?v=91"><\/script><script src="atelier.js?v=91"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=91"><\/script><script src="living.js?v=91"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=91"><script src="orchard.js?v=91"><\/script><script src="village.js?v=91"><\/script><script src="woodcut.js?v=91"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=91"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=91"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -40,13 +40,37 @@
    color*=1.-.6*smoothstep(.474,.5,edge);
    color+=vec3(.39,.21,.08)*(1.-smoothstep(.012,.036,min(min(sun,abs(r-3.18)),min(abs(frame-.21),abs(frame-.31)))));
    color+=vec3(.03,.055,.12)*exp(-r*r*.11);
+   vec3 tint=uColor.rgb;
+   float warmth=step(tint.g,tint.r);
+   vec2 woodUV=vec2(p.x*.137,p.y*.362);
+   vec3 parquet=pow(texture(timber,woodUV).rgb,vec3(2.2));
+   vec3 marble=pow(texture(town,vec2(.504)+fract(uv2*.125)*.492).rgb,vec3(2.2));
+   vec3 floorLight=mix(marble,parquet,warmth)*(.56+.31*mod(floor(uv2.x)+floor(uv2.y),2.));
+   color=mix(color,floorLight*(tint*2.7+.26),.64);
+   float sigil=abs(r-(2.53+.24*cos(8.*atan(p.y,p.x))));
+   color+=vec3(.18,.116,.046)*(1.-smoothstep(.007,.032,sigil));
+   color*=.43+.57*smoothstep(.03,1.5,frame);
+   color+=vec3(.039,.084,.144)*exp(-abs(p.x+p.y*.62-1.42)*.74);
+   color*=1.-.55*exp(-dot(p-vec2(0.,-2.),p-vec2(0.,-2.))*.65);
  }
  if(surface==12){
    float x=abs(mod(world.x,2.)-1.);
    float y=world.y;
-   float a=abs(x)+pow((y-1.6)*.66,2.);
-   color*=.58+.21*cos(x*38.)+.09*grain;
-   if(a<.87&&y>.5)color=mix(vec3(.016,.022,.031),vec3(.115,.195,.25),step(.08,x)*step(.09,abs(sin(y*4.)))*step(.2,abs(sin((x+y)*8.))));
+   vec3 tint=uColor.rgb;
+   vec2 panel=world.xy;
+   float vault=abs(mod(panel.x+1.5,3.)-1.5);
+   float arch=length(vec2(vault+.41,max(0.,y-1.74)));
+   vec3 oak=texture(timber,panel.yx*vec2(.18,.51)).rgb;
+   vec3 masonry=texture(town,vec2(.504)+fract(panel*.23)*.492).rgb;
+   color=tint*mix(masonry,oak,step(tint.g,tint.r))*(.84+.37*grain);
+   if(y>.47 && arch<1.46){
+    float lead=abs(sin(panel.x*7.+y*4.)*sin(panel.x*7.-y*4.));
+    float bars=step(.16,abs(sin(panel.x*4.37)));
+    vec3 pane=mix(vec3(.08,.205,.28),vec3(.66,.308,.085),step(.23,tint.r));
+    color=pane*(.24+.78*smoothstep(.035,.22,lead)*bars)*(.5+.5*noise(panel*7.));
+   }
+   if(y>.46)color+=vec3(.235,.157,.075)*(1.-smoothstep(.014,.049,abs(arch-1.51)));
+   color*=smoothstep(-.06,.78,y);
  }`);
   replace("in vec3 world,normal,local;", "in vec3 world,normal,local; uniform vec2 uCenter; uniform float twilight;")
   replace("outColor=vec4(pow(max(color",`if(room<0.){
@@ -141,6 +165,8 @@
       float dirt=noise(p*.57)*.32+grain*.2;
       float path=min(abs(p.x-.49*sin(p.y*.59)),abs(p.y+2.17+.28*sin(p.x*.62)));
       path=min(path,abs(p.y-17.35+.46*sin(.5*p.x)));
+      path=min(path,abs(length((p-vec2(-7.,18.7))*vec2(.64,1.21))-2.27)+.14);
+      path=min(path,abs(p.x+8.4+.66*sin(p.y*1.25))+max(0.,18.-p.y));
       vec3 paving=texture(town,vec2(.004,.504)+fract(p*vec2(.137,.186))*.492).rgb;
       color=mix(pow(paving,vec3(2.2))*.77,grass*vec3(.063,.14,.132)*(.52+dirt),smoothstep(.77,1.67,path+dirt));
       color*=1.-.65*smoothstep(14.,24.,abs(p.x));
@@ -149,6 +175,12 @@
       vec2 beds=vec2(mod(abs(p.x)-1.35,3.76)-1.88,mod(-p.y+14.74-step(0.,-p.y)*3.7,3.48)-1.74);
       if(abs(p.x)<16.38 && abs(p.x)>1.38 && p.y<14.48 && p.y> -22.6 && abs(p.y+2.5)>1.8)
         color*=.67+.33*smoothstep(1.1,1.8,length(beds));
+      vec2 roots=p-vec2(-12.6,17.8);color*=1.-.86*exp(-dot(roots,roots)*.09);
+      float stream=abs(p.x-1.85*sin(p.y*.51)-5.8)-1.21+.45*noise(p*1.9);
+      float basin=length((p-vec2(4.3,23.2))*vec2(.72,1.))-.33*noise(p*1.7);
+      float water=min(stream+max(0.,21.9-p.y),basin-2.61);
+      color=mix(vec3(.019,.065,.09)+vec3(.31,.41,.48)*pow(abs(sin(p.y*19.+noise(p*1.6)*8.+twilight)),11.)*noise(p*.56),color,smoothstep(-.18,.1,water));
+      color+=vec3(.41,.19,.044)*exp(-length(vec2(abs(p.x)-1.96,p.y-14.46))*1.12);
       float shore=abs(p.x)-23.+sin(p.y*.59)+1.2*noise(p*.6);
       float ripples=sin(p.y*17.+3.*noise(p*1.6)+twilight*1.72);
       color=mix(color,vec3(.008,.024,.044)+vec3(.086,.126,.143)*smoothstep(.76,1.,ripples)*noise(p*.5),smoothstep(.0,.84,shore));
@@ -204,6 +236,35 @@
   replace("gl_Position=vec4(x/uHalf.x", "float ox=x; x=ox*cos(orbit)-z*sin(orbit);z=ox*sin(orbit)+z*cos(orbit);gl_Position=vec4(x/uHalf.x")
   replace('(-p.y*uSin-z*uCos)/120.,1.);','(-p.y*uSin-z*uCos)/120.,room<0.?1.-.085*z-.036*p.y:1.);')
   replace('uniform float twilight;', 'uniform float twilight;uniform sampler2D town;uniform sampler2D timber;uniform sampler2D meadow;uniform float orbit;')
+  replace('let prog,u,ap,an,gm=', 'if(window.Reliquary)Reliquary.tailor(models.Moth);let prog,u,ap,an,gm=')
+  replace('in vec3 rawNormal;', 'in vec3 rawNormal;layout(location=5) in vec3 tint;out vec3 glaze;')
+  replace('vec3 aPos=(joint','glaze=tint;vec3 aPos=(joint')
+  replace('in float light;', 'in float light;in vec3 glaze;')
+  replace('if(p.idx)buffer(p.idx', 'if(p.pigment){buffer(p.pigment,gl.ARRAY_BUFFER);gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,3,gl.UNSIGNED_BYTE,true,0,0)}if(p.idx)buffer(p.idx')
+  replace('outColor=vec4(pow(max(color',`if(surface==34){outColor=vec4(.009,.007,.013,.78*exp(-dot(local.xz,local.xz)*3.76));return;}if(surface==30){
+    vec3 albedo=pow(glaze,vec3(3.35))*.68;
+    float slope=max(dot(N,normalize(vec3(-.43,.68,.51))),0.);
+    float edgeLight=pow(1.-clamp(abs(dot(N,normalize(vec3(0.,.61,.79)))),0.,1.),3.);
+    vec2 pool=world.xz-vec2(0.,-2.);
+    vec3 fill=vec3(.39,.46,.64)+vec3(1.38,1.22,1.04)*slope;
+    color=albedo*fill*(.86+.25*grain)+vec3(.05,.074,.12)*edgeLight;
+    color+=albedo*vec3(.73,.32,.115)*exp(-dot(pool,pool)*.08);
+    color+=vec3(.25,.2,.13)*pow(max(0.,dot(N,normalize(vec3(.5,.71,.47)))),36.);
+    color*=.57+.43*smoothstep(0.,.64,world.y);
+  }
+  if(surface==31||surface==32||surface==33){
+    float silk=noise(local.xy*vec2(260.,43.)+local.z*29.);
+    float nap=.42+.55*abs(dot(N,L))+.18*silk;
+    color=uColor.rgb*nap*vec3(.94,.96,1.12)+vec3(.085,.096,.13)*rim;
+    if(surface==33)color+=vec3(.17,.115,.065)*pow(silk,2.);
+  }
+  if(surface==8)color+=vec3(.6,.69,.76)*pow(max(0.,dot(N,normalize(vec3(.22,.37,.9)))),32.);
+  if(surface==11){
+    float contact=length((world.xz-vec2(0.,1.3))*vec2(.91,1.64));
+    color*=.42+.58*smoothstep(.15,1.,contact);
+    color+=vec3(.15,.065,.018)*exp(-pow(abs(abs(world.x)-4.6),2.)-pow(abs(world.z-.82),2.));
+  }
+  outColor=vec4(pow(max(color`)
   replace('function frame(ts){',`if(gl){
    function bindMaterial(slot,name,file){
     const tile=gl.createTexture();
@@ -264,9 +325,21 @@
   }if(fitting){res=88;`);
   replace('function frame(ts){if(failed)return;', "function frame(ts){if(failed)return;if(document.getElementById('mh-cover')?.open){last=ts;requestAnimationFrame(frame);return}");
   // On tile-based mobile GPUs keep depth and all moving geometry in one render pass.
+  // Adapt only the 3D drawing buffer. CSS-sized HUD and pointer projection stay unchanged.
+  replace('function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:2)', `let renderCap=1.75,slowFrames=0,fastFrames=0;
+function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?renderCap:2)`)
+  replace('last=ts;transition(ts);',`last=ts;
+ if(gl&&elapsed>0&&!document.hidden){
+   slowFrames=elapsed>.047?slowFrames+1:0;
+   fastFrames=elapsed<.021?fastFrames+1:0;
+   if(slowFrames>=9){renderCap=Math.max(.82,Math.min(devicePixelRatio||1,renderCap)-.24);slowFrames=0}
+   if(fastFrames>=150){renderCap=Math.min(1.75,renderCap+.12);fastFrames=0}
+ }
+ transition(ts);`)
   replace('gl.clearColor(.056,.055,.094,1);gl.uniformMatrix4fv','gl.clearColor(0,0,0,1);gl.uniformMatrix4fv')
-  replace('sin=topView?1:.88-(gl&&!inside?.105*(zoom-1):0)','sin=topView?1:gl&&!inside?.68-.064*(zoom-1):.88')
-  replace('portal=follow=false;zoom=1;center={x:inside?.3:0,y:0};','portal=follow=false;zoom=inside||!gl?1:1.42;center={x:inside?.3:0,y:inside?0:Math.max(-7,Math.min(9,p.y+4))};')
+  replace("topView=!topView;","topView=!topView;if(gl&&!inside){follow=false;setZoom(topView?1:3.15);if(!topView)center={x:moth.x,y:moth.y+4}}")
+  replace('sin=topView?1:.88-(gl&&!inside?.105*(zoom-1):0)','sin=topView?1:gl&&!inside?.57-.052*(zoom-1):.88')
+  replace('portal=follow=false;zoom=1;center={x:inside?.3:0,y:0};','portal=follow=false;zoom=inside||!gl?1:3.15;center={x:inside?.3:Math.max(-6,Math.min(6,p.x)),y:inside?0:Math.max(-16,Math.min(16,p.y+4))};')
   replace('const cached=gl&&!drag','const cached=gl&&!touchGPU&&inside&&!drag')
   replace('if(gl)gl.uniform1f(u.room,inside?1:0);','if(gl){gl.uniform1f(u.room,inside?1:0);gl.uniform1f(u.twilight??=gl.getUniformLocation(prog,"twilight"),ts/1000)}')
   replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
@@ -286,7 +359,6 @@
   replace("vec3 p=vec3(c*aPos.x", "if(surface==28)aPos.x+=.085*aPos.y*sin(twilight*1.8+uPos.x+rawPos.z*2.);vec3 p=vec3(c*aPos.x")
   replace("uniform mat4 joint;", "uniform mediump int surface;uniform float twilight;uniform mat4 joint;")
   replace("vec3 N=normalize(normal)", "vec3 N=normal*inversesqrt(max(dot(normal,normal),.0000001))")
-  replace("float a=abs(x)+pow((y-1.6)*.66,2.);","float a=abs(x)+(y-1.6)*(y-1.6)*.4356;")
   replace('<section id="stage">','<section id="stage"><div class="reliquary" aria-hidden="true"></div>')
   replace("'<div><span>'+label+",`'<div><span>'+window.Intaglio(({food:'feed',energy:'sleep',clean:'wash',mood:'play',bond:'pet'})[k])+label+`)
   // Preserve the model's local UVs and vertex normals for each instance.
@@ -314,7 +386,7 @@
     }finally{gl.uniform1i(batching,0)}
     scene=[]
   }
-  if(!cached)scene.push(avatar);`)
+  if(!cached){if(gl&&!inside)gl.clear(gl.DEPTH_BUFFER_BIT);scene.push(avatar)}`)
   document.open();document.write(html);document.close();
  }catch(e){document.body.textContent='Ошибка запуска: '+e.message;}
 })();

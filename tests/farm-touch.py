@@ -38,6 +38,9 @@ with sync_playwright() as pw:
  assert p.evaluate('farmTest.plotCount')==80
  assert p.evaluate('farmTest.renderer')=='webgl2'
  def tap(x,y): p.touchscreen.tap(x,y)
+ # The first visit is now a close view of the cottage. Switch to the overview for distant facilities.
+ p.locator('#top').tap()
+ p.wait_for_timeout(500)
  # Project world coordinates using two actual plot centres to account for the HUD.
  pos=p.evaluate("""()=>{
   const a=farmTest.point('P01'),b=farmTest.point('P80')

@@ -24,20 +24,29 @@ with sync_playwright() as pw:
  p.add_init_script("if(sessionStorage.fixture)localStorage.setItem('moth-midnight-v1',sessionStorage.fixture)")
  p.reload()
  p.wait_for_selector('#portal7',state='attached')
- p.evaluate("document.getElementById('portal7').click()")
+ p.evaluate("""()=>{
+  const raf=requestAnimationFrame.bind(window)
+  window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
+  document.getElementById('portal7').click()
+ }""")
+ p.wait_for_function('!!window.nextFrame && window.Reliquary?.ready')
+ p.evaluate('nextFrame(performance.now())')
  p.wait_for_selector('[data-h=door]',state='attached')
  for n in range(2,14):
   name=p.evaluate("""async n=>{
    const act=k=>document.querySelector('[data-h="'+k+'"]').click()
    act('tab8');act('climate');act('back');act('tab0');act('go'+n)
-   const frame=()=>new Promise(requestAnimationFrame)
-   await frame()
+   nextFrame(performance.now())
    act('door')
    const noop=()=>{}
    for(let i=1;i<=35&&!document.querySelector('[data-h=work]');i++)
      hollowFrame(noop,noop,10,7,performance.now()+i*165,noop,noop)
    if(!document.querySelector('[data-h=work]'))throw Error('entry '+n)
-   await frame();await frame()
+   nextFrame(performance.now())
+   await new Promise(resolve=>setTimeout(resolve,240))
+   nextFrame(performance.now())
+   const gl=document.querySelector('#canvas').getContext('webgl2')
+   if(gl.isContextLost()||gl.getError())throw Error('WebGL '+n)
    return document.querySelector('.folio-title').innerText
   }""",n)
   print(n,name,errors,flush=True)

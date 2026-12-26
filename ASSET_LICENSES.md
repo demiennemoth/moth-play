@@ -42,3 +42,21 @@
 ## Postmark 90
 
 Звонница, колокол, подвесная доска, тележка с посылками, конверты и сургучные печати созданы процедурно в village.js для этой игры. Переиспользованы гравюры journal и album из engraving. Внешних ресурсов не добавлено.
+
+## Reliquary 91
+
+[Poly Haven](https://polyhaven.com/license) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Разрешено коммерческое использование и изменение. Исходники glTF 1K, геометрия упрощена в Blender, цвет записан в вершины, масштаб и оси изменены. Пересборка engraving/collection.bin описана в scripts/collect.py.
+
+- [gothic_statue — Benny Weimer](https://polyhaven.com/a/gothic_statue)
+- [lantern_chandelier_01 — Kirill Sannikov](https://polyhaven.com/a/lantern_chandelier_01)
+- [wooden_lantern_01 — James Ray Cock](https://polyhaven.com/a/wooden_lantern_01)
+- [GothicCabinet_01 — Kirill Sannikov](https://polyhaven.com/a/GothicCabinet_01)
+- [GothicBed_01 — Kirill Sannikov](https://polyhaven.com/a/GothicBed_01)
+- [gothic_coffee_table — Ulan Cabanilla](https://polyhaven.com/a/gothic_coffee_table)
+- [brass_candleholders — Tina](https://polyhaven.com/a/brass_candleholders)
+- [ornate_medieval_dagger — Sofia Pahaoja](https://polyhaven.com/a/ornate_medieval_dagger)
+- [Lantern_01 — Rajil Jose Macatangay](https://polyhaven.com/a/Lantern_01)
+- [dead_tree_trunk_02 — Jenelle van Heerden, Rico Cilliers](https://polyhaven.com/a/dead_tree_trunk_02)
+- [rock_moss_set_01 — Kless Gyzen](https://polyhaven.com/a/rock_moss_set_01)
+
+Рельеф рамы, растительность, арка, дополнения костюмов и крыльев созданы процедурно для проекта. Платные сервисы не использовались.

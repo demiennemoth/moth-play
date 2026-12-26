@@ -11,11 +11,12 @@ const labels=[
 'Эдгар|Агата|Мортис|Арахна|Веспер|Корвин|Флора|Пип|Ирис|Люмен',
 'Ключ без двери|Корона вдовы|Книга теней|Око бездны|Небесный компас|Лунный серп|Святое пламя|Печать|Звёздный меч|Змеиный посох|Кристалл|Сердце тумана|Крылья сна|Маска|Якорь|Ноты тишины|Трезубец|Кость|Кольцо|Весы']
 const items=labels.flatMap((s,k)=>s.split('|').map((name,i)=>({name,k,i,id:'GD PBTANC'.replace(' ','')[k]+String(i+1).padStart(2,'0'),tier:i%5===4?2:i%3===2?1:0,price:[55,24,4,70,30,44,0,60][k]+i*(k===2?1:4)})))
-const palette=[0x382334,0xc69049,0x972d53,0x5ca28a,0xffe6bc,0x24203b,0x849dda,0xffbb60,0x693e38]
+const palette=[0x382334,0xc69049,0x783248,0x49766a,0xffe6bc,0x24203b,0x697f9f,0xffbb60,0x693e38]
 const {sin,cos,PI}=Math
 function model(k,i){
 const parts={}
 function shape(x,y,z,w,h,d,c,style=0,r=0){
+ if(!Number.isInteger(c)||c<0||c>=palette.length)throw Error("Unknown atelier pigment "+c+" at "+k+"."+i)
  const p=parts[c]??={pos:[],norm:[],color:[16,8,0].map(b=>((palette[c]>>b&255)/255)**2).concat(1),surface:c===7?9:c===1?3:c===8?1:4}
  const edge=(style===1||style===3)&&Math.min(w,h,d)>.105?Math.min(.022,.09*w,.09*d,.09*h):0
  const portrait=k===6&&!style&&Math.max(w,h,d)>.37
@@ -25,6 +26,7 @@ function shape(x,y,z,w,h,d,c,style=0,r=0){
  let t=a*2*PI/N+(style===1?PI/4:0),v=b/H,u=style===1?Math.SQRT2:style===2?1-v:style===3?1:sin(v*PI)
  let X=w*u*cos(t)/2,Y=h*(style?v-.5:-cos(v*PI)/2)
  let Z=d*u*sin(t)/2
+ if(portrait){const cheek=1+.1*cos(v*PI)-.064*cos(2*v*PI);X*=cheek;Z*=cheek;Y+=.018*u*sin(3*t+i);if(z===.16)Z+=.052*u*u*Math.max(0,sin(t))}
  if(edge){
    const cap=b===0||b===H, inset=cap?edge*.75:0
    Y=(b<2?-1:1)*(h/2-(cap?0:edge))
@@ -171,6 +173,25 @@ if(k===6){
  // Gathered scallops at the throat, with a different enamel setting per resident.
  loop(7,j=>{let a=(j-3)*.33;o(x+.3*sin(a),y-.225-.083*cos(a),.35+.078*cos(a),.122,.141,.061,i%2?4:1,0,a)})
  orb(x,y-.31,.091,[2,6,3,1][i%4],.548)
+ // Pleated cape with individually cut scallops and a raised brass seam.
+ const cloth=[5,0,3,2,5,0,2,3,6,5][i]
+ const spread=[.34,.4,.55,.49,.5,.5,.47,.51,.29,.45][i]
+ for(let j=0;j<20;j++){
+  const t=(j/20-.5)*4.85, hem=.24+.05*cos(t*6+i),length=.42+.08*sin(i)
+  o(x+spread*sin(t),y-.26-length*.35,.045+.36*cos(t),.163,length+hem*.34,.115,cloth,0,sin(t)*.43)
+  if(j%2===0)orb(x+spread*1.14*sin(t),y-.26-length*.79,.048,1,.04+.368*cos(t))
+ }
+ // Each brow is tapered towards the temple. Two pinpoints reflect the window.
+ pair(s=>{
+  for(let j=0;j<5;j++){
+   const u=j/4
+   o(x+s*(.097+.128*u),y+.147+.026*sin(u*PI)+.019*cos(i)*u,.515,.053,.036-.018*u,.048,5,0,s*.14)
+  }
+  orb(x+s*.18,y+.029,.023,4,.611)
+ })
+ if(i===0||i===7)pair(s=>o(x+s*.143,y-.089,.502,.087,.031,.019,2,0,s*.23))
+ if(i===1||i===3||i===6)loop(6,(_,t)=>o(x+.32+.076*cos(t),y+.208+.076*sin(t),.403,.073,.161,.062,i===3?6:2,0,t+1.57))
+ if(i===5||i===4||i===9)pair(s=>loop(6,j=>o(s*(.55+j*.097),.7+.036*j,.144,.123,.57-j*.042,.072,i===9?1:6,0,-s*.55)))
 }
 if(k===2){
  if(i<5)loop([1,1,3,7,2][i],(j,a)=>{let x=cos(a)*(i===3?.68:j*.23),z=sin(a)*.56,h=[.61,.8,.55,.44,1][i]+.1*sin(j)
