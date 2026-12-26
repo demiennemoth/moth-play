@@ -24,13 +24,21 @@ window.Village = function(install) {
   const array=Object.values(parts)
   for(const p of array){p.pos=new Float32Array(p.pos);p.norm=new Float32Array(p.norm)}
   if(id==='gaslight')for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v:v*.84)
-  if(['inn','chapel'].includes(id))for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v*.84:v)
+  if(['inn','chapel','postoffice'].includes(id))for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v*.84:v)
   if(id==='seat'||id==='viaduct')for(let part of array)part.pos=part.pos.map((v,i)=>id==='seat'?v*.85:i%3===1?v*.43:v)
   install(id,array)
  }
- for(let church=0;church<2;church++)mesh(church?'chapel':'inn',()=>{
+ // Folded paper and a polygonal wax seal, facing the square.
+ function envelope(x,y,z,w){
+  const at=(a,b,d)=>[x+a*w,y+b*w,z+d*w]
+  box(x,y-.29*w,z,w,.58*w,.05*w,[.69,.49,.25],4)
+  face(4,[.96,.79,.51],at(-.5,.29,.03),at(0,-.11,.03),at(.5,.29,.03))
+  const seal=i=>at(.094*Math.cos(i*Math.PI/6),-.06+.094*Math.sin(i*Math.PI/6),.04)
+  for(let i=0;i<12;i++)face(4,[.41,.039,.018],at(0,-.06,.08),seal(i),seal(i+1))
+ }
+ for(let church=0;church<3;church++)mesh(church===2?'postoffice':church?'chapel':'inn',()=>{
   let h=church?4.3:3.85
-  box(0,0,0,4,h,3,rock,14+church)
+  box(0,0,0,4,h,3,rock,church?15:14)
   for(let sign of [-1,1]){
    face(16,rock,[0,h+2,-1.69],[0,h+2,1.69],[2.25*sign,h-.12,1.69],[2.25*sign,h-.12,-1.69])
    face(17,rock,[-2,h,sign*1.5],[2,h,sign*1.5],[0,h+2,sign*1.5])
@@ -47,7 +55,28 @@ window.Village = function(install) {
    for(let j=0;j<3;j++)box(0,0,sign*(1.56+j*.13),1.55+j*.16,.27-.085*j,.17,rock)
    box(0,h,sign*1.52,4.2,.12,.17,oak)
   }
-  if(church){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
+  if(church===1){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
+  if(church===2){
+   const brass=[.56,.31,.095]
+   // Open belfry with a flared bronze lip.
+   box(0,6.17,0,.98,.14,.97,oak)
+   for(const x of [-.36,.36])for(const z of [-.36,.36])box(x,6.3,z,.085,.89,.085)
+   taper(0,6.5,0,.29,.16,brass,4,.19,12)
+   taper(0,6.66,0,.19,.39,brass,4,.1,12)
+   taper(0,6.39,0,.067,.16,brass,4,.055)
+   box(0,7.05,0,1,.1,1)
+   taper(0,7.15,0,.78,1.26,rock,16,0,8)
+   taper(0,8.35,0,.055,.32,brass,4)
+   box(0,2.86,1.87,1.53,.075,.09)
+   for(const side of [-1,1]){
+    box(side*.59,2.86,1.68,.06,.065,.45)
+    box(side*.49,2.61,1.87,.033,.25,.033,brass,4)
+    taper(side*.75,2.91,1.87,.063,.17,brass,4)
+   }
+   box(0,2.02,1.89,1.22,.64,.095,oak)
+   for(const y of [2.02,2.63])box(0,y,1.95,1.29,.04,.055,brass,4)
+   envelope(0,2.34,1.96,.91)
+  }
   if(church){
    // Cut individual voussoirs on two intersecting arcs. The opening stays clear.
    function course(cx,y,r,width,start,end,count,z){
@@ -138,12 +167,37 @@ window.Village = function(install) {
    face(20,iron,[x,h*.22,z-.09],[x*1.38,h,z*1.38],[x,h*.22,z+.09])
   }
  })
+ // Low parcel trolley. Keep the centre aisle free for the player.
+ mesh('mailcart',()=>{
+  const twine=[.76,.58,.32]
+  for(let i=-2;i<=2;i++)box(i*.27,.42,0,.255,.09,.92,oak)
+  for(const z of [-.39,.39])box(0,.34,z,1.42,.09,.11)
+  for(const x of [-.56,.56]){
+   box(x,.34,-.44,.075,.78,.075)
+   for(const z of [-.48,.48]){
+    taper(x,.18,z,.09,.2,iron,18,.065)
+    box(x,.02,z,.18,.2,.11)
+    box(x,.08,z+Math.sign(z)*.063,.09,.075,.025,twine,4)
+   }
+  }
+  box(0,1.1,-.44,1.23,.075,.09,oak)
+  function parcel(x,y,z,w,h,d,c){
+   box(x,y,z,w,h,d,c,4)
+   box(x,y-.005,z,.041,h+.014,d+.016,twine,4)
+   box(x,y+h*.45,z,w+.013,.034,d+.013,twine,4)
+   box(x,y+h+.002,z,w+.01,.008,.043,twine,4)
+  }
+  parcel(-.25,.51,0,.76,.44,.72,[.34,.16,.064])
+  parcel(-.29,.96,.04,.57,.27,.54,[.53,.32,.16])
+  parcel(.4,.51,.04,.46,.66,.54,[.21,.09,.056])
+  envelope(.4,.99,.32,.31)
+ })
  mesh('post',()=>{
    box(0,0,0,.68,1.66,.53,[.16,.045,.025])
    for(let y of [0,.15,1.22,1.59])box(0,y,0,.77,.09,.63)
    box(0,1.34,.27,.54,.07,.07)
    taper(0,1.68,0,.57,.36,oak,16,0,4)
-   box(0,.84,.28,.4,.24,.02,[.63,.47,.29])
+   envelope(0,.96,.29,.45)
  })
  mesh('viaduct',()=>{
   for(let i=-3;i<=3;i++){

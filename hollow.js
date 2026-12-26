@@ -34,7 +34,7 @@ window.Hollow=function(g,m,nav,dialog){
  for(let p of parts)for(let j=0;j<p.pos.length;j++){let v=p.pos[j],l=j%3;lo[l]=Math.min(lo[l],v);hi[l]=Math.max(hi[l],v)}
  let size=hi.map((v,j)=>v-lo[j]),scale=id.startsWith('G')?Math.min(1,3.8/Math.max(...size)):1
  // The projecting porch must not shift the authored wall origin or its shader coordinates.
- if(id!=='chapel')for(let p of parts)p.pos=p.pos.map((v,j)=>(v-(j%3===1?lo[1]:(hi[j%3]+lo[j%3])/2))*scale)
+ if(!['chapel','postoffice'].includes(id))for(let p of parts)p.pos=p.pos.map((v,j)=>(v-(j%3===1?lo[1]:(hi[j%3]+lo[j%3])/2))*scale)
  bounds[id]=size.map(v=>v*scale);g.addMesh('hollow-'+id,parts);cache[id]=parts;meshRevision++
  }
  async function ensure(id){
@@ -78,7 +78,7 @@ window.Hollow=function(g,m,nav,dialog){
    if(id==='Вереск'||id==='P08'&&y<0&&y>-8){rec[0]='heath';if(Math.abs(x)<4&&y>-5&&y<0)rec[1]=Math.sign(x)*5.35}
    if(id==='Алтарь')rec[0]='post'
    if(id==='A02'&&x===2.25&&y>18)rec[0]='chapel'
-   if(id==='A01'&&x===2.25&&y===4.8)rec[0]='chapel'
+   if(id==='A01'&&x===2.25&&y===4.8)rec[0]='postoffice'
    if(id==='Светильник')rec[0]='gaslight'
    if(['Рябина','Тис','Ель','Терновник'].includes(id))rec[0]=id==='Терновник'?'ash':'fir'
    if(id==='A06'&&Math.abs(y+6.7)<.01){rec[0]=Math.abs(x)<4?'seat':'palisade';rec[2]=-5.05;rec[1]*=.83;rec[3]=x<0?12:-12}
@@ -376,7 +376,7 @@ window.Hollow=function(g,m,nav,dialog){
    if(place===2&&z>10&&cy<6)continue
    const [sx,sy]=spin(x-px,z-py)
    if(life.light&&(id==='Вереск'||id==='heath'))continue
-   const radius=['Дом','inn','chapel'].includes(id)?2.63:1.75
+   const radius=['Дом','inn','chapel','postoffice'].includes(id)?2.63:1.75
    const cover=clamp((radius+.45-Math.abs(sx))/.9,0,1)*clamp((.36-sy)/1.1,0,1)*clamp((sy+8.5)/1.5,0,1)
    const fade=['post','gaslight','Вереск','heath','A06','seat','palisade'].includes(id)?0:cover
    if(!fade)show(id,x,z,0,r)
@@ -436,7 +436,9 @@ window.Hollow=function(g,m,nav,dialog){
    let [key,x,z,h,label]=p,[a,b]=spin(x-cx,z-cy),scale=1+.085*b-.036*h,left=(.5+a/(2*W*scale))*rect.width,top=(.5-(b*.39+h*.921)/(2*H*scale))*rect.height
    if(key!=='door'&&left>=20&&left<=rect.width-20)left=clamp(left,58,rect.width-58)
    if(key==='door'){
-    left=clamp(left,95,rect.width-96);top=clamp(top,92,rect.height-85)
+    const wide=rect.width>900&&rect.height>540
+    if(wide)top-=rect.height*.3
+    left=clamp(left,95,rect.width-96);top=clamp(top,wide?70:92,rect.height-85)
     if(Math.abs(left-rect.width*.5)<133&&Math.abs(top-rect.height*.5)<105)top=92
    }
    el.hidden=left<20||left>rect.width-20||top<68||top>rect.height-18
@@ -505,6 +507,7 @@ window.Hollow=function(g,m,nav,dialog){
   show('floor'+place%3,0,0,-.17);show('wall'+(place+1)%3,0,5)
   for(let i=-6;i<=6;i+=2)show('trim',i,4.81)
   if(place===2)for(const side of [-1,1])show('pigeonholes',side*2.68,4.14)
+  if(place===2)show('mailcart',-2.34,.68,0,18)
   const props=['D10 D22','D24 T10','D15 C05','C02 D06','P01 D08','P06 P07','C03 C01','C13 D04','T08 P10','D07 T10','T11 C03','D15 D22'][place-2].split(' ')
   props.forEach((v,i)=>{const x=i?4.65:-4.65;show('G04',x,-.85);show(v,x,-.85,bounds.G04?.[1]||.76)})
   const furniture=venue()[2].split(' ')
@@ -573,7 +576,7 @@ window.Hollow=function(g,m,nav,dialog){
  function open(){
  if(!g.gl){alert('Для Восточного крыла нужен WebGL 2');return}
  if(dialog.open)dialog.close()
- navigate(journey);msg=h.guided?'':'Моль, вам письмо! Загляните на почту Эдгара.';h.guided=true;active=true;ui.hidden=false;document.body.classList.add('roaming');window.hollowFrame=frame;render()
+ navigate(journey);msg='';h.guided=true;active=true;ui.hidden=false;document.body.classList.add('roaming');window.hollowFrame=frame;render()
  }
  gate.onclick=open
  const actions={greet:'journal',gift:'bag',daily:'coin',work:'gear',serve:'feed',reel:'leaf',water:'wash',harvest:'plot',land:'seeds',bake:'feed',soup:'feed',thread:'dress',upgrade:'gear',wish:'oracle',ten:'dust',read:'book',postroute:'key',use:'key',move:'gear',take:'bag',save:'journal'}
@@ -634,7 +637,7 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Мой дом','Лунный сад','','Лавка древностей','Альбом редкостей','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
  const search=ui.querySelector('.seek input')
@@ -680,6 +683,8 @@ window.Hollow=function(g,m,nav,dialog){
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
  if(k!=='audio')Living.play(life)
+ if(k==='deliver'&&place===2&&tab===-1)k='door'
+ if(k==='journalroute'&&place===2&&tab===-1){k='tab';n=7}
  if(k==='postroute'&&place===2&&tab===7){tab=-1;k='door'}
  if(k==='folio'&&tab===7&&n>=0&&n<=life.chapter)bookmark=n
  if(k==='tab'&&n===7)bookmark=tab===10?leaf:null

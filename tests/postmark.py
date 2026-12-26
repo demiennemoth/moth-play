@@ -1,0 +1,55 @@
+"""Follow the first letter with touch controls in a fresh profile."""
+import os
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+out=Path(os.environ.get('SHOTS','/tmp/postmark'))
+out.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox','--enable-unsafe-swiftshader'])
+ p=b.new_page(viewport=dict(width=390,height=844),device_scale_factor=.8,has_touch=True,is_mobile=True,ignore_https_errors=True)
+ errors=[]
+ p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('response', lambda r:errors.append(r.url) if r.status>=400 else None)
+ p.set_default_timeout(120000)
+ p.goto(os.getenv('HOLLOW_URL','http://localhost:8765/midnight.html'))
+ p.wait_for_selector('#living-start')
+ print(p.url,p.evaluate('performance.getEntriesByType("resource").map(x=>x.name).filter(n=>n.includes("loader.js"))'),flush=True)
+ # Run one real engine frame per sample, keeping the terminal screenshot stable under software GL.
+ p.evaluate("""()=>{
+  const original=window.requestAnimationFrame.bind(window)
+  window.requestAnimationFrame=fn=>fn.name==='frame'?(window.nextFrame=fn,1):original(fn)
+  document.querySelector('#living-start').click()
+ }""")
+ p.wait_for_function('!!window.nextFrame')
+ def frame(name):
+  p.evaluate('nextFrame(performance.now())')
+  p.wait_for_timeout(250)
+  p.screenshot(path=str(out/(name+'.jpg')),quality=95)
+  print(name,errors,flush=True)
+ frame('phone')
+ p.set_viewport_size(dict(width=1366,height=768))
+ frame('desktop')
+ p.set_viewport_size(dict(width=390,height=844))
+ p.evaluate('nextFrame(performance.now())')
+ p.locator('[data-h=deliver]').tap(timeout=10000)
+ p.evaluate("""()=>{
+  const noop=()=>{}
+  for(let i=1;i<=35&&!document.querySelector('[data-h=work]');i++)
+   hollowFrame(noop,noop,10,7,performance.now()+i*165,noop,noop)
+ }""")
+ p.evaluate('nextFrame(performance.now())')
+ p.wait_for_timeout(1200)
+ frame('post')
+ def tap(key):
+  p.locator('[data-h="'+key+'"]').first.tap(timeout=10000)
+ tap('work')
+ tap('back')
+ assert '42' in p.locator('.money').inner_text()
+ tap('journalroute')
+ tap('read')
+ tap('back')
+ assert '67' in p.locator('.money').inner_text()
+ assert not p.locator('[data-h=deliver],[data-h=journalroute]').count()
+ print('Letter and journal OK')
+ assert not errors,errors
+ b.close()

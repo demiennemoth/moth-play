@@ -4,7 +4,7 @@
 
 ## Новая графика
 
-Ветка nocturne, исходная сборка [demiennemoth/moth-play](https://github.com/demiennemoth/moth-play/tree/abaa32ec81df70387a4be2413d36be8e08931498). Графика создана Codex для этого проекта. Все файлы ниже находятся в nocturne/. Исходник — scripts/nocturne.py. Для повторной сборки из корня проекта нужны Python, NumPy, Pillow и fontTools.
+Ветка nocturne, исходная сборка [demiennemoth/moth-play](https://github.com/demiennemoth/moth-play/tree/abaa32ec81df70387a4be2413d36be8e08931498). Графика создана Codex для этого проекта. [Ресурсы](https://github.com/demiennemoth/moth-play/tree/0d50475/nocturne) и [исходник](https://github.com/demiennemoth/moth-play/blob/0d50475/scripts/nocturne.py) сохранены в истории. Для повторной сборки из корня проекта нужны Python, NumPy, Pillow и fontTools.
 
 | Файлы | Происхождение и условия |
 | --- | --- |
@@ -38,3 +38,7 @@
 - [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock), Poly Haven, [CC0](https://polyhaven.com/license). [Исходный JPEG 1K](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg) сохранён в engraving/meadow.jpg. Карта цвета используется шейдером земли. CC0 допускает коммерческое распространение и переработку.
 - Процедурные меши orchard.js, штриховые миниатюры intaglio.js, детали Эдгара и Агаты и анимация травы созданы в проекте. Существующие гравюры перечислены в engraving/LICENSES.md.
 - Изучены условия ambientCG и каталог Quaternius Ultimate Nature. Из них ничего не импортировано. Kenney вернул HTTP 403. Внешние модели не включались. Условия исходных ассетов игры требуют отдельной проверки перед коммерческим выпуском.
+
+## Postmark 90
+
+Звонница, колокол, подвесная доска, тележка с посылками, конверты и сургучные печати созданы процедурно в village.js для этой игры. Переиспользованы гравюры journal и album из engraving. Внешних ресурсов не добавлено.

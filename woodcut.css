@@ -193,3 +193,12 @@ body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{backg
 #hollow.speaking .conversation img.visitor,#hollow.counter .tray button[data-h] canvas,#mh-panel .mh-icon{background-color:#000;border:0;border-radius:0;outline:0;box-shadow:none;border-image:url(engraving/stone.png) 3 stretch}
 #hollow.speaking .conversation img.visitor,#mh-panel .mh-icon,#hollow.counter .tray button[data-h]{background-color:#000;background-image:url(engraving/sw.png),url(engraving/se.png),url(engraving/rule.png);background-size:27% auto,27% auto,100% 6px;background-position:top left,top right,bottom;background-repeat:no-repeat}
 @media(max-width:570px){#app #needs .etching{display:none}.reliquary{--edge:5px;--carve:29px}#hollow:not(.walking) section{background-size:29px auto,29px auto,45% 5px,45% 5px}}
+
+#hollow.walking .markers button[data-h=door]{opacity:.94;min-height:34px}
+#hollow.walking output button[data-h]{
+ pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:.45em;
+ color:#f0dfc0;background:#000;font:inherit;min-height:34px;padding:0 6px;
+ text-decoration:underline;text-decoration-color:#938269;text-underline-offset:4px
+}
+#hollow.walking output button img{width:2em;height:1.75em;object-fit:contain}
+#hollow.walking output button:is(:hover,:focus-visible){color:white;text-decoration-color:currentColor}
