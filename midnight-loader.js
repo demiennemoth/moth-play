@@ -5,8 +5,8 @@
   if(!response.ok)throw Error('Не удалось загрузить исходную сцену');
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
-  replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MOTH: Midnight Hollow</title>');
-  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=83"><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=83"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=0.7-ossuary83"><\/script></head>');
+  replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
+  replace('</head>','<link rel="icon" href="icons/N10.webp"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="nocturne.css"><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=84"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=nocturne84"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -61,7 +61,7 @@
       float seam=smoothstep(.395,.49,max(gap.x,gap.y));
       float dist=min(min(abs(q.x),abs(q.y)),length(q)-2.15);
       float road=1.-smoothstep(1.15,1.58,dist+.55*(moss-.5));
-      vec3 stone=vec3(.118,.108,.16)*(.59+.44*hash(floor(cobble))-.38*seam+.22*grain);
+      vec3 stone=vec3(.083,.074,.132)*(.59+.44*hash(floor(cobble))-.38*seam+.22*grain);
       color=mix(vec3(.019,.059,.063)*(.45+moss)+vec3(.021,.005,.033)*grain,stone,road);
       color+=vec3(.18,.115,.056)*(1.-smoothstep(.012,.065,abs(length(q)-3.03)));
       color+=vec3(.049,.04,.075)*exp(-dot(q,q)*.24);
@@ -76,16 +76,22 @@
       color*=1.-.53*exp(-dot(grove,grove)*.44);
       color*=1.-.6*exp(-dot(p-uCenter+vec2(0.,1.15),p-uCenter+vec2(0.,1.15))*2.4);
     }
-    color+=lamp*vec3(.41,.174,.046)*(1.+.065*sin(twilight*4.));
-    color=mix(color,vec3(.092,.087,.164),farFog*.77);
+    color+=lamp*vec3(.64,.226,.06)*(1.+.065*sin(twilight*4.));
+    color=mix(color,vec3(.086,.126,.217),farFog*.59);
   }
   outColor=vec4(pow(max(color`);
   replace("outColor=vec4(pow(max(color",`if(surface!=7 && surface!=8 && weave==0.){
-    float grey=dot(color,vec3(.27,.62,.11));
-    float warmth=surface==9 ? .66 : .31;
-    vec3 ash=grey*vec3(.95,.91,1.08);
-    color=mix(ash,color,warmth);
-    color*=.93+.09*noise(local.xy*95.);
+    vec2 pane=world.xz+world.y*vec2(.55,-.34);
+    float moon=exp(-pow(abs(pane.x+.5*pane.y-1.6)*.32,2.));
+    vec2 lead=abs(fract(pane*vec2(.74,.59))-.5);
+    float glass=1.-smoothstep(.42,.49,max(lead.x,lead.y));
+    if(room>0.)moon*=.14+.86*glass;
+    color*=vec3(.85,.90,1.08)+vec3(.12,.22,.33)*moon;
+    color+=vec3(.016,.029,.065)*moon*max(N.y,0.);
+    if(surface==1)color*=vec3(1.19,.88,.79)*(.95+.09*sin(local.z*76.+grain*3.));
+    if(surface==2)color+=vec3(.055,.016,.043)*rim;
+    if(surface==5)color*=vec3(.76,1.10,1.04);
+    color*=.94+.10*noise(local.xy*95.);
     if(surface==3)color+=vec3(.13,.135,.16)*pow(1.-abs(dot(N,normalize(vec3(0.,.72,.69)))),3.);
     if(surface==4)color+=.014*rim;
   }
@@ -125,6 +131,7 @@
     if(window.scenePhoto){window.scenePhoto();window.scenePhoto=null}
     requestAnimationFrame(frame);return
   }if(fitting){res=88;`);
+  replace('function frame(ts){if(failed)return;', "function frame(ts){if(failed)return;if(document.getElementById('mh-cover')?.open){last=ts;requestAnimationFrame(frame);return}");
   document.open();document.write(html);document.close();
  }catch(e){document.body.textContent='Ошибка запуска: '+e.message;}
 })();

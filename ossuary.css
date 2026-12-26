@@ -1,7 +1,4 @@
 @font-face{font-family:Vigil;src:url(blackletter.ttf) format('truetype');font-display:swap}
-/* Treat the rendered world and every inventory thumbnail as a single silver print. */
-html{filter:grayscale(1) contrast(1.09);background:black}
-#mh-cover[open],#hollow,#mh-panel[open]{filter:grayscale(1);--pewter:#babac2;--wine:#222228;--petal:#dddde3;--silk:linear-gradient(#121215,#040405);--ivory:#eeeef1;--brass:#ccc;--engraved:linear-gradient(90deg,transparent,#9a9aa0,transparent)}
 #mh-cover[open]:before,#mh-cover[open]:after,#mh-cover .cameo:after{display:none}
 #mh-cover[open]{background:#060608 url(hollow-night.png) center 34%/cover no-repeat;isolation:isolate}
 #mh-cover[open] .playbill{min-height:max(100%,520px);justify-content:flex-end;padding:0 0 max(5vh,23px);background:linear-gradient(#000b,transparent 28%,transparent 47%,#0007 65%,#030305 86%),radial-gradient(ellipse at center,transparent 48%,#000c);z-index:1}
@@ -19,7 +16,6 @@ html{filter:grayscale(1) contrast(1.09);background:black}
 #mh-cover[open] .engraving i,#hollow .engraving i{background-image:url(ossuary.svg);filter:drop-shadow(0 1px 2px black)}
 #hollow.walking{background:linear-gradient(to right,#030304 var(--rail),transparent var(--rail) calc(100% - var(--rail)),#030304 0),linear-gradient(#020203 var(--rim),transparent var(--rim) calc(100% - var(--base)),#020203 0)}
 #hollow .spectre{pointer-events:none;position:absolute;inset:var(--rim) var(--rail) var(--base);z-index:1;background:repeating-linear-gradient(#0001 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 28%,#0008 93%),linear-gradient(173deg,#c7c7d52b 20%,transparent 48%,#e0e0eb15 61%,transparent 85%)}
-body.roaming #canvas{filter:grayscale(1) contrast(1.18) brightness(.91)}
 #hollow.walking nav.dock button svg,#hollow.walking aside button{border:0;outline:none;border-radius:0;filter:none;background:transparent;color:#cdcdcf}
 #hollow.walking nav.dock button{font:normal 14px Georgia;letter-spacing:.09em;color:#bcbcc1}
 #hollow.walking nav.dock button:after{content:'◆';font-size:7px;line-height:1;color:#777;display:block;width:75%;background:var(--engraved) center/100% 1px no-repeat}
@@ -38,7 +34,6 @@ body.roaming #canvas{filter:grayscale(1) contrast(1.18) brightness(.91)}
 #hollow.counter .tray canvas{filter:brightness(1.24)}
 #hollow:not(.walking) nav.dock{padding-inline:20px}
 #hollow .sealname,#hollow .folio-title{font:normal 23px Georgia;letter-spacing:3px;color:#dddde5}
-#hollow .letterleaf,#mh-panel .letterleaf{filter:grayscale(1) contrast(1.12)}
 #hollow .journal article{padding-top:40px}
 body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{background:url(ossuary.svg) top left/100% auto no-repeat;width:min(22%,240px)}
 @media(max-width:740px),(max-height:570px){

@@ -23,7 +23,7 @@ window.Hollow=function(g,m,nav,dialog){
  const cache={},pending={},bounds={}
  let target=null,previous=0,active=false,place=0,room=0,tab=0,cat=0,pick=null,edit=null,angle=0,msg='',W,H,px=0,py=-2,turn=0,filter=0,npc=0
  const ui=document.createElement('div');ui.id='hollow';ui.hidden=true;document.body.append(ui)
- const gate=document.createElement('button');gate.id='portal7';gate.innerHTML='♜<br>Мир';nav.append(gate)
+ const gate=document.createElement('button');gate.id='portal7';gate.innerHTML='<img src="nocturne/key.svg" alt="" width="21" height="30">Мир';nav.append(gate)
  const now=()=>Date.now(),day=()=>Math.floor(now()/86400000),season=()=>Math.floor(day()/7)%4,weather=()=>life.weather?sky():['Туман','Дождь','Ясно','Ветер'][day()%4]
  const count=id=>h.bag[id]||0,add=(id,n=1)=>{h.bag[id]=count(id)+n;if(n>0)h.seen[id]=1}
  const pay=n=>{if(s.coins<n){msg='Нужно ещё '+(n-s.coins)+' ☽';return false}s.coins-=n;return true}

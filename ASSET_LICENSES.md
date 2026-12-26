@@ -1,0 +1,20 @@
+# Источники графики Midnight Hollow · Moth Demienne
+
+## Новая графика
+
+Ветка nocturne, исходная сборка [demiennemoth/moth-play](https://github.com/demiennemoth/moth-play/tree/abaa32ec81df70387a4be2413d36be8e08931498). Графика создана Codex для этого проекта. Все файлы ниже находятся в nocturne/. Исходник — scripts/nocturne.py. Для повторной сборки из корня проекта нужны Python, NumPy, Pillow и fontTools.
+
+| Файлы | Происхождение и условия |
+| --- | --- |
+| crest.svg | Собственный рисунок и надпись из контуров UnifrakturMaguntia. Авторы шрифта — j. ‘mach’ wust (2010), Peter Wiegel (2009). [SIL OFL 1.1](blackletter-OFL.txt). Шрифт из проекта, blackletter.ttf, не изменён. Лицензия допускает создание логотипа и коммерческое использование. |
+| moth.svg, corner.svg, setting.svg, seal.svg, key.svg, votive.svg | Оригинальные векторные рисунки для игры, без заимствованных иллюстраций. |
+| plate.svg, ruby.svg, page.svg, pollen.svg | Авторские контуры табличек, листа и поле пылинок. |
+| damask.webp, walnut.webp, pewter.webp, slate.webp, vellum.webp | Процедурные текстуры ткани, дерева, металла, камня и бумаги с фиксированным начальным значением генератора. |
+
+У новых процедурных рисунков и текстур нет сторонних требований атрибуции. Отдельная публичная лицензия на проект не назначалась. Изображения из задания использованы для анализа композиции.
+
+## Ранее включённые материалы
+
+Персонаж, модели, иллюстрации предметов, обложка midnight-cover.jpg, hollow-night.png, dial.svg, brooch.svg, ossuary.svg и прочие исходные ресурсы сохранены из указанного коммита. Их правообладатели и условия использования определяются исходным проектом. Отдельная проверка прав на исходную коллекцию не проводилась.
+
+Проверена доступность Wikimedia Commons, The Met, Rijksmuseum, Poly Haven, OpenGameArt и ambientCG. Smithsonian и Biodiversity Heritage Library вернули HTTP 403. Из этих архивов ничего не включено. Лицензии отдельных объектов из них не заявляются.
