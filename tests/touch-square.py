@@ -10,6 +10,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(150000)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    page.add_init_script('''{window.depthCopies=0; const proto=WebGL2RenderingContext.prototype, copy=proto.blitFramebuffer; proto.blitFramebuffer=function(...args){if(args[8] & this.DEPTH_BUFFER_BIT)window.depthCopies++;return copy.apply(this,args)}}''')
     page.goto(os.getenv('HOLLOW_URL','http://localhost:8765/midnight.html'))
     page.tap('#living-start')
     page.wait_for_selector('[data-h=door]')
@@ -42,5 +43,7 @@ with sync_playwright() as pw:
     page.wait_for_selector('[data-h=work]')
     tap('back')
     snap('return')
+    print('Depth copies',page.evaluate('window.depthCopies'))
+    assert page.evaluate('window.depthCopies')==0
     assert not errors,errors
     browser.close()

@@ -32,3 +32,9 @@
 ## Vesper 88
 
 Портал, обрамление розы, лампы, рисунок переплёта и световые пятна созданы кодом в village.js и midnight-loader.js. Использована прежняя текстура фасада. Новых сторонних материалов и генераций нет.
+
+## Orchard 89
+
+- [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock), Poly Haven, [CC0](https://polyhaven.com/license). [Исходный JPEG 1K](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg) сохранён в engraving/meadow.jpg. Карта цвета используется шейдером земли. CC0 допускает коммерческое распространение и переработку.
+- Процедурные меши orchard.js, штриховые миниатюры intaglio.js, детали Эдгара и Агаты и анимация травы созданы в проекте. Существующие гравюры перечислены в engraving/LICENSES.md.
+- Изучены условия ambientCG и каталог Quaternius Ultimate Nature. Из них ничего не импортировано. Kenney вернул HTTP 403. Внешние модели не включались. Условия исходных ассетов игры требуют отдельной проверки перед коммерческим выпуском.

@@ -175,3 +175,21 @@ body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{backg
 #hollow.folio .entry button{font:17px Georgia,serif;min-height:44px;color:#f5f3ed;padding:6px 14px}
 #hollow.folio .entry small,#hollow.folio .codex+small{color:#bab6af}
 #hollow.folio output:not(:empty),#hollow.venue output:not(:empty){background:#000;color:#ebe7de;border:1px solid #736f67;box-shadow:0 0 12px #000;width:min(88%,440px);box-sizing:border-box}
+
+/* The wooden chassis is outside the scene graph and never captures touches. */
+.reliquary{position:absolute;inset:0;pointer-events:none;z-index:2;--edge:clamp(6px,1vw,15px);--carve:clamp(36px,6vw,104px);
+ background:url(engraving/sw.png) left top/var(--carve) auto no-repeat,url(engraving/se.png) right top/var(--carve) auto no-repeat,
+ url(engraving/west.png) 22% top/13% auto no-repeat,url(engraving/east.png) 78% top/13% auto no-repeat,
+ url(engraving/column.png) left/var(--edge) 32% repeat-y,url(engraving/column.png) right/var(--edge) 32% repeat-y,
+ url(engraving/rail.png) top/44% var(--edge) repeat-x,url(engraving/rail.png) bottom/44% var(--edge) repeat-x;
+ box-shadow:inset 0 0 16px 3px #000}
+.reliquary:after{content:'';position:absolute;inset:0;transform:scaleY(-1);background:url(engraving/sw.png) left top/var(--carve) auto no-repeat,url(engraving/se.png) right top/var(--carve) auto no-repeat}
+#app #mh-wallet .etching,#hollow .purse .etching,#app #needs .etching,#hollow .etching,#mh-panel button .etching{display:inline-block;width:1.35em;height:1.35em;object-fit:contain;vertical-align:middle;margin-right:.32em;pointer-events:none}
+#app #needs .etching{width:1em;height:1em}
+#app .etching,#hollow .etching,#mh-panel .etching{object-fit:contain;filter:none;background:none;border:0;border-radius:0}
+#hollow header .etching{min-width:28px;min-height:26px}
+#hollow .purse .etching{min-width:0;min-height:0}
+#hollow:not(.walking) section,#mh-panel[open]{background-color:#000;background-image:url(engraving/sw.png),url(engraving/se.png),url(engraving/rail.png),url(engraving/rail.png);background-position:top left,top right,top,bottom;background-size:44px auto,44px auto,60% 7px,60% 7px;background-repeat:no-repeat,no-repeat,repeat-x,repeat-x}
+#hollow.speaking .conversation img.visitor,#hollow.counter .tray button[data-h] canvas,#mh-panel .mh-icon{background-color:#000;border:0;border-radius:0;outline:0;box-shadow:none;border-image:url(engraving/stone.png) 3 stretch}
+#hollow.speaking .conversation img.visitor,#mh-panel .mh-icon,#hollow.counter .tray button[data-h]{background-color:#000;background-image:url(engraving/sw.png),url(engraving/se.png),url(engraving/rule.png);background-size:27% auto,27% auto,100% 6px;background-position:top left,top right,bottom;background-repeat:no-repeat}
+@media(max-width:570px){#app #needs .etching{display:none}.reliquary{--edge:5px;--carve:29px}#hollow:not(.walking) section{background-size:29px auto,29px auto,45% 5px,45% 5px}}

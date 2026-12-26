@@ -14,7 +14,10 @@ window.Village = function(install) {
  }
  function taper(x,y,z,r,h,c=iron,s=18,top=0,N=8){
   const point=(i,a,b)=>[x+a*Math.cos(i*6.283185/N),b,z+a*Math.sin(i*6.283185/N)]
-  for(let i=0;i<N;i++)face(s,c,point(i,r,y),point(i,top,y+h),point(i+1,top,y+h),point(i+1,r,y))
+  for(let i=0;i<N;i++){
+   if(top===0)face(s,c,point(i,r,y),point(i,0,y+h),point(i+1,r,y))
+   else face(s,c,point(i,r,y),point(i,top,y+h),point(i+1,top,y+h),point(i+1,r,y))
+  }
  }
  function mesh(id,f){
   parts={};f()
@@ -164,4 +167,5 @@ window.Village = function(install) {
    face(20,[.018,.067,.058],[0,y+1.2,0],f(a-.47,y+.27),f(a,y),f(a+.47,y+.27))
   }
  })
+ window.Orchard?.meshes({mesh,face,box,taper,oak,iron,rock,light})
 }

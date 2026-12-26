@@ -1,20 +1,6 @@
 // The same venue definitions drive door labels, room dressing and available actions.
 window.Living=(()=>{
- const paths={
- map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17 M4 14l3-4',
- house:'M3 21h18M5 21V10L12 2l7 8v11M3 12l9-10 9 10M9 21v-6q3-6 6 0v6M12 7v3M10.5 8.5h3',
- leaf:'M12 22V10M12 18Q2 18 2 8q10 0 10 10ZM12 14Q22 14 22 4q-10 0-10 10ZM12 9Q6 5 12 1q6 4 0 8Z',
- book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15 M5 8l4 1M5 12l4 1M15 10l4-2',
- shop:'M3 9l3-6h12l3 6q0 6-6 2-3 4-6 0-6 4-6-2ZM5 13v8h14v-8M10 21v-5h4v5M9 11l1-8M15 11l-1-8',
- case:'M2 12h20v9H2zM2 12V8q0-5 5-5h10q5 0 5 5v4M7 3v18M17 3v18M11 12v3h2v-3',
- star:'M12 1Q13 11 22 12 13 13 12 23 11 13 2 12 11 11 12 1ZM4 2v5M1.5 4.5h5M19 18v4M17 20h4',
- moon:'M18 17A10 10 0 0 1 7 3a10 10 0 1 0 11 14ZM17 2v10M12 7h10',
- camera:'M2 7h5l2-4h6l2 4h5v14H2zM17 13a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
- clock:'M12 3a9 9 0 1 0 .01 0M12 6v6l4 3M10 1h4',
- settings:'M12 5a7 7 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3',
- wing:'M12 9Q3-2 2 6q0 8 8 7-8 2-5 7 5 2 7-7 2 9 7 7 3-5-5-7 8 1 8-7-1-8-10 3ZM12 9v8M12 9l-3-6M12 9l3-6'
- }
- const icon=name=>'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'
+ const icon=window.Intaglio||(()=> '')
  const venues=[
  ['Почта Эдгара','За стойкой тихо шуршат недоставленные сны.','G15 G09 D22 G27 G01','Проверить почту'],
  ['Последняя чашка','Сахар здесь подают в маленьких гробиках.','G12 G07 D24 G05 G20','Заварить чай'],

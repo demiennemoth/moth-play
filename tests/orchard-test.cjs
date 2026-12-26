@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict'),fs=require('node:fs')
+global.window=global
+require('../orchard.js')
+const L=JSON.parse(fs.readFileSync('index.html','utf8').split('const L=')[1].split(',DATA=')[0])
+const keys=L.plots.map(p=>p.id)
+Orchard.layout(L)
+assert.equal(keys.length,80)
+const plots={},scene=[]
+for(const p of L.plots){
+ assert.equal(L.plots.filter(q=>Math.abs(p.x-q.x)<3.52&&Math.abs(p.y-q.y)<3.14).length,1)
+ assert.equal(Orchard.interact(p.x,p.y,{plots}),false)
+ plots[p.id]={state:p.initial}
+}
+assert.deepEqual(keys,L.plots.map(p=>p.id))
+let clicks=[],watered=[]
+global.document={querySelector:s=>({click:()=>clicks.push(s)})}
+global.midnightFarm=(act,p)=>{assert.equal(act,'water');assert(!p.watered);p.watered=true;watered.push(p)}
+Orchard.interact(6.9,-19,{plots})
+Orchard.interact(-10,26.8,{plots})
+assert.deepEqual(clicks,['[data-go=farm]','[data-nav=shop]'])
+for(const [i,crop] of ['shade','turnip','moon'].entries()){
+ const p=plots[keys[i]]
+ Object.assign(p,{state:'growing',crop,until:Date.now()+60000})
+ Orchard.interact(12,-21,{plots})
+ assert.equal(watered.at(-1),p)
+}
+assert.equal(watered.length,3)
+function stage(i){
+ const list=[]
+ Orchard.populate(list,L,{plots})
+ for(const name of ['moon','turnip','shade'])assert(list.some(p=>p.asset==='hollow-'+name+i))
+}
+stage(1)
+watered.forEach(p=>p.until=Date.now()+1000)
+stage(2)
+watered.forEach(p=>p.state='ready')
+stage(3)
+console.log('PASS 80 plots, 3 facilities, 9 growth models')
+const grouped=Orchard.batches([{asset:'oak',x:1,y:2,z:3,rot:90},{asset:'oak',x:2,y:4}])
+assert.equal(grouped.size,1)
+assert.equal(grouped.get('oak').length,8)
+assert.deepEqual([...grouped.get('oak').slice(0,3)],[1,3,-2])
+assert.ok(Math.abs(grouped.get('oak')[3]-Math.PI/2)<1e-5)

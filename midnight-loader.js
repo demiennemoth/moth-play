@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=83"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="living.js?v=81"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=88"><script src="village.js?v=88"><\/script><script src="woodcut.js?v=88"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=88"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=woodcut85"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="atelier.js?v=89"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=89"><\/script><script src="living.js?v=89"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=89"><script src="orchard.js?v=89"><\/script><script src="village.js?v=89"><\/script><script src="woodcut.js?v=89"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=89"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=89"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -35,6 +35,7 @@
    float r=length(p);
    float sun=abs(r-2.8-.22*cos(12.*atan(p.y,p.x)));
    float frame=min(6.5-abs(p.x),5.-abs(p.y));
+   color=texture(timber,vec2(p.x*.12,p.y*.31)).rgb*vec3(.28,.22,.17);
    color*=.36+.19*mod(floor(uv2.x)+floor(uv2.y),2.)+.18*cloud+.23*grain;
    color*=1.-.6*smoothstep(.474,.5,edge);
    color+=vec3(.39,.21,.08)*(1.-smoothstep(.012,.036,min(min(sun,abs(r-3.18)),min(abs(frame-.21),abs(frame-.31)))));
@@ -45,7 +46,7 @@
    float y=world.y;
    float a=abs(x)+pow((y-1.6)*.66,2.);
    color*=.58+.21*cos(x*38.)+.09*grain;
-   if(a<.87&&y>.5)color=vec3(.12,.21,.4)+vec3(.24,.02,.08)*sin(y*4.)-vec3(.11)*step(.82,cos((y+x)*9.)*cos((y-x)*9.));
+   if(a<.87&&y>.5)color=mix(vec3(.016,.022,.031),vec3(.115,.195,.25),step(.08,x)*step(.09,abs(sin(y*4.)))*step(.2,abs(sin((x+y)*8.))));
  }`);
   replace("in vec3 world,normal,local;", "in vec3 world,normal,local; uniform vec2 uCenter; uniform float twilight;")
   replace("outColor=vec4(pow(max(color",`if(room<0.){
@@ -134,6 +135,36 @@
   outColor=vec4(pow(max(color`);
   replace("outColor=vec4(pow(max(color",`if(room==0. && surface>=18){
     vec2 garden=world.xz;
+    if(surface==27){
+      vec2 p=garden;
+      vec3 grass=texture(meadow,p*.126).rgb;
+      float dirt=noise(p*.57)*.32+grain*.2;
+      float path=min(abs(p.x-.49*sin(p.y*.59)),abs(p.y+2.17+.28*sin(p.x*.62)));
+      path=min(path,abs(p.y-17.35+.46*sin(.5*p.x)));
+      vec3 paving=texture(town,vec2(.004,.504)+fract(p*vec2(.137,.186))*.492).rgb;
+      color=mix(pow(paving,vec3(2.2))*.77,grass*vec3(.063,.14,.132)*(.52+dirt),smoothstep(.77,1.67,path+dirt));
+      color*=1.-.65*smoothstep(14.,24.,abs(p.x));
+      vec2 shrub=vec2(abs(p.x)-11.,p.y+2.2);
+      color*=1.-.7*exp(-dot(shrub,shrub)*.14);
+      vec2 beds=vec2(mod(abs(p.x)-1.35,3.76)-1.88,mod(-p.y+14.74-step(0.,-p.y)*3.7,3.48)-1.74);
+      if(abs(p.x)<16.38 && abs(p.x)>1.38 && p.y<14.48 && p.y> -22.6 && abs(p.y+2.5)>1.8)
+        color*=.67+.33*smoothstep(1.1,1.8,length(beds));
+      float shore=abs(p.x)-23.+sin(p.y*.59)+1.2*noise(p*.6);
+      float ripples=sin(p.y*17.+3.*noise(p*1.6)+twilight*1.72);
+      color=mix(color,vec3(.008,.024,.044)+vec3(.086,.126,.143)*smoothstep(.76,1.,ripples)*noise(p*.5),smoothstep(.0,.84,shore));
+      color*=1.-.88*smoothstep(26.,44.,max(abs(p.x),abs(p.y)*.86));
+      vec2 toLamp=vec2(abs(p.x)-2.45,min(abs(p.y-15.),min(abs(p.y+2.6),abs(p.y+21.))));
+      color+=vec3(.46,.19,.045)*exp(-dot(toLamp,toLamp)*.48);
+    }
+    if(surface==29){
+      vec2 bars=abs(fract(local.xy+local.z*vec2(0.,.85))-.5);
+      color=vec3(.045,.127,.148)*(.72+noise(local.xz*4.))*(1.-.87*smoothstep(.435,.49,max(bars.x,bars.y)));
+      color+=vec3(.26,.17,.04)*exp(-abs(local.y-1.38)*1.75);
+    }
+    if(surface==28)color=uColor.rgb*(.43+.52*abs(dot(N,L))+.33*noise(local.xz*12.));
+    if(surface==26)color=pow(texture(town,vec2(.504)+fract((local.xy+local.z)*.36)*.492).rgb,vec3(2.2))*.78;
+    if(surface==18&&uColor.r>.04)color*=.44+texture(timber,(local.xy+local.z)*.4).rgb;
+
     float distanceLamp=length(vec2(abs(garden.x)-5.42,garden.y+.8));
     float pool=exp(-distanceLamp*1.15);
     if(surface==22||surface==23){
@@ -172,7 +203,7 @@
   replace("in vec3 rawPos;","uniform float orbit;uniform float room;in vec3 rawPos;")
   replace("gl_Position=vec4(x/uHalf.x", "float ox=x; x=ox*cos(orbit)-z*sin(orbit);z=ox*sin(orbit)+z*cos(orbit);gl_Position=vec4(x/uHalf.x")
   replace('(-p.y*uSin-z*uCos)/120.,1.);','(-p.y*uSin-z*uCos)/120.,room<0.?1.-.085*z-.036*p.y:1.);')
-  replace('uniform float twilight;', 'uniform float twilight;uniform sampler2D town;uniform sampler2D timber;uniform float orbit;')
+  replace('uniform float twilight;', 'uniform float twilight;uniform sampler2D town;uniform sampler2D timber;uniform sampler2D meadow;uniform float orbit;')
   replace('function frame(ts){',`if(gl){
    function bindMaterial(slot,name,file){
     const tile=gl.createTexture();
@@ -193,11 +224,13 @@
     gl.activeTexture(gl.TEXTURE0);
    }
    bindMaterial(0,'town','village.webp');
+   bindMaterial(2,'meadow','meadow.jpg');
    bindMaterial(1,'timber','wood.jpg');
   }
   function frame(ts){`)
   replace("const name=animation(),time=", "const name=L.clips[window.hollowMotion]?window.hollowMotion:animation(),time=")
   replace("if(fitting){res=88;",`if(window.hollowFrame && gl){
+
     const W=Math.max(7,5*c.width/c.height), H=W*c.height/c.width;
     gl.uniform2f(u.uCenter,0,1.3);gl.uniform2f(u.uHalf,W,H);
     gl.uniform1f(u.uSin,.72);gl.uniform1f(u.uCos,.694);
@@ -215,7 +248,7 @@
       gl.uniform2f(u.uHalf,hy*c.width/c.height,hy);
       gl.uniform2f(u.uCenter,0,height*.48);
     },(stamp,paint)=>{
-      if(c.width*c.height>2500000||!allocateLayers()){paint();return}
+      if(touchGPU||c.width*c.height>2500000||!allocateLayers()){paint();return}
       if(layerKey!==stamp){
         gl.bindFramebuffer(gl.FRAMEBUFFER,layers.frames[0]);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -230,6 +263,58 @@
     requestAnimationFrame(frame);return
   }if(fitting){res=88;`);
   replace('function frame(ts){if(failed)return;', "function frame(ts){if(failed)return;if(document.getElementById('mh-cover')?.open){last=ts;requestAnimationFrame(frame);return}");
+  // On tile-based mobile GPUs keep depth and all moving geometry in one render pass.
+  replace('gl.clearColor(.056,.055,.094,1);gl.uniformMatrix4fv','gl.clearColor(0,0,0,1);gl.uniformMatrix4fv')
+  replace('sin=topView?1:.88-(gl&&!inside?.105*(zoom-1):0)','sin=topView?1:gl&&!inside?.68-.064*(zoom-1):.88')
+  replace('portal=follow=false;zoom=1;center={x:inside?.3:0,y:0};','portal=follow=false;zoom=inside||!gl?1:1.42;center={x:inside?.3:0,y:inside?0:Math.max(-7,Math.min(9,p.y+4))};')
+  replace('const cached=gl&&!drag','const cached=gl&&!touchGPU&&inside&&!drag')
+  replace('if(gl)gl.uniform1f(u.room,inside?1:0);','if(gl){gl.uniform1f(u.room,inside?1:0);gl.uniform1f(u.twilight??=gl.getUniformLocation(prog,"twilight"),ts/1000)}')
+  replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
+  replace('function tap(x,y){','function tap(x,y){if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
+  replace('window.Midnight.install({canvas:c','const touchGPU=navigator.maxTouchPoints>0; if(gl) Orchard.layout(L);window.Midnight.install({canvas:c')
+  replace('draw(L.placements[0].asset,0,0,0,0);',`if(gl){
+    draw('hollow-turf',0,0,-.065);
+    Orchard.populate(scene,L,state);
+    for(let i=0;i<14;i++){
+      const phase=ts*.00073+i*19;
+      draw('hollow-Искра',Math.sin(i*37)*15+Math.cos(phase),Math.cos(i*13)*17+Math.sin(phase),.93+.47*Math.sin(phase*1.6));
+    }
+  }else draw(L.placements[0].asset,0,0,0,0);`)
+  replace("if(v.state==='locked')outline(p,", "if(v.state==='locked'){if(!gl)outline(p,")
+  replace("[.18,.15,.10,1]);else{scene.push", "[.18,.15,.10,1])}else{scene.push")
+  replace("if(v.state==='growing'||v.state==='ready')scene.push","if(!gl&&(v.state==='growing'||v.state==='ready'))scene.push")
+  replace("vec3 p=vec3(c*aPos.x", "if(surface==28)aPos.x+=.085*aPos.y*sin(twilight*1.8+uPos.x+rawPos.z*2.);vec3 p=vec3(c*aPos.x")
+  replace("uniform mat4 joint;", "uniform mediump int surface;uniform float twilight;uniform mat4 joint;")
+  replace("vec3 N=normalize(normal)", "vec3 N=normal*inversesqrt(max(dot(normal,normal),.0000001))")
+  replace("float a=abs(x)+pow((y-1.6)*.66,2.);","float a=abs(x)+(y-1.6)*(y-1.6)*.4356;")
+  replace('<section id="stage">','<section id="stage"><div class="reliquary" aria-hidden="true"></div>')
+  replace("'<div><span>'+label+",`'<div><span>'+window.Intaglio(({food:'feed',energy:'sleep',clean:'wash',mood:'play',bond:'pet'})[k])+label+`)
+  // Preserve the model's local UVs and vertex normals for each instance.
+  replace("uniform mat4 joint;", "uniform vec4 placements[64];uniform bool batching;uniform mat4 joint;")
+  replace("float c=cos(uRot),s=sin(uRot);", "vec4 placement=batching?placements[gl_InstanceID]:vec4(uPos,uRot);float c=cos(placement.w),s=sin(placement.w);")
+  replace("twilight*1.8+uPos.x", "twilight*1.8+placement.x")
+  replace("+uPos;world=p;", "+placement.xyz;world=p;")
+  replace("function drawPrimitive(p,mode,color=p.color)", "function drawPrimitive(p,mode,color=p.color,count=0)")
+  replace("if(p.idx)gl.drawElements(mode,p.n,p.idx,0);else gl.drawArrays(mode,0,p.n)",`if(count){
+    if(p.idx)gl.drawElementsInstanced(mode,p.n,p.idx,0,count)
+    else gl.drawArraysInstanced(mode,0,p.n,count)
+   }else if(p.idx)gl.drawElements(mode,p.n,p.idx,0);else gl.drawArrays(mode,0,p.n)`)
+  replace("if(!cached)scene.push(avatar);",`if(gl&&!inside){
+    const locations=u.locations??=gl.getUniformLocation(prog,'placements[0]')
+    const batching=u.batching??=gl.getUniformLocation(prog,'batching')
+    gl.uniform1i(batching,1)
+    try{
+     for(const [id,instances] of Orchard.batches(scene)){
+      for(let offset=0;offset<instances.length;offset+=256){
+       const data=instances.subarray(offset,offset+256)
+       gl.uniform4fv(locations,data)
+       for(const part of gm[id])drawPrimitive(part,gl.TRIANGLES,part.color,data.length/4)
+      }
+     }
+    }finally{gl.uniform1i(batching,0)}
+    scene=[]
+  }
+  if(!cached)scene.push(avatar);`)
   document.open();document.write(html);document.close();
  }catch(e){document.body.textContent='Ошибка запуска: '+e.message;}
 })();

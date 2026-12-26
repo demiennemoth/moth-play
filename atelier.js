@@ -18,7 +18,9 @@ const parts={}
 function shape(x,y,z,w,h,d,c,style=0,r=0){
  const p=parts[c]??={pos:[],norm:[],color:[16,8,0].map(b=>((palette[c]>>b&255)/255)**2).concat(1),surface:c===7?9:c===1?3:c===8?1:4}
  const edge=(style===1||style===3)&&Math.min(w,h,d)>.105?Math.min(.022,.09*w,.09*d,.09*h):0
- const N=style===1?(edge?8:4):10,H=edge?3:style?1:6
+ const portrait=k===6&&!style&&Math.max(w,h,d)>.37
+ const small=k===6&&!style&&Math.max(w,h,d)<.18
+ const N=style===1?(edge?8:4):portrait?14:small?7:10,H=edge?3:style?1:portrait?8:small?4:6
  function point(a,b){
  let t=a*2*PI/N+(style===1?PI/4:0),v=b/H,u=style===1?Math.SQRT2:style===2?1-v:style===3?1:sin(v*PI)
  let X=w*u*cos(t)/2,Y=h*(style?v-.5:-cos(v*PI)/2)
@@ -149,11 +151,26 @@ if(k===6){
  if(i===3)loop(5,j=>orb((j-2)*.103,1.25+.14*sin(j*.8),.124,6,.22))
  if(i===4)pair(s=>o(.11*s,.75,.53,.072,.16,.07,4,2,PI))
  if(i===6){disk(1.31,.53,.1,1);loop(5,(_,a)=>o(.19*cos(a),1.46,.19*sin(a),.16,.33,.15,1,2))}
- if(i===1){orb(-.5,.65,1.04,8);ring(-.5,.65,.36,1,.39);ring(-.5,.65,.19,1,.49)}
+ if(i===1){
+  orb(-.5,.65,1.04,8)
+  // Agatha's clockwork shell follows the depth of the dome.
+  const point=t=>{let r=.446-.026*t;return [-.5+r*cos(t),.65+r*sin(t),Math.sqrt(.52*.52-r*r)]}
+  loop(38,j=>{let [a,b,z]=point(j*.33),[u,v]=point((j+1)*.33);rod(a,b,u,v,1,.042,z)})
+  loop(12,(_,a)=>orb(-.5+.474*cos(a),.65+.474*sin(a),.061,4,.233))
+  rod(-.5,.65,-.42,.83,5,.029,.54);rod(-.5,.65,-.69,.55,5,.035,.54);orb(-.5,.65,.082,1,.562)
+ }
  if(i===5)o(0,.83,.68,.26,.53,.26,1,2,-1.45)
  if(i===7)orb(0,.78,.62,2,.56)
  if(i===2){cone(1.37,.35,.55,1);rod(0,.18,0,.68,1,.05,.43)}
- if(i===0){b(x,1.36,.8,.08,5);b(x,1.51,.5,.31,5)}
+ if(i===0){
+  b(x,1.36,.8,.08,5,0,.03,.69);b(x,1.51,.5,.31,5,0,0,.44)
+  b(x,1.44,.52,.064,1,0,0,.46);orb(x,1.46,.104,4,.245)
+  pair(s=>rod(-.21,.38,-.21+s*.196,.48+s*.05,8,.021,.315))
+  rod(.28,.99,-.26,.51,8,.068,.37);orb(-.21,.38,.087,2,.341)
+ }
+ // Gathered scallops at the throat, with a different enamel setting per resident.
+ loop(7,j=>{let a=(j-3)*.33;o(x+.3*sin(a),y-.225-.083*cos(a),.35+.078*cos(a),.122,.141,.061,i%2?4:1,0,a)})
+ orb(x,y-.31,.091,[2,6,3,1][i%4],.548)
 }
 if(k===2){
  if(i<5)loop([1,1,3,7,2][i],(j,a)=>{let x=cos(a)*(i===3?.68:j*.23),z=sin(a)*.56,h=[.61,.8,.55,.44,1][i]+.1*sin(j)

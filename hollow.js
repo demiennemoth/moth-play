@@ -369,7 +369,8 @@ window.Hollow=function(g,m,nav,dialog){
    show('firmament',cx+mx,cy+my,-30,bearing*180/Math.PI)
    if(cy<8)show('viaduct',0,12,0)
   }
-  const translucent=[]
+  // Keep the draw list in sync with cached opaque scenery on desktop.
+  const translucent=street.translucent=[]
   for(const [id,x,z,r] of paths){
    if(!inView(x,z))continue
    if(place===2&&z>10&&cy<6)continue
@@ -380,21 +381,6 @@ window.Hollow=function(g,m,nav,dialog){
    const fade=['post','gaslight','Вереск','heath','A06','seat','palisade'].includes(id)?0:cover
    if(!fade)show(id,x,z,0,r)
    else if(fade<1)translucent.push({id,x,z,r,fade,sy})
-  }
-  if(translucent.length){
-   const gl=g.gl
-   gl.enable(gl.BLEND)
-   gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)
-   try{
-    for(const item of translucent.sort((a,b)=>b.sy-a.sy)){
-     gl.blendColor(0,0,0,1-item.fade)
-     show(item.id,item.x,item.z,0,item.r)
-    }
-   }finally{
-    gl.disable(gl.BLEND)
-    gl.blendFunc(gl.ONE,gl.ZERO)
-    gl.blendColor(0,0,0,0)
-   }
   }
   })
   for(const id of districts){
@@ -417,10 +403,28 @@ window.Hollow=function(g,m,nav,dialog){
   const [doorX,doorY]=centers[place]
   marks.push(['door',doorX+2.25,doorY+3.46,.65,'↟ '+venue()[0]])
   show('Тень',px,py,-.075)
-  // Reserve a nearer depth interval for Moth while keeping self-occlusion.
-  g.gl.depthRange(0,.35)
-  try{actor({x:px,y:py,z:target?.09*Math.abs(Math.sin(t/120)):0,rot:turn})}
-  finally{g.gl.depthRange(0,1)}
+  // Fading silhouettes must never punch holes through residents.
+  const translucent=street.translucent||[]
+  if(translucent.length){
+   const gl=g.gl
+   gl.depthMask(false)
+   gl.enable(gl.BLEND)
+   gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)
+   try{
+    for(const item of translucent.sort((a,b)=>b.sy-a.sy)){
+     gl.blendColor(0,0,0,1-item.fade)
+     show(item.id,item.x,item.z,0,item.r)
+    }
+   }finally{
+    gl.depthMask(true)
+    gl.disable(gl.BLEND)
+    gl.blendFunc(gl.ONE,gl.ZERO)
+    gl.blendColor(0,0,0,0)
+   }
+  }
+  // Moth is the last solid pass. Keep the full precision for her feathers and clothing.
+  g.gl.clear(g.gl.DEPTH_BUFFER_BIT)
+  actor({x:px,y:py,z:target?.09*Math.abs(Math.sin(t/120)):0,rot:turn})
   if(tab!==-1||!markers)return
   const rect=canvas.getBoundingClientRect()
   const compass=ui.querySelector('.instrument i');if(compass)compass.style.transform='rotate('+bearing+'rad)'
@@ -500,16 +504,19 @@ window.Hollow=function(g,m,nav,dialog){
  if(insideVenue){
   show('floor'+place%3,0,0,-.17);show('wall'+(place+1)%3,0,5)
   for(let i=-6;i<=6;i+=2)show('trim',i,4.81)
+  if(place===2)for(const side of [-1,1])show('pigeonholes',side*2.68,4.14)
+  const props=['D10 D22','D24 T10','D15 C05','C02 D06','P01 D08','P06 P07','C03 C01','C13 D04','T08 P10','D07 T10','T11 C03','D15 D22'][place-2].split(' ')
+  props.forEach((v,i)=>{const x=i?4.65:-4.65;show('G04',x,-.85);show(v,x,-.85,bounds.G04?.[1]||.76)})
   const furniture=venue()[2].split(' ')
   const surface=bounds[furniture[1]]?.[1]||.92
   furniture.forEach((id,j)=>show(id,[-4.8,0,.12,-3.3,4.5][j],[3,2,2,-1.7,2.4][j],j===2?surface:0))
   for(let side of [-1,1]){
    show('G23',side*5.7,-3.8)
    show('D04',side*3.1,4.6,1.05)
-   show('D02',side*2.35,.2)
+   if([3,5,9,13].includes(place))show('D02',side*2.35,.2)
    show(place===7?'P17':'G20',side*5.4,-.36)
   }
-  show('D01',0,-1.75)
+  if([4,5,6,9,11].includes(place))show('D01',0,-1.75)
   const accents=['G16','G01','D15','A14','P04','P20','D19','D20','T08','T10','G26','G05']
   show(accents[place-2],3.8,-2.5,0,-24)
   show('D05',0,4.5,1.2)
@@ -569,7 +576,8 @@ window.Hollow=function(g,m,nav,dialog){
  navigate(journey);msg=h.guided?'':'Моль, вам письмо! Загляните на почту Эдгара.';h.guided=true;active=true;ui.hidden=false;document.body.classList.add('roaming');window.hollowFrame=frame;render()
  }
  gate.onclick=open
- const button=(a,n,d=false,on=false)=>'<button data-h="'+a+'" '+(d?'disabled':'')+' class="'+(on?'lit':'')+'">'+n+'</button>'
+ const actions={greet:'journal',gift:'bag',daily:'coin',work:'gear',serve:'feed',reel:'leaf',water:'wash',harvest:'plot',land:'seeds',bake:'feed',soup:'feed',thread:'dress',upgrade:'gear',wish:'oracle',ten:'dust',read:'book',postroute:'key',use:'key',move:'gear',take:'bag',save:'journal'}
+ const button=(a,n,d=false,on=false)=>'<button data-h="'+a+'" '+(d?'disabled':'')+' class="'+(on?'lit':'')+'">'+(actions[a]?ico(actions[a]):'')+n+'</button>'
  const tabs=['Карта','Дом','Сад','Тропы','Лавка','Альбом','Оракул','Дневник']
  const rarity=['Обычный','Редкий','Чудесный']
  function portrait(id){
@@ -626,7 +634,7 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Мой дом','Лунный сад','','Лавка древностей','Альбом редкостей','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>☽ '+s.coins+'</span><span>✧ '+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
  const search=ui.querySelector('.seek input')
