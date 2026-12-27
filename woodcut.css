@@ -317,3 +317,24 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 #mh-cover[open]:has(#mh-new:not([hidden])) .cameo{height:28%;top:37%}
 .moth-stick{position:fixed;z-index:3010;pointer-events:none;width:92px;height:92px;transform:translate(-50%,-50%);border:1px solid #efdaaaab;border-radius:50%;background:#07080bb0;box-shadow:inset 0 0 0 5px #0008,inset 0 0 0 6px #ead5a951}
 .moth-stick:after{content:"";position:absolute;inset:30px;border-radius:50%;transform:translate(var(--dx),var(--dy));border:1px solid #f4e1bc;background:#8b7247 url(engraving/moth.png) center/contain no-repeat;box-shadow:0 2px 6px #000}
+
+#hollow.folio .mirror{display:grid;grid-template-columns:32% 1fr;gap:6%;max-width:780px;margin:12px auto;text-align:left;align-items:center;font:18px/1.45 Georgia,serif;color:#e5ddcd}
+#hollow .mirror h2{font:normal 28px Georgia,serif;margin:5px 0 14px;color:#edce95}
+#hollow .mirror small{text-align:left;color:#b9b2a1}
+#hollow .mirror em{color:#b4c3ca;font-size:16px}
+#hollow .mirror footer{border-top:1px solid #524e46;margin-top:12px;padding-top:8px}
+#hollow .mirror button[data-h]{min-height:44px;font:16px Georgia,serif;color:#e9dfcc;padding:5px 10px;white-space:normal}
+#hollow .mirror button[data-h^=answer]{border:1px solid #897955}
+#hollow .silverglass{position:relative;overflow:hidden;aspect-ratio:12/17;border-radius:50% 50% 45% 45%;border:5px double #887858;background:radial-gradient(ellipse at 60% 30%,#42494b,#101419 48%,#010101 72%);box-shadow:0 0 0 5px #171613,0 0 0 6px #524933}
+.silverglass i,.silverglass:after{position:absolute;inset:0;background:url(engraving/visitor.svg) center/cover;transform-origin:50% 42%;opacity:.54}
+.seal1 .silverglass i{transform:scale(1.38);opacity:.73}
+.seal2 .silverglass i{transform:scale(2);opacity:.95}
+.seal3 .silverglass i{display:none}
+.silverglass:after{content:"";opacity:.8;background:linear-gradient(112deg,transparent 28%,#ebefef19 29%,transparent 44%),repeating-linear-gradient(76deg,#eee1 0,transparent 1px 9px);box-shadow:inset 0 0 40px #000}
+@media(prefers-reduced-motion:no-preference){.silverglass i{animation:witness107 9s ease-in-out infinite alternate}}
+@keyframes witness107{0%,56%{translate:-2% 2%}80%,100%{translate:3% -2%}}
+@media(max-width:620px){
+ #hollow.folio .mirror{display:block;text-align:center;font-size:16px}
+ #hollow .mirror small{text-align:center}
+ #hollow .silverglass{width:98px;margin:14px auto}
+}

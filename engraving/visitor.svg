@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340">
+ <defs>
+  <radialGradient id="veil"><stop stop-color="#293036"/><stop offset="1" stop-color="#010203"/></radialGradient>
+  <radialGradient id="wax" cx=".35" cy=".35" r=".7"><stop stop-color="#dbd6c1"/><stop offset=".55" stop-color="#888b83"/><stop offset="1" stop-color="#151a20"/></radialGradient>
+  <pattern id="silk" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M1 0V4" stroke="#010305" opacity=".42"/></pattern>
+ </defs>
+ <path fill="url(#veil)" stroke="#67685e" d="M15 340Q26 280 51 203L58 128Q62 71 116 62Q172 60 181 121L194 211Q226 288 225 340"/>
+ <path fill="#030508" d="M46 340L68 147Q66 83 120 83T175 145L202 340"/>
+ <path fill="url(#wax)" d="M77 134Q75 94 119 92Q164 91 161 135L156 170Q148 198 122 210Q101 205 84 173Z"/>
+ <path fill="#080909" d="M83 140Q94 124 113 142Q101 161 83 140M126 142Q146 122 156 138Q148 158 126 142M108 181Q120 186 138 177Q120 194 108 181"/>
+ <path stroke="#181716" fill="none" d="M90 147l7 27 1-12 5 10m40-24-4 19M132 91l-9 22 8 10-11 13-3 23-5 4 9 2m4-52-12-5-3-7m0 79 4 8m5-7 2 9m5-10 1 8m5-10 2 7"/>
+ <path fill="none" stroke="#69685f" d="M40 305Q64 226 66 137Q73 78 117 74T174 130L207 307M57 340L74 170M183 330L164 169M82 220Q120 259 157 219M77 222Q120 274 163 221" />
+ <path fill="url(#silk)" d="M60 340L69 94L145 68L173 124L194 340Z"/>
+ <g fill="#fff3cd"><circle cx="102" cy="142" r="2"/><circle cx="143" cy="140" r="2"/></g>
+</svg>

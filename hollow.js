@@ -33,6 +33,7 @@ function readSave(raw,L,lookup){
  for(const key of ['bag','seen','friends','built','found','style','visits'])requireValue(record(saved[key]))
  if(data.furniture)requireValue(list(data.furniture,f=>record(f)&&L.home.furniture.some(v=>v.id===f.id)&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&(!f.asset||EstateModels.catalog.some(([id,,slot])=>f.asset===id&&f.id===slot)||L.home.furniture.some(v=>v.id===f.id&&v.asset===f.asset))))
  if(saved.lessons!=null)requireValue(typeof saved.lessons==='boolean')
+ if(saved.seals!=null)requireValue(amount(saved.seals)&&saved.seals<=3)
  const stars=saved.stars
  if(stars!=null)requireValue(record(stars)&&amount(stars.won)&&stars.won<=3&&amount(stars.display)&&stars.display<=stars.won&&amount(stars.stamp)&&amount(stars.mask)&&stars.mask<=31)
  const v=saved.vigil
@@ -401,11 +402,56 @@ window.Hollow=function(g,m,nav,dialog){
   for(const id in delta)add(id,delta[id])
   h.rooms[room]=structuredClone(next);to.push(from.pop())
  }
+ // The stranger in the glass. Only completed seals survive leaving the scene.
+ h.seals??=0
+ let wrongEcho=false,vanished=false
+ const echoes=[
+  ['Письмо под полом','Дважды стучат снизу. Между досками белеет угол конверта.',
+   'Меня ломают, чтобы прочесть чужую тайну. На мне остался оттиск перстня. Что я?',
+   ['Ключ','Печать','Замок'],1,'При свечах на пальцах остался красный воск.','knock'],
+  ['Часы без стрелок','Колокол гудит. В зеркале за вашим плечом кто-то считает.',
+   'Часы бьют раз в секунду. От первого удара до последнего прошло двенадцать секунд. Сколько было ударов?',
+   ['Двенадцать','Одиннадцать','Тринадцать'],2,'Первый удар прозвучал в нулевую секунду.','toll'],
+  ['Гостья','Петли скрипят. Дверь по эту сторону зеркала закрыта.',
+   'Я ношу твоё лицо. Ты поднимаешь правую руку, я — левую. Сегодня я сделала это первой.',
+   ['Отражение','Тень','Эхо'],0,'Проведи пальцем по стеклу. С той стороны на нём остался след.','hinge']
+ ]
+ function mirror(b){
+  const q=echoes[h.seals]
+  return '<article class="mirror seal'+h.seals+'"><div class="silverglass" aria-hidden="true"><i></i></div><div>'+
+   '<small>За стеклом · Печати '+h.seals+'/3</small>'+
+   (q?'<h2>'+q[0]+'</h2><em>'+q[1]+'</em><p>'+q[2]+'</p>'+
+    q[3].map((answer,i)=>b('answer'+h.seals+i,answer)).join('')+
+    (wrongEcho?'<p role="status">Стекло холодеет. '+q[5]+'</p>':''):
+    '<h2>Пустая рама</h2><p>Девочка выходит в коридор. Моль остаётся за стеклом. На обороте рамы её почерком выведено «На этот раз я успела поменяться».</p><small>Печати сняты · 3 ✧ получено</small>')+
+   '<footer>'+b('echoaudio',life.sound?'Выключить звук':'Включить звук')+(life.sound&&q?b('listen','Послушать ещё'):'')+b('tab7','К дневнику')+'</footer></div></article>'
+ }
+ function echoAction(k,n){
+  if(k==='mirror'){
+   tab=11;wrongEcho=false
+  }else if(tab!==11)return
+  const q=echoes[h.seals]
+  if(k==='echoaudio'){
+   life.sound=!life.sound
+   Living.play(life)
+   if(!life.sound)Living.ambience(false)
+  }
+  if(!q)return
+  if(k==='answer'&&Math.floor(n/10)===h.seals){
+   wrongEcho=n%10!==q[4]
+   if(!wrongEcho){
+    h.seals++
+    if(h.seals===3){m.dust+=3;memory('За стеклом · Гостья вышла в коридор')}
+   }
+  }
+  Living.effect(life,wrongEcho&&k==='answer'?'knock':echoes[h.seals]?.[6]||'toll')
+ }
  function menu(b){
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
-  if(tab===7)return vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter)
+  if(tab===11)return mirror(b)
+  if(tab===7)return b('mirror','За стеклом · Загадки '+h.seals+'/3')+vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter)
   if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
@@ -428,6 +474,7 @@ window.Hollow=function(g,m,nav,dialog){
    return heading('moon',label)+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
    (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
    (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
+   ([2,4,5].includes(place)?b('mirror','За стеклом · '+h.seals+'/3'):'')+
    (place===3?b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','На улицу')
   }
  }
@@ -521,7 +568,7 @@ window.Hollow=function(g,m,nav,dialog){
    }
    if(k==='full')(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{msg='Полный экран недоступен';render()})
    if(k==='quality')life.light=!life.light
-   if(k==='audio'){life.sound=!life.sound;Living.play(life)}
+   if(k==='audio'){life.sound=!life.sound;Living.play(life);if(life.sound)Living.effect(life,'knock');else Living.ambience(false)}
    if(k==='climate')life.weather=(life.weather+1)%6
    if(k==='snap'){photo=true;msg='Создаём снимок…'}
   }catch{msg='Браузер ограничил действие'}
@@ -622,6 +669,7 @@ window.Hollow=function(g,m,nav,dialog){
    target=route.shift()||null
    if(target){turn=Math.atan2(target[0]-px,py-target[1])*180/Math.PI;return}
    if(goal?.door&&Math.hypot(px-goal.x,py-goal.y)<1){
+    Living.effect(life,place===4?'toll':place===5?'knock':'hinge')
     insideVenue=true;keys.clear();tab=9;msg='';render()
    }
    if(goal?.i!=null){
@@ -687,6 +735,15 @@ window.Hollow=function(g,m,nav,dialog){
    cast(show,x,z,-.075)
    show(at(6,i).id,x,z,up,18*Math.sin(t/770+i))
    if(homes[i]===place)marks.push(['meet'+i,x,z,up+2.32,at(6,i).name+' · '+(h.friends[i]?'♡':'!')])
+  }
+  if(place===5&&!vanished&&tab===-1&&cache.mourner){
+   const [x,y]=centers[5],z=y+1.6
+   if(Math.hypot(px-x,py-z)<1.9){
+    vanished=true
+    Living.effect(life,'knock')
+    msg=h.seals===3?'На камне твоё имя.':'Из-под камня стучат. Загляните в дневник · За стеклом'
+    render()
+   }else show('mourner',x,z,.09+.075*Math.sin(t/680),Math.atan2(px-x,z-py)*180/Math.PI)
   }
   const [doorX,doorY]=centers[place]
   marks.push(['door',doorX+2.25,doorY+3.46,.65,'↟ '+venue()[0]])
@@ -770,10 +827,12 @@ window.Hollow=function(g,m,nav,dialog){
    }
   })
   window.addEventListener('keyup',e=>keys.delete(e.code))
+  document.addEventListener?.('visibilitychange',()=>{if(document.hidden)Living.ambience(false)})
   window.addEventListener('blur',()=>{keys.clear();releaseStick();stopManual();Living.ambience(false)})
  }
  function frame(draw,actor,w,y,t,focus,backdrop=(_,paint)=>paint(),illuminate=()=>{}){
  W=w;H=y
+ if(life.sound&&!document.hidden)Living.ambience(true,here()||place===1?weather():'В доме',!!target&&tab===-1)
  if(!target&&t-(frame.idle||0)>24000&&now()>gesture.end){
   frame.idle=t
   flash(['yawn','bored','play','surprise'][Math.floor(t/24000)%4],2800)
@@ -956,7 +1015,7 @@ window.Hollow=function(g,m,nav,dialog){
  function lesson(){
   if(gardenHelp)return gardenStep()
   if(tab===2||tab===4||tab===3||tab===6)return
-  if(!h.lessons||tab===8||edit||pick||tab===10)return
+  if(!h.lessons||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
    if(place===2&&tab===9)return [2,'Проверьте почту. В письме лежат ключ к первой главе и 12 монет.','work']
    if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Тяните палец или нажмите на землю, чтобы идти. Кнопка внизу приведёт Моль на почту.','deliver']
@@ -1119,7 +1178,12 @@ window.Hollow=function(g,m,nav,dialog){
  releaseStick();stopManual()
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
+ if(['mirror','answer','listen','echoaudio'].includes(k)){
+  if(k==='mirror'&&![7,9].includes(tab))return
+  echoAction(k,n);save();render();return
+ }
  if(k!=='audio')Living.play(life)
+ if(k==='unseal'&&tab===7&&vigil.until&&now()>=vigil.until)Living.effect(life,'toll')
  if(tab===1&&!edit&&furn<0)playStars(k,n)
  if(k==='tab'||k==='back'||k==='inspect')puzzle=false
  if(k==='gardenhelp'){

@@ -64,6 +64,17 @@ window.Living=(()=>{
   }
   return result
  }
+ let playing
+ function silence(){
+  if(playing){playing.pause();playing=null}
+ }
+ function effect(l,name){
+  if(!l.sound||document.hidden||!window.Audio)return
+  silence()
+  const clip=playing=new Audio('sounds/'+name+'.mp3')
+  clip.volume=name==='hinge'?.28:.38
+  clip.play().catch(()=>{})
+ }
  function play(l){
   if(!l.sound||!window.AudioContext)return
   const ctx=play.ctx??=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
@@ -74,6 +85,7 @@ window.Living=(()=>{
  // Wind and rain use filtered noise. Footsteps reuse the same buffer.
  let wind,lastStep=0
  function ambience(enabled,weather,walking){
+  if(!enabled)silence()
   const ctx=play.ctx
   if(!ctx)return
   if(!enabled){
@@ -102,5 +114,5 @@ window.Living=(()=>{
    src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start(time,Math.random()*2,.18)
   }
  }
- return {init,icon,venues,catches,chapters,progress,route,play,ambience}
+ return {init,icon,venues,catches,chapters,progress,route,play,ambience,effect}
 })()

@@ -47,6 +47,26 @@ window.Village = function(install) {
   }
  }
  mesh('rose',()=>rose(.95,0,.95))
+ // Scalloped mourning veil; the front of the porcelain mask faces +Z.
+ mesh('mourner',()=>{
+  const black=[.009,.012,.019],bone=[.74,.71,.61]
+  const fold=(i,r,y)=>[Math.cos(i*Math.PI/12)*r,y,Math.sin(i*Math.PI/12)*r]
+  for(let i=0;i<24;i++){
+   const hem=j=>fold(j,j%2?.54:.69,j%2?.17:0)
+   face(4,black,hem(i),fold(i,.34,1.64),fold(i+1,.34,1.64),hem(i+1))
+  }
+  taper(0,1.54,0,.49,.79,black,4,.34,16)
+  taper(0,2.33,0,.34,.21,black,4,.06,16)
+  taper(0,1.62,.37,.075,.36,bone,4,.25,12)
+  taper(0,1.98,.37,.25,.25,bone,4,.11,12)
+  for(const x of [-.11,.11]){
+   box(x,1.955,.591,.15,.077,.055,black,4)
+   box(x,1.98,.625,.034,.036,.014,light,19)
+   box(x,1.84,.555,.025,.13,.025,black,4)
+   taper(x*3,1.03,.22,.11,.5,black,4,.14)
+   taper(x*3,.83,.22,.035,.23,bone,4,.07)
+  }
+ })
  // The three keepsakes share a stepped plinth and spun brass mounts.
  const gilt=[.82,.47,.14]
  function mount(){
