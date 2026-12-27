@@ -44,7 +44,8 @@ assert hollow()['friends']['0']==1
 actions('tab4','itemG01')
 page.wait_for_timeout(800)
 snap('gallery')
-actions('cat1','itemD06','buy')
+page.locator('[data-choice=cat]').select_option('1')
+actions('itemD06','buy')
 assert state()['coins']==2 and hollow()['bag']['D06']==2
 actions('place','spin')
 page.wait_for_timeout(500)
@@ -53,7 +54,9 @@ assert hollow()['rooms'][0][0]['rot']==90
 actions('tab4','itemD06','place')
 tap()
 assert len(hollow()['rooms'][0])==1
-actions('cancel','tab4','cat1','itemD01','place')
+actions('cancel','tab4')
+page.locator('[data-choice=cat]').select_option('1')
+actions('itemD01','place')
 page.locator('#canvas').click(position={'x':470,'y':290})
 snap('hall')
 page.reload()
@@ -66,7 +69,7 @@ assert hollow()['plots'][0]['wet']
 page.evaluate("Date.now=(()=>{const t=Date.now();return ()=>t+300000})()")
 actions('plot0','tea','trade')
 assert state()['coins']==34
-actions('tab6','wish')
+actions('tab4','tab6','wish')
 assert state()['coins']==14 and len(hollow()['history'])==1
 actions('tab0','go6')
 page.set_viewport_size({'width':390,'height':844})

@@ -275,3 +275,12 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 #app #gi-quick[data-build]{display:flex!important;justify-content:center}
 #app #gi-quick[data-build] button[data-tool]{flex:1;min-width:0;width:auto;min-height:44px;font-size:clamp(11px,3.18vw,16px);padding:2px}
 #app #gi-quick[data-build] button:is([aria-pressed=true],[data-tool=confirm]){background:#17140f url(engraving/keyplate.webp) center/100% 100% !important;color:#ffdfa1!important}
+#hollow.walking nav.plates{justify-content:space-evenly}
+#hollow:not(.walking) section nav.dock button[data-h]{flex:1 1 0;min-width:0;margin:0;padding:3px 0;letter-spacing:0;font:clamp(11px,3vw,15px)/1.2 Georgia,serif}
+#hollow.counter .shelves,#hollow.counter label.seek{display:flex;align-items:center;gap:6px;margin:6px 0;justify-content:center}
+#hollow.counter .shelves select,#hollow.counter .seek input{color-scheme:dark;flex:1;min-width:0;max-width:330px;height:44px;background:#000;color:#ebe1cc;border:1px solid #6b6256;padding:4px;font:15px Georgia,serif}
+#hollow.counter .shelves button[data-h]{margin:0;min-height:44px;color:#edcf98}
+#hollow.counter .seek span{font:13px Georgia,serif;color:#ccbea5}
+#hollow.counter .tray button[hidden],#hollow.counter .no-items[hidden]{display:none!important}
+#hollow.counter .tray:empty{display:none}
+#hollow.counter.oracle summary{cursor:pointer;padding:12px}

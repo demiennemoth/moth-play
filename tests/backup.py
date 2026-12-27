@@ -38,6 +38,7 @@ with page.expect_download() as downloading:
 copy=downloading.value.path()
 assert copy.stat().st_size>1000
 act('back')
+act('tab4')
 act('tab6')
 act('wish')
 act('back')

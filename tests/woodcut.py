@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     else:
         page.click('#living-start')
     page.wait_for_selector('[data-h=door]')
-    assert page.locator('.plates button').count()==7
+    assert page.locator('.plates button').count()==5
     assert page.evaluate('Array.from(document.querySelectorAll(".plates img")).every(x=>x.naturalWidth)')
     def act(k):
         page.locator('[data-h="'+k+'"]').first.evaluate('(e)=>e.click()')
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     act('left')
     act('closer')
     act('farther')
-    for tab in [8,7,6,5,4,2,1,0]:
+    for tab in [8,7,4,2,1,0]:
         act('tab'+str(tab))
         assert not page.locator('#hollow.walking').count()
         act('back')

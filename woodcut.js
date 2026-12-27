@@ -1,7 +1,7 @@
 window.Woodcut = (() => {
  const image = (name,alt='') => `<img class="cut-${name}" src="engraving/${name}.png" alt="${alt}" draggable="false">`
  const names=['map','home','garden','','shop','album','oracle','journal']
- const nav=(tabs,b,tab)=>tabs.map((n,j)=>j===3?'':j===1&&tab===-1?b('exit',image('home')+'<span>Дом</span>'):b('tab'+j,image(j===1?'key':names[j])+'<span>'+n+'</span>',false,j===tab)).join('')
+ const nav=(tabs,b,tab)=>tabs.map((n,j)=>[3,5,6].includes(j)?'':j===1&&tab===-1?b('exit',image('home')+'<span>Дом</span>'):b('tab'+j,image(j===1?'key':names[j])+'<span>'+n+'</span>',false,j===tab)).join('')
  function walk(b,toolbar,area,time,weather,energy,coins,dust,msg,sky,zoom,angle,route){
  return `<div class="stonework" aria-hidden="true">${['west','east','title','spire','gargoyle','chain','pendant','web','vanitas','sw','se'].map(n=>image(n)).join('')}</div>
  <div class="watch">${b('atlasdial',image('moth','Атлас'))}<details><summary aria-label="Камера" title="Камера">${image('phases','Камера')}</summary>

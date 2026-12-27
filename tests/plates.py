@@ -28,13 +28,13 @@ with sync_playwright() as pw:
   print(name,errors,flush=True)
  def act(k):p.evaluate("k=>document.querySelector('[data-h='+k+']').click()",k)
  frame('town')
- act('tab5')
+ act('tab4')
  p.evaluate("nextFrame(performance.now())")
  p.evaluate("""()=>{window.sheet=document.createElement('canvas');sheet.width=1200;sheet.height=1950;
  const ctx=sheet.getContext('2d');ctx.fillStyle='black';ctx.fillRect(0,0,1200,1950);ctx.fillStyle='ivory';ctx.font='14px Georgia'}""")
  seen=set()
  for cat in range(8):
-  act('cat'+str(cat))
+  p.locator('[data-choice=cat]').select_option(str(cat))
   ids=p.evaluate("""()=>Array.from(document.querySelectorAll('.tray canvas'),c=>c.dataset.model)""")
   for key in ids:
    item=p.locator('[data-model='+key+']')

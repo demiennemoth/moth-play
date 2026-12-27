@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     page.goto(os.environ.get('HOLLOW_URL','http://localhost:8765/midnight.html'))
     page.click('#living-start')
     page.wait_for_selector('[data-h=door]')
-    assert page.locator('.plates button').count()==7
+    assert page.locator('.plates button').count()==5
     assert page.evaluate('Array.from(document.querySelectorAll(".plates img")).every(x=>x.naturalWidth)')
     page.wait_for_timeout(1700)
     page.screenshot(path=str(out/'square.jpg'),quality=96)

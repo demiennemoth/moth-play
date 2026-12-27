@@ -70,8 +70,8 @@ body.roaming:has(#hollow.walking) #stage{inset:14px clamp(94px,10vw,148px) 77px!
 #hollow .visitor{width:96px;float:left;margin-right:15px;border-radius:50%;border:4px double var(--pewter);background:#09070a}
 #hollow.speaking section,#hollow.venue section{inset:auto 4vw 2vh;height:auto;max-height:42%;padding:22px 4vw}
 #hollow .conversation{font:italic 19px/1.45 Georgia}
-#hollow.counter section:has(.tray){inset:69px 0 0 43%;height:auto;padding:10px 12px 16px}
-body.roaming:has(#hollow.counter .tray) #stage{inset:69px 57% 0 0!important;width:auto!important}
+#hollow.counter section:has(.shelves){inset:69px 0 0 43%;height:auto;padding:10px 12px 16px}
+body.roaming:has(#hollow.counter .shelves) #stage{inset:69px 57% 0 0!important;width:auto!important}
 #hollow.counter:before{content:'';position:absolute;inset:69px 57% 0 0;background:url(wings.svg) left/42% 100% no-repeat,url(brooch.svg) center 96%/64% auto no-repeat;pointer-events:none;border:5px double #928474}
 #hollow.counter .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:9px;overflow:auto;max-height:54vh;padding:8px;align-content:start;scrollbar-width:thin}
 #hollow.counter .tray button{min-width:0;margin:0;padding:10px 5px;background:url(lace.svg) left top/44px no-repeat,radial-gradient(ellipse,#392e39,#08070a 73%);border:3px double #a08d7a}
@@ -99,8 +99,8 @@ body.roaming:has(#hollow.counter .tray) #stage{inset:69px 57% 0 0!important;widt
  #hollow.walking aside{top:auto;bottom:116px;left:50%;transform:translateX(-50%);display:flex;width:auto;gap:5px}
  #hollow.walking aside button{background:#0d0a11dc}
  #hollow .curtains:before,#hollow .curtains:after{width:23%}
- #hollow.counter section:has(.tray){inset:37% 0 0;padding:5px}
- body.roaming:has(#hollow.counter .tray) #stage{inset:56px 0 63%!important}
+ #hollow.counter section:has(.shelves){inset:37% 0 0;padding:5px}
+ body.roaming:has(#hollow.counter .shelves) #stage{inset:56px 0 63%!important}
  #hollow.counter:before{inset:56px 0 63%;background-size:27% 100%,0}
  #hollow.counter .tray{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));max-height:none;gap:4px}
  #hollow.counter .tray button{font-size:12px}
@@ -123,12 +123,12 @@ body.roaming:has(#hollow:is(.garden,.interior)) #stage{bottom:45%!important}
 #hollow:is(.garden,.interior) section nav.dock{position:sticky;top:-10px;background:#100d12;z-index:2}
 #hollow.counter .tray{max-height:clamp(188px,42vh,580px);scroll-snap-type:none;scrollbar-color:#ad9484 #171219}
 @media(max-width:740px){
- #hollow.counter section:has(.tray){inset:33% 0 0}
- body.roaming:has(#hollow.counter .tray) #stage{inset:56px 0 67%!important}
+ #hollow.counter section:has(.shelves){inset:33% 0 0}
+ body.roaming:has(#hollow.counter .shelves) #stage{inset:56px 0 67%!important}
  #hollow.counter:before{bottom:67%}
  #hollow.counter .caption{margin:4px auto;font-size:14px}
- #hollow.counter section:has(.tray) button{padding:5px;font-size:13px}
- #hollow.counter section:has(.tray) nav.dock button{font-size:10px;padding:3px 0}
+ #hollow.counter section:has(.shelves) button{padding:5px;font-size:13px}
+ #hollow.counter section:has(.shelves) nav.dock button{font-size:10px;padding:3px 0}
  #hollow.counter .tray{max-height:33vh}
 }
 /* The original shelter and dressing room share the same theatre. */
@@ -149,8 +149,8 @@ body:not(.roaming) #app #stage{outline:3px double #c2ad92;outline-offset:-5px}
  #hollow.walking output{bottom:64px;width:62%;font-size:12px;min-height:30px}
  #hollow.walking output:empty{display:none}
  #hollow.walking section{height:63px}
- #hollow.counter section:has(.tray){inset:50px 0 0 38%}
- body.roaming:has(#hollow.counter .tray) #stage{inset:50px 62% 0 0!important}
+ #hollow.counter section:has(.shelves){inset:50px 0 0 38%}
+ body.roaming:has(#hollow.counter .shelves) #stage{inset:50px 62% 0 0!important}
  #hollow.counter:before{inset:50px 62% 0 0}
 }
 /* Each pin follows the same row and column as the world. */

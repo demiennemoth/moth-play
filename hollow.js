@@ -764,7 +764,7 @@ window.Hollow=function(g,m,nav,dialog){
  g.openWing=()=>open(true)
  const actions={greet:'journal',gift:'bag',daily:'coin',work:'gear',serve:'feed',reel:'leaf',water:'wash',harvest:'plot',land:'seeds',bake:'feed',soup:'feed',thread:'dress',upgrade:'gear',wish:'oracle',ten:'dust',read:'book',postroute:'key',use:'key',move:'gear',take:'bag',save:'journal'}
  const button=(a,n,d=false,on=false)=>'<button data-h="'+a+'" '+(d?'disabled':'')+' class="'+(on?'lit':'')+'">'+(actions[a]?ico(actions[a]):'')+n+'</button>'
- const tabs=['Карта','Залы','Сад','Тропы','Антиквар','Альбом','Оракул','Дневник']
+ const tabs=['Карта','Залы','Сад','Тропы','Вещи','Вещи','Оракул','Дневник']
  const rarity=['Обычный','Редкий','Чудесный']
  function portrait(id){
  return '<canvas class="model-card" width="180" height="180" data-model="'+id+'" title="Потяните, чтобы повернуть" style="--still:url(icons/'+id+'.webp)"></canvas>'
@@ -790,9 +790,16 @@ window.Hollow=function(g,m,nav,dialog){
  body='<div class="conversation">'+portrait(at(6,i).id).replace('model-card','visitor')+'<b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0)+(daily?.friendship||0))+'</b><small>'+scheduleText(i)+(birthday(i)?' · Сегодня именины!':'')+'</small>«'+l[f>=2?2:1]+'»<div>'+b('greet',life.greetings[i]===day()?'Уже общались':'Поболтать',life.greetings[i]===day())+b('gift','Подарить · '+gift.name+' × '+count(gift.id),!count(gift.id))+b('order',!f?'Познакомиться':f===1?'Плоды Лунного сада · '+h.stock+'/2':f===2?'Чай · '+h.tea+'/1 → '+at(7,i).name:'Заказ выполнен',f>=3)+(life.perfume?b('perfume','Духи · ×'+life.perfume):'')+(daily?b('daily',daily.label,!daily.ready):'')+b('back','До встречи')+'</div></div>'
  }else{
  const draw=tab===6
- body='<nav>'+groups.map((n,j)=>b('cat'+j,n,draw&&j===6,j===cat)).join('')+'</nav>'
- if(draw)body+=b('wish','Вызвать · 20 ☽')+b('ten','×10 · 200 ☽')+' 70% / 25% / 5% · чудесный на 10-й · повтор +2 ✧ · '+h.pity+'/10<small>'+h.history.map(id=>lookup[id].name).join(' · ')+'</small>'
- if(tab===5)body+=b('filter',['Все','В сумке','Не найдено','Избранное'][filter])+' '+items.filter(v=>h.seen[v.id]).length+' / 150 '
+ const selectBox=(id,label,options,value)=>'<select aria-label="'+label+'" data-choice="'+id+'">'+options.map((name,i)=>'<option value="'+i+'" '+(i===value?'selected ':'')+(draw&&i===6?'disabled':'')+'>'+name+'</option>').join('')+'</select>'
+ const found=items.filter(v=>h.seen[v.id]).length
+ body='<div class="shelves">'+selectBox('cat','Категория',groups,cat)
+ if(draw){
+  body+='</div><small>Случайный предмет из выбранной категории. Повтор даёт 2 ✧.</small>'+b('wish','Вызвать · 20 ☽')+b('ten','×10 · 200 ☽')+
+   '<small>Обычный 70% · редкий 25% · чудесный 5%<br>Гарантия на 10-й · '+h.pity+'/10</small>'
+  if(h.history.length)body+='<details><summary>Последние находки</summary>'+h.history.map(id=>lookup[id].name).join(' · ')+'</details>'
+ }else{
+  body+=selectBox('show','Фильтр коллекции',['Все вещи','В сумке','Не найдено','Избранное'],filter)+b('tab6','Оракул')+'</div>'
+ }
  if(a){
  body+='<p class="caption">'+Demienne.note(a.id)+'</p>'
  let can=[0,1,4,5,7].includes(a.k)
@@ -802,24 +809,27 @@ window.Hollow=function(g,m,nav,dialog){
  if(a.k===2)body+='Сезон · '+['весна','лето','осень','зима'][a.i%4]+' · '+(32+a.i*5)+' с '
  if(a.k===4)body+='Ускоряет рост на 3% · '
  if(a.k===6)body+=lives[a.i][0]
- if(a.k!==6)body+=b('buy',a.k===3&&built(a.i)?'Построено':(a.k===3?'Построить':'Купить')+' · '+a.price+' ☽',a.k===3&&built(a.i))
+ if(!draw&&a.k!==6)body+=b('buy',a.k===3&&built(a.i)?'Построено':(a.k===3?'Построить':'Купить')+' · '+a.price+' ☽',a.k===3&&built(a.i))
  if(can&&count(pick))body+=b('place','В зал · '+titleRoom(room))
  if(a.k===2&&count(pick))body+=b('plant','В Лунный сад')
  body+=b('cancel','Закрыть')
  }
  if(draw&&rolls.length)body+='<div class="revealed">'+rolls.map(id=>'<img alt="'+lookup[id].name+'" title="'+lookup[id].name+'" src="icons/'+id+'.webp" width="48" height="48">').join('')+'</div>'
- body+='<label class="seek">⌕ <input type="search" placeholder="Поиск по названию" maxlength="60" aria-label="Поиск по категории"></label>'
- body+='<div class="tray">'+list.filter(v=>tab!==5||!filter||(filter===1?count(v.id):filter===2?!h.seen[v.id]:life.favorites.includes(v.id))).map(v=>b('item'+v.id,portrait(v.id)+(life.favorites.includes(v.id)?'♥ ':'')+['◇','✦','♛'][v.tier]+'<br>'+v.name+'<br>'+(v.k===6?places[homes[v.i]]:v.price+' ☽ · ×'+count(v.id)),false,v===a)).join('')+'</div>'
+ if(!draw){
+  body+='<label class="seek"><input type="search" placeholder="Поиск в категории" maxlength="60" aria-label="Поиск в категории"><span>Найдено '+found+' / '+items.length+'</span></label>'
+  const visible=list.filter(v=>!filter||(filter===1?count(v.id):filter===2?!h.seen[v.id]:life.favorites.includes(v.id)))
+  body+='<div class="tray">'+visible.map(v=>b('item'+v.id,portrait(v.id)+(life.favorites.includes(v.id)?'♥ ':'')+v.name+'<br>'+(v.k===6?places[homes[v.i]]:v.price+' ☽ · ×'+count(v.id)),false,v===a)).join('')+'</div><small class="no-items" hidden>Здесь пока пусто. Измените фильтр или поиск.</small>'
  }
- const rowOffset=ui.querySelector('.tray')?.scrollTop||0
+ }
+ const rowOffset=pick?ui.querySelector('.tray')?.scrollTop||0:0
  const scroll=ui.querySelector('.tray')?.scrollLeft||0
  const roaming=tab===-1
  const icons=['map','house','leaf','wing','shop','case','star','book']
- const toolbar=window.Woodcut?Woodcut.nav(tabs,b,tab):tabs.map((n,j)=>j===3?'':b('tab'+j,ico(icons[j])+'<span>'+n+'</span>',false,j===tab)).join('')
+ const toolbar=window.Woodcut?Woodcut.nav(tabs,b,tab):tabs.map((n,j)=>[3,5,6].includes(j)?'':b('tab'+j,ico(icons[j])+'<span>'+n+'</span>',false,j===tab)).join('')
  ui.className=roaming?'walking':tab===3?'speaking':tab===0?'mapping':tab===9?'venue':tab===10?'reading':tab>=7?'folio':tab===6?'counter oracle':tab===4||tab===5?'counter':tab===1?'interior':'garden'
  const skyClass=['Дождь','Снег','Ветер','Туман'].indexOf(weather())
  const needs=Math.round(g.values?.energy??100)
- const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','Лавка древностей','Альбом редкостей','Оракул','','','',''][tab]
+ const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','','','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
  ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income'):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
@@ -832,9 +842,16 @@ window.Hollow=function(g,m,nav,dialog){
   }
 
  }
+ if(typeof ui.querySelectorAll==='function')for(const el of ui.querySelectorAll('[data-choice]')){
+  el.onchange=()=>action(el.dataset.choice+el.value)
+ }
  if(search){
   search.value=query
-  search.oninput=()=>{query=search.value;for(const btn of ui.querySelectorAll('.tray button'))btn.hidden=!btn.textContent.toLowerCase().includes(query.trim().toLowerCase())}
+  search.oninput=()=>{
+   query=search.value
+   for(const btn of ui.querySelectorAll('.tray button'))btn.hidden=!btn.textContent.toLowerCase().includes(query.trim().toLowerCase())
+   ui.querySelector('.no-items').hidden=!!ui.querySelector('.tray button:not([hidden])')
+  }
   search.oninput()
  }
  markers=roaming?ui.querySelector('.markers'):null
@@ -913,7 +930,7 @@ window.Hollow=function(g,m,nav,dialog){
 
  if(k==='meet'&&tab===-1)approach(n)
  if(k==='loot'&&tab===-1){const [x,y]=centers[place];walkTo(x+3.45,y-3.98,{find:true,x:x+3.45,y:y-3.15})}
- if(k==='tab'){if(n===5)filter=0;bed=-1;if(n===3)return;keys.clear();goal=target=edit=pick=null;meeting=-1;tab=n;if(n===1||n===2)navigate(n-1);if(n===6&&cat===6)cat=7}
+ if(k==='tab'){if(n===4||n===5)filter=0;bed=-1;if(n===3)return;keys.clear();goal=target=edit=pick=null;meeting=-1;tab=n;if(n===1||n===2)navigate(n-1);if(n===6&&cat===6)cat=7}
  if(k==='go')navigate(n)
  if(k==='room'){furn=-1;room=n}
  if(k==='saveplan'){life.projects[room]=structuredClone(scene);msg='Композиция сохранена'}
@@ -928,10 +945,10 @@ window.Hollow=function(g,m,nav,dialog){
  if(['floor','wall'].includes(k)&&pay(5))style()[k]=(style()[k]+1)%3
  if(k==='store'){
   const available=[1,0,4,5,7].find(j=>group(j).some(v=>count(v.id)))
-  tab=available==null?4:5;filter=tab===5?1:0;cat=available??0;query=''
-  if(tab===4)msg='Сумка пуста. У антиквара можно выбрать мебель для зала.'
+  tab=4;filter=available==null?0:1;cat=available??0;query=''
+  if(available==null)msg='Сумка пуста. Выберите мебель для зала.'
  }
- if(k==='filter')filter=(filter+1)%4
+ if(k==='show'&&n>=0&&n<4){filter=n;pick=null;query=''}
  if(k==='cat'){cat=n;pick=null;query='';rolls=[]}
  if(v.startsWith('item'))select(v.slice(4))
  if(k==='cancel')preview=edit=pick=null
@@ -998,7 +1015,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(h.honey>=2&&h.tea){h.honey-=2;h.tea--;add('D11');msg='Подсвечник добавлен в сумку'}
  else msg='Нужны мёд и чай'
  }
- if(k==='build'){cat=3;tab=4}
+ if(k==='build'){cat=3;tab=4;filter=0;query='';pick=null}
  if(k==='gather'){
   const ready=h.plots.flatMap((p,j)=>p&&p.until<=now()?[j]:[])
   ready.forEach(j=>action('plot'+j))

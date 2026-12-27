@@ -31,7 +31,7 @@ page.locator('#portal7').click()
 act('tab1')
 def choose(cat,model):
  act('tab4')
- act('cat'+str(cat))
+ p.locator('[data-choice=cat]').select_option(str(cat))
  act('item'+model)
  page.wait_for_selector('[data-model='+model+'].rendered')
  act('place')
