@@ -8,7 +8,7 @@ out=Path(os.environ.get('SHOTS','/tmp/venues'))
 out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
- p=b.new_page(viewport=dict(width=940,height=680),device_scale_factor=.35)
+ p=b.new_page(viewport=dict(width=940,height=680),device_scale_factor=.65)
  p.set_default_timeout(180000)
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
@@ -43,8 +43,17 @@ with sync_playwright() as pw:
      hollowFrame(noop,noop,10,7,performance.now()+i*165,noop,noop)
    if(!document.querySelector('[data-h=work]'))throw Error('entry '+n)
    nextFrame(performance.now())
-   await new Promise(resolve=>setTimeout(resolve,240))
+   const expected=['G04','G23',...Living.venues[n-2][2].split(' ')].map(id=>'hollow-'+id)
+   for(let i=0;i<100;i++){
+    const ids=[]
+    hollowFrame(id=>ids.push(id),noop,10,7,performance.now(),noop,noop)
+    if(expected.every(id=>ids.includes(id)))break
+    await new Promise(resolve=>setTimeout(resolve,100))
+   }
    nextFrame(performance.now())
+   const drawn=[]
+   hollowFrame(id=>drawn.push(id),noop,10,7,performance.now(),noop,noop)
+   if(!expected.every(id=>drawn.includes(id)))throw Error('Missing furniture '+n+drawn.join(','))
    const gl=document.querySelector('#canvas').getContext('webgl2')
    if(gl.isContextLost()||gl.getError())throw Error('WebGL '+n)
    return document.querySelector('.folio-title').innerText

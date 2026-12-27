@@ -402,6 +402,10 @@ window.Hollow=function(g,m,nav,dialog){
   route=keys.size?[dest]:Living.route(px,py,...dest,obstacles,lockedTile)
   target=route.shift()||null
   if(!target){goal=null;msg='Здесь проход закрыт';return}
+  if(intent?.door&&venue()){
+   const ids=new Set(['G04','G23',place===7?'P17':'G20',...venue()[2].split(' ')])
+   for(const id of ids)ensure(id)
+  }
   goal=intent
   turn=Math.atan2(target[0]-px,py-target[1])*180/Math.PI
  }
@@ -625,10 +629,31 @@ window.Hollow=function(g,m,nav,dialog){
    if(place===13)show('mailcart',-2.37,1.08,0,-20)
   }
   const props=['D10 D22','D24 T10','D15 C05','C02 D06','P01 D08','P06 P07','C03 C01','C13 D04','T08 P10','D07 T10','T11 C03','D15 D22'][place-2].split(' ')
-  props.forEach((v,i)=>{const x=i?4.65:-4.65;show('G04',x,-.85);show(v,x,-.85,bounds.G04?.[1]||.76)})
+  props.forEach((v,i)=>{const x=i?4.65:-4.65;show('G04',x,-.85);if(cache.G04)show(v,x,-.85,bounds.G04[1])})
   const furniture=venue()[2].split(' ')
   const surface=bounds[furniture[1]]?.[1]||.92
-  furniture.forEach((id,j)=>show(id,[place%2?4.7:-4.7,0,.12,place%2?-3.3:3.3,place%2?-2.9:2.9][j],[3,2,2,-1.7,2.4][j],j===2?surface:0))
+  // Backdrop, work surface, two free-standing pieces. Keep the entrance clear.
+  const [back,desk,left,right]=[
+   [[-5,3,14],[.1,1.65], [3.8,2.1,-15],[1.55,3.2,-19]],
+   [[4.8,3,-18],[-1.95,1.64,17],[-2.2,.28,17],[.8,3.7]],
+   [[-3.1,3.4,18],[0,2.54],[-2,.51],[3.1,3.4,-18]],
+   [[0,3.76],[-1.97,1.18,26],[2.5,2.34,-18],[-3.65,3.2]],
+   [[-4.45,3.36,20],[-1.6,2.05,12],[.72,3.19],[2.19,2.55]],
+   [[-4.49,3.34],[-.98,.96,12],[-2.96,2.1],[.89,3.49]],
+   [[-4.69,3.44,14],[.1,2.35],[-2.53,1.45,22],[2.49,2.35]],
+   [[-1.6,3.61,26],[0,2.46],[1.6,3.61,-26],[0,.78]],
+   [[-4.1,3.27],[-.91,1.38,-21],[-2.56,.52],[1.7,2.33]],
+   [[4.62,3.61,-18],[1.33,2.17,-14],[-1.49,1.11],[-2.16,3.54]],
+   [[-4.65,3.41,18],[-1.89,1.38,24],[.14,3.58],[2.62,2.63,-23]],
+   [[-.54,3.86],[2.85,2.17,-22],[-4.34,2.88,19],[4.66,3.42]]
+  ][place-2]
+  ;[back,desk,desk,left,right].forEach(([x,z,r=0],j)=>{
+   if(j!==2||cache[furniture[1]])show(furniture[j],x,z,j===2?surface:0,r)
+  })
+  if(place===4)for(const x of [-1.6,1.6])show('C05',x,4.52,1.55)
+  if(place===7)for(const [id,x,z] of [['P14',-3.13,3.56],['P11',-1.81,3.63],['P18',2.45,3.8],['P06',1.45,1.7]])show(id,x,z)
+  if(place===9)for(const x of [-1.25,1.25])show('G23',x,1.47)
+  if(place===13)show('G16',-3.92,1.1,0,18)
   for(let side of [-1,1]){
    show('G23',side*5.7,-3.8)
    show('D04',side*3.1,4.6,1.05)
@@ -637,7 +662,7 @@ window.Hollow=function(g,m,nav,dialog){
   }
   if([4,5,6,9,11].includes(place))show('D01',0,-1.75)
   const accents=['G16','G01','D15','A14','P04','P20','D19','D20','T08','T10','G26','G05']
-   show(accents[place-2],place%2?-4:4,-3.39,0,-24)
+   show(accents[place-2],place===8?4.95:place%2?-4:4,place===8?-2.32:-3.39,0,-24)
   if([2,4,5,7,9,13].includes(place))show('D05',0,4.5,1.2)
   const host=homes.indexOf(place)
   if(host>=0)show(at(6,host).id,2.3,.4,.13+.07*Math.sin(t/370))
