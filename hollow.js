@@ -32,6 +32,8 @@ function readSave(raw,L,lookup){
  requireValue(list(saved.history,item))
  for(const key of ['bag','seen','friends','built','found','style','visits'])requireValue(record(saved[key]))
  if(data.furniture)requireValue(list(data.furniture,f=>record(f)&&L.home.furniture.some(v=>v.id===f.id)&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&(!f.asset||EstateModels.catalog.some(([id,,slot])=>f.asset===id&&f.id===slot)||L.home.furniture.some(v=>v.id===f.id&&v.asset===f.asset))))
+ const v=saved.vigil
+ if(v!=null)requireValue(record(v)&&amount(v.panes)&&v.panes<=7&&amount(v.until)&&v.until<=8640000000000000&&amount(v.harvest)&&amount(v.started))
  const l=saved.life
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
@@ -46,6 +48,35 @@ window.Hollow=function(g,m,nav,dialog){
  const $=id=>document.getElementById(id),lookup=Object.fromEntries(items.map(a=>[a.id,a]))
  const group=k=>items.filter(a=>a.k===k),at=(k,i)=>group(k)[i]
  const h=m.hollow??={rooms:[[]],bag:{D01:1,D06:1,P01:3,P06:2},seen:{D01:1,D06:1,P01:1,P06:1},plots:[null,null,null,null],friends:{},built:{},found:{},level:0,feed:0,stock:0,tea:0,honey:0,wood:0,history:[],pity:0,style:{},visits:{}}
+ const vigil=h.vigil??={panes:0,until:0,harvest:0,started:0}
+ const voices=[
+  'На стекле проступила детская ладонь. «Мама, я всё ещё вижу свет в твоём окне».',
+  '«Когда вода поднялась до паперти, ты велела мне звонить в колокол».',
+  '«Лодки шли на звук. Я считал их по фонарям. Их было шесть».',
+  '«В последней сидела ты. Я видел, как ты тянулась за мной».',
+  '«Я привязал верёвку к запястью. Поэтому колокол звонил и под водой».',
+  '«Ты столько лет оставляла окно открытым. У тебя совсем замёрзли руки».',
+  '«Закрой окно, мама. Я дома». На рассвете старуха впервые за сорок лет проспала утренний звон.'
+ ]
+ function cooling(minutes){
+  return 'Стекло остывает · '+Math.floor(minutes/60)+' ч '+minutes%60+' мин. Можно закрыть игру.'
+ }
+ function vigilPanel(b){
+  const remaining=Math.ceil((vigil.until-now())/60000)
+  const next=vigil.until?remaining>0?
+   '<p>'+cooling(remaining)+'</p>':
+   b('unseal','Вставить стекло · +2 ✧'):
+   vigil.started===day()?'<p>Следующее бдение после полуночи UTC.</p>':
+   vigil.harvest===day()?b('kindle','Зажечь свечу на 8 часов'):
+   b('tab2','Собрать урожай в Лунном саду')
+  return '<article class="vigil"><h2>Окно звонаря · '+vigil.panes+'/7</h2>'+
+   '<p>Вода унесла сына стекольщицы. Верни его голос матери, собирая по осколку их разбитое окно.</p>'+
+   '<p>Раз в сутки собери урожай и оставь свечу на 8 часов. Утром вставь стекло в витраж зала. Пропущенные дни ничего не отнимают.</p>'+
+   (vigil.panes===voices.length?'<p>Окно цело. За каждое новое бдение — 2 ✧.</p>':'')+
+   '<div id="vigilAction">'+next+'</div>'+
+   (vigil.panes?'<blockquote>'+voices[vigil.panes-1]+'</blockquote>':'')+
+   (vigil.panes>1?'<details><summary>Предыдущие голоса</summary>'+voices.slice(0,vigil.panes-1).map(line=>'<blockquote>'+line+'</blockquote>').join('')+'</details>':'')+'</article>'
+ }
  h.affection??={}
  h.lights??={}
  const functions=['Все сезоны','Ускоренный полив','Чай дороже на 8 ☽','Мёд при сборе','Двойной компост','Ещё один гриб','Урожай дороже на 5 ☽','35% на дополнительный урожай','Чай из одного плода','Двойная заварка','Эликсир даёт 5 ✧','Улучшения за полцены','Больше места для урожая · +1','Автополив','Возвращает семена']
@@ -315,7 +346,7 @@ window.Hollow=function(g,m,nav,dialog){
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
-  if(tab===7)return Woodcut.journal(b,h,life,place,bookmark??life.chapter)
+  if(tab===7)return vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter)
   if(tab===8)return heading('settings','Механизмы')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До импорта')+b('offline','Скачать для офлайн-игры')+'</div><small>Q / R — камера · WASD — идти · E — взаимодействие · Esc — назад. Импорт и восстановление создают резервную копию.</small>'
@@ -730,6 +761,20 @@ window.Hollow=function(g,m,nav,dialog){
  guest=homeVisitor()
  if(guest>=0)show(at(6,guest).id,-3.6,-2.8,.1+.08*Math.sin(t/310))
  show('wall'+style().wall,0,5)
+ // Keep player furniture in place, including rooms from earlier saves.
+ const standX=[-4,4,-1.7,1.7].find(x=>!h.rooms[room].some(p=>{
+  if(layer(p.id)!==0||!bounds[p.id])return false
+  const [width,depth]=extent(p)
+  return Math.abs(x-p.x)<1.13+width/2&&Math.abs(2-p.y)<.34+depth/2
+ }))
+ if(cache.rose&&standX!==undefined){
+  show('roseStand',standX,2)
+  show('rose',standX,2,.56)
+  for(let j=0;j<vigil.panes;j++){
+   const angle=j*2*Math.PI/7
+   show('jewel',standX+.73*Math.sin(angle),1.85,1.405+.73*Math.cos(angle))
+  }
+ }
  for(let j=-6;j<=6;j+=2)show('trim',j,4.81)
  for(let a of h.rooms[room]){
  show(a.id,a.x,a.y,a.up,a.rot)
@@ -912,6 +957,16 @@ window.Hollow=function(g,m,nav,dialog){
   life.greetings[npc]=day();h.affection[npc]=(h.affection[npc]||0)+(birthday(npc)?3:1)
   msg=birthday(npc)?'Именины · +3 дружбы':'Радость встречи · +1 дружбы';memory(at(6,npc).name+' · '+lives[npc][(h.friends[npc]||0)>=2?2:1]);flash('joy')
  }
+ if(tab===7&&k==='kindle'&&!vigil.until&&vigil.harvest===day()&&vigil.started!==day()){
+  vigil.started=day()
+  vigil.until=now()+8*3600000
+ }
+ if(tab===7&&k==='unseal'&&vigil.until&&now()>=vigil.until){
+  vigil.until=0
+  vigil.panes=Math.min(voices.length,vigil.panes+1)
+  m.dust+=2
+  flash('joy')
+ }
  if(k==='atlasdial')tab=0
  if(k==='leaf'&&n>=0&&n<=life.chapter&&n<6){leaf=n;tab=10}
  if(k==='read'&&chapter()&&Living.progress(h)[life.chapter]){msg=chapter()[2];memory(msg);bookmark=null;life.chapter++;s.coins+=25}
@@ -1019,7 +1074,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='gather'){
   const ready=h.plots.flatMap((p,j)=>p&&p.until<=now()?[j]:[])
   ready.forEach(j=>action('plot'+j))
-  msg='Собрано грядок · '+ready.length
+  msg='Собрано грядок · '+ready.length+(ready.length?' · Бдение в дневнике':'')
  }
  if(k==='irrigate'){
   h.plots.forEach((p,j)=>{if(p&&!p.wet&&p.until>now())action('plot'+j)})
@@ -1033,7 +1088,7 @@ window.Hollow=function(g,m,nav,dialog){
  h.stock+=2+Number(i>=10)+Number(i<5&&built(5)||false)+Number(!!built(12))
  if(built(3))h.honey++;if(built(7)&&Math.random()<.35)h.stock++
  if(built(14)||i>=15)add(p.id)
- h.plots[n]=null;msg='Плоды собраны в Лунном саду'
+ h.plots[n]=null;vigil.harvest=day();msg='Урожай собран · Бдение в дневнике'
  }else if(!p.wet){p.wet=true;p.until=now()+(p.until-now())*(built(1)||has(6)?.28:.55)}
  }
  if(k==='plant'&&count(pick)>0){flash('play');
@@ -1143,6 +1198,14 @@ window.Hollow=function(g,m,nav,dialog){
  for(let type of ['pointerdown','pointermove','pointerup','click'])canvas.addEventListener(type,tap,true)
  setInterval(()=>{if(active){const time=ui.querySelector('time'),bar=ui.querySelector('.gauge i');if(time)time.textContent=clock();if(bar){let v=Math.round(g.values?.energy??100)+'%';bar.style.width=v;ui.querySelector('.vital span').textContent=v}const info=ui.querySelector('.locale small');if(info)info.textContent=clock()+' · '+weather()+' · '+Math.round(g.values?.energy??100)+'% сил'}},15000)
  setInterval(()=>{
+  if(active&&tab===7&&ui.querySelector('#vigilAction')&&vigil.until){
+   const el=ui.querySelector('#vigilAction')
+   if(!el.querySelector('button')){
+    const minutes=Math.ceil((vigil.until-now())/60000)
+    if(minutes<=0)render()
+    else if(el.textContent!==cooling(minutes))el.querySelector('p').textContent=cooling(minutes)
+   }
+  }
   if(!active||tab!==2||edit)return
   h.plots.forEach((p,j)=>{
    const label=p&&ui.querySelector('[data-h="plot'+j+'"] span')

@@ -44,7 +44,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=102"><link rel="stylesheet" href="renaissance.css?v=102"><link rel="stylesheet" href="hollow.css?v=102"><script src="reliquary.js?v=102"><\/script><script src="atelier.js?v=102"><\/script><script src="model-cards.js?v=102"><\/script><link rel="stylesheet" href="living.css?v=102"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=102"><\/script><script src="living.js?v=102"><\/script><link rel="stylesheet" href="grimoire.css?v=102"><link rel="stylesheet" href="theatre.css?v=102"><link rel="stylesheet" href="ossuary.css?v=102"><link rel="stylesheet" href="woodcut.css?v=102"><script src="orchard.js?v=102"><\/script><script src="village.js?v=102"><\/script><script src="woodcut.js?v=102"><\/script><script src="demienne.js?v=102"><\/script><script src="hollow.js?v=102"><\/script><script src="estate-models.js?v=102"><\/script><script src="midnight.js?v=102"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=102"><link rel="stylesheet" href="renaissance.css?v=102"><link rel="stylesheet" href="hollow.css?v=102"><script src="reliquary.js?v=102"><\/script><script src="atelier.js?v=102"><\/script><script src="model-cards.js?v=102"><\/script><link rel="stylesheet" href="living.css?v=102"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=102"><\/script><script src="living.js?v=102"><\/script><link rel="stylesheet" href="grimoire.css?v=102"><link rel="stylesheet" href="theatre.css?v=102"><link rel="stylesheet" href="ossuary.css?v=102"><link rel="stylesheet" href="woodcut.css?v=103"><script src="orchard.js?v=102"><\/script><script src="village.js?v=103"><\/script><script src="woodcut.js?v=102"><\/script><script src="demienne.js?v=102"><\/script><script src="hollow.js?v=103"><\/script><script src="estate-models.js?v=102"><\/script><script src="midnight.js?v=102"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -349,6 +349,8 @@
     color*=.15+1.87*thread;
     if(motif<10)color+=.084*smoothstep(.57,.87,thread.r)*thread;
   }
+  if(surface==61)color=vec3(.012,.029,.049);
+  if(surface==62)color=vec3(.15,.55,.73)*(.72+.24*sin(local.y*17.+local.x*9.+twilight*1.3));
   if(surface==39&&room!=0.)color=vec3(.017,.041,.059)+.078*smoothstep(.76,1.,sin(length(local.xz)*21.-twilight*1.35));
   if(surface==51){
    vec2 courses=vec2(local.x+local.z,local.y)*vec2(2.35,5.);

@@ -284,3 +284,9 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 #hollow.counter .tray button[hidden],#hollow.counter .no-items[hidden]{display:none!important}
 #hollow.counter .tray:empty{display:none}
 #hollow.counter.oracle summary{cursor:pointer;padding:12px}
+
+#hollow.folio .vigil{max-width:740px;margin:12px auto 24px;padding:12px 4%;border-block:1px solid #625748;color:#ded8cd;font:17px/1.45 Georgia,serif;text-align:center}
+#hollow.folio .vigil h2{margin:0;color:#ebd5a5;font:24px Georgia,serif}
+#hollow.folio .vigil p{margin:6px auto}
+#hollow.folio .vigil button{min-height:44px;color:#ffe4ad;border:1px solid #907a55;padding:6px 12px;font:17px Georgia,serif}
+#hollow.folio .vigil blockquote{margin:14px auto;font-style:italic;color:#c3d6db}

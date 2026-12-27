@@ -29,6 +29,40 @@ window.Village = function(install) {
   install(id,array)
  }
  // Folded paper and a polygonal wax seal, facing the square.
+ // Seven leaded lancets share a brass rim. The sockets match the hall jewels.
+ function rose(y,z,r){
+  const brass=[.68,.42,.16]
+  const point=(a,d,depth=0)=>[r*d*Math.sin(a),y+r*d*Math.cos(a),z+r*depth]
+  for(let i=0;i<56;i++){
+   const a=i*Math.PI/28,b=(i+1)*Math.PI/28
+   face(4,brass,point(a,1),point(a,.93),point(b,.93),point(b,1))
+   face(61,iron,point(a,.92),point(a,0),point(b,.92))
+   face(4,brass,point(a,.24,.03),point(a,.19,.03),point(b,.19,.03),point(b,.24,.03))
+  }
+  for(let i=0;i<7;i++){
+   const a=i*Math.PI*2/7
+   for(const [width,depth,s,c] of [[.35,.04,4,brass],[.30,.06,62,light]]){
+    face(s,c,point(a,.91,depth),point(a-width,.48,depth),point(a,.24,depth),point(a+width,.48,depth))
+   }
+  }
+ }
+ mesh('rose',()=>rose(.95,0,.95))
+ mesh('roseStand',()=>{
+  box(0,0,0,2.26,.14,.67,rock,26)
+  box(0,.14,0,2.03,.32,.49,oak,4)
+  box(0,.46,0,2.19,.1,.58,rock,26)
+  for(const x of [-1,1]){
+   box(x,.56,0,.09,1.46,.12)
+   taper(x,2.02,0,.13,.43,rock,26)
+   taper(x,2.45,0,.045,.13,light,19)
+  }
+ })
+ mesh('jewel',()=>{
+  for(let i=0;i<8;i++){
+   const edge=a=>[.105*Math.sin(a),.105*Math.cos(a),0]
+   face(19,light,[0,0,.12],edge((i+1)*Math.PI/4),edge(i*Math.PI/4))
+  }
+ })
  function envelope(x,y,z,w){
   const at=(a,b,d)=>[x+a*w,y+b*w,z+d*w]
   box(x,y-.29*w,z,w,.58*w,.05*w,[.69,.49,.25],4)
@@ -55,6 +89,7 @@ window.Village = function(install) {
    for(let j=0;j<3;j++)box(0,0,sign*(1.56+j*.13),1.55+j*.16,.27-.085*j,.17,rock)
    box(0,h,sign*1.52,4.2,.12,.17,oak)
   }
+  if(church)rose(h+.78,1.56,.63)
   if(church===1){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
   if(church===2){
    const brass=[.56,.31,.095]
