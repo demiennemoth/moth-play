@@ -32,6 +32,7 @@ function readSave(raw,L,lookup){
  requireValue(list(saved.history,item))
  for(const key of ['bag','seen','friends','built','found','style','visits'])requireValue(record(saved[key]))
  if(data.furniture)requireValue(list(data.furniture,f=>record(f)&&L.home.furniture.some(v=>v.id===f.id)&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&(!f.asset||EstateModels.catalog.some(([id,,slot])=>f.asset===id&&f.id===slot)||L.home.furniture.some(v=>v.id===f.id&&v.asset===f.asset))))
+ if(saved.lessons!=null)requireValue(typeof saved.lessons==='boolean')
  const stars=saved.stars
  if(stars!=null)requireValue(record(stars)&&amount(stars.won)&&stars.won<=3&&amount(stars.display)&&stars.display<=stars.won&&amount(stars.stamp)&&amount(stars.mask)&&stars.mask<=31)
  const v=saved.vigil
@@ -405,7 +406,7 @@ window.Hollow=function(g,m,nav,dialog){
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
   if(tab===7)return vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter)
-  if(tab===8)return heading('settings','Механизмы')+
+  if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До импорта')+b('offline','Скачать для офлайн-игры')+'</div><small>Q / R — камера · WASD — идти · E — взаимодействие · Esc — назад. Импорт и восстановление создают резервную копию.</small>'
   if(tab===9){
@@ -884,6 +885,71 @@ window.Hollow=function(g,m,nav,dialog){
  function portrait(id){
  return '<canvas class="model-card" width="180" height="180" data-model="'+id+'" title="Потяните, чтобы повернуть" style="--still:url(icons/'+id+'.webp)"></canvas>'
  }
+ // Progress follows the real letter, chapter and collection, including older saves.
+ h.lessons??=!life.chapter&&!life.letter
+ let gardenHelp=false
+ function gardenStep(){
+  if(tab===4&&cat===2){
+   if(pick&&count(pick))return [2,'Посадите выбранные семена. На одну грядку уйдёт одна порция.','plant']
+   const seed=group(2).find(a=>count(a.id))
+   if(seed&&!pick)return [2,'Выберите семена из запаса. Покупать ничего не нужно.','item'+seed.id,seed.name+' · в запасе '+count(seed.id)]
+   return [2,seed?'Закройте карточку, чтобы выбрать семена из запаса.':'В запасе нет семян. Проверьте стоимость перед покупкой в каталоге.',seed?'cancel':'']
+  }
+  if(tab!==2)return
+  if(vigil.harvest===day())return [4,vigil.until?'Урожай собран. В дневнике можно проверить свечу.':vigil.started===day()?'Урожай собран. Новую свечу можно зажечь завтра.':'Откройте «Окно звонаря» в дневнике и зажгите свечу на 8 часов. Игру можно закрыть.','tab7']
+  const ready=h.plots.findIndex(p=>p&&p.until<=now())
+  if(ready>=0)return [3,'Растение созрело. Соберите его, чтобы получить плоды и открыть бдение.','plot'+ready,'Собрать урожай']
+  const growing=h.plots.findIndex(Boolean)
+  if(growing<0)return [1,'Выберите пустую грядку для посева.','plot0','Выбрать грядку']
+  const p=h.plots[growing]
+  return p.wet?[3,'Земля влажная. Время до сбора указано на грядке.','']:[3,'Полейте грядку, чтобы сократить время роста.','plot'+growing,'Полить грядку']
+ }
+ function lesson(){
+  if(gardenHelp)return gardenStep()
+  if(tab===2||tab===4||tab===3||tab===6)return
+  if(!h.lessons||tab===8||edit||pick||tab===10)return
+  if(!life.letter){
+   if(place===2&&tab===9)return [2,'Проверьте почту. В письме лежат ключ к первой главе и 12 монет.','work']
+   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Найдите письмо из будущего. Нажмите «К Эдгару за письмом» внизу — Моль сама дойдёт до почты.','deliver']
+   return [1,'Вернитесь в Поселение за первым письмом.','returnpost']
+  }
+  if(!life.chapter){
+   if(tab===7)return [4,'Прочтите первую главу и получите 25 монет. Ночное бдение можно начать позже.','read']
+   if(tab===-1&&place===2)return [3,'Письмо у вас. Нажмите «Прочесть письмо» внизу.','journalroute']
+   return [3,'Письмо у вас. Откройте дневник, чтобы узнать, кто его отправил.','tab7']
+  }
+  if(stars.won)return [7,'Первая реликвия открыта. Дальше познакомьтесь с тремя жителями на площади или посадите семена в Саду.','lessonend']
+  if(tab!==1||furn>=0)return [5,'Глава прочитана. Перейдите в Залы за первой реликвией.','tab1']
+  if(!puzzle)return [6,'Откройте «Пять огней». За решение вы получите Сферу астронома.','stars']
+  // Reverse the shortest set of switches for the player's current board.
+  let best=[]
+  for(let bits=1;bits<32;bits++){
+   const moves=switches.map((_,i)=>i).filter(i=>bits&(1<<i))
+   if((!best.length||moves.length<best.length)&&moves.reduce((mask,i)=>mask^switches[i],stars.mask)===31)best=moves
+  }
+  if(best.length)return [7,'Нажмите огонь № '+(best[0]+1)+'. Он переключит и соседние огни. Цель — зажечь все пять.','spark'+best[0]]
+ }
+ function teach(){
+  const step=lesson()
+  if(!step||!ui.querySelectorAll)return
+  const [number,text,key,shortcut]=step
+  const card=document.createElement('div')
+  card.className='lesson'
+  card.innerHTML='<div><strong>'+(gardenHelp?'Сад · '+number+'/4':'Первые шаги · '+number+'/7')+'</strong>'+(key==='lessonend'?'':button('lessonskip','Пропустить'))+'</div><p role="status">'+text+'</p>'
+  const section=ui.querySelector('section')
+  const target=ui.querySelector('[data-h="'+key+'"]')
+  if(shortcut)card.insertAdjacentHTML('beforeend',button(key,shortcut))
+  else if(key==='lessonend')card.insertAdjacentHTML('beforeend',button(key,'Завершить обучение'))
+  else if(key==='returnpost')card.insertAdjacentHTML('beforeend',button(key,'Вернуться на площадь'))
+  else if(key==='tab1'||key==='tab7')card.insertAdjacentHTML('beforeend',button(key,key==='tab1'?'Перейти в Залы':'Открыть дневник'))
+  else if(target){
+   target.classList.add('lesson-target')
+   if(['read','work','stars'].includes(key))card.append(target)
+  }
+  if(key==='lessonend')card.insertAdjacentHTML('beforeend',button('gardenhelp','Освоить сад'))
+  if(tab===-1)ui.append(card)
+  else section.prepend(card)
+ }
  function render(){
  let body='',b=button,a=lookup[pick],list=group(cat),scene=h.rooms[room]
  if(tab>=7)body=menu(b)
@@ -900,7 +966,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(guestId>=0)body+=b('guest','В гостях · '+at(6,guestId).name,life.stamps.guest===day())
   if(scene.length)body+='<small>Коснитесь предмета в комнате или выберите его ниже.</small>'+scene.map((p,j)=>b('inspect'+j,lookup[p.id].name,false,j===furn)).join('')
  }
- else if(tab===2)body=farm(b)
+ else if(tab===2)body=(gardenHelp?'':b('gardenhelp','Как вырастить урожай?'))+farm(b)
  else if(tab===3){
  let i=npc,daily=g.dailyOrder?.(i),l=lives[i],f=h.friends[i]||0,gift=at(2,i),name=at(6,i).name
  body='<div class="conversation">'+portrait(at(6,i).id).replace('model-card','visitor')+'<b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0)+(daily?.friendship||0))+'</b><small>'+scheduleText(i)+(birthday(i)?' · Сегодня именины!':'')+'</small>«'+l[f>=2?2:1]+'»<div>'+b('greet',life.greetings[i]===day()?'Уже общались':'Поболтать',life.greetings[i]===day())+b('gift','Подарить · '+gift.name+' × '+count(gift.id),!count(gift.id))+b('order',!f?'Познакомиться':f===1?'Плоды Лунного сада · '+h.stock+'/2':f===2?'Чай · '+h.tea+'/1 → '+at(7,i).name:'Заказ выполнен',f>=3)+(life.perfume?b('perfume','Духи · ×'+life.perfume):'')+(daily?b('daily',daily.label,!daily.ready):'')+b('back','До встречи')+'</div></div>'
@@ -947,9 +1013,10 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','','','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income'):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income'):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
+ teach()
  const search=ui.querySelector('.seek input')
  if(typeof ui.querySelectorAll==='function'){
   const labels={tab8:'Настройки',exit:'Дом Моли',tab1:'Залы приюта',farmroute:'Ферма Моли',left:'Повернуть влево',right:'Повернуть вправо',snap:'Сфотографировать',closer:'Приблизить',farther:'Отдалить'}
@@ -1005,6 +1072,26 @@ window.Hollow=function(g,m,nav,dialog){
  if(k!=='audio')Living.play(life)
  if(tab===1&&!edit&&furn<0)playStars(k,n)
  if(k==='tab'||k==='back'||k==='inspect')puzzle=false
+ if(k==='gardenhelp'){
+  if(stars.won&&life.chapter)h.lessons=false
+  gardenHelp=true
+  pick=edit=null;bed=-1
+  if(tab!==2)navigate(1)
+  save();render();return
+ }
+ if(gardenHelp&&k==='lessonskip'){gardenHelp=false;render();return}
+ if(['tab','back','leave','exit','cat','atlasdial'].includes(k))gardenHelp=false
+ if(k==='lessonskip'||k==='lessonend'){
+  h.lessons=false
+  msg=tab===-1?'':k==='lessonend'?'Обучение завершено':'Подсказки можно вернуть в настройках'
+  save();render();return
+ }
+ if(k==='lessonstart'||k==='returnpost'){
+  h.lessons=true
+  puzzle=false;edit=pick=null;furn=-1
+  navigate(life.chapter?0:2)
+  save();render();return
+ }
  if(k==='deliver'&&place===2&&tab===-1)k='door'
  if(k==='journalroute'&&place===2&&tab===-1){k='tab';n=7}
  if(k==='postroute'&&place===2&&tab===7){tab=-1;k='door'}
@@ -1042,7 +1129,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  if(k==='atlasdial')tab=0
  if(k==='leaf'&&n>=0&&n<=life.chapter&&n<6){leaf=n;tab=10}
- if(k==='read'&&chapter()&&Living.progress(h)[life.chapter]){msg=chapter()[2];memory(msg);bookmark=null;life.chapter++;s.coins+=25}
+ if(tab===7&&k==='read'&&chapter()&&Living.progress(h)[life.chapter]){msg=chapter()[2];memory(msg);bookmark=null;life.chapter++;s.coins+=25}
  if(k==='favorite'&&pick){const i=life.favorites.indexOf(pick);if(i<0)life.favorites.push(pick);else life.favorites.splice(i,1)}
  if(k==='undo')reverseEdit(undone,redone,true)
  if(k==='redo')reverseEdit(redone,undone,false)
@@ -1155,7 +1242,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  if(k==='plot'){
  let p=h.plots[n]
- if(!p){bed=n;tab=4;cat=2;filter=0;query=''}
+ if(!p){bed=n;tab=4;cat=2;filter=0;pick=null;query=''}
  else if(now()>=p.until){
  let i=lookup[p.id].i
  h.stock+=2+Number(i>=10)+Number(i<5&&built(5)||false)+Number(!!built(12))
@@ -1281,6 +1368,7 @@ window.Hollow=function(g,m,nav,dialog){
    }
   }
   if(!active||tab!==2||edit)return
+  if(gardenHelp&&ui.querySelector('.lesson p')?.textContent!==gardenStep()[1])render()
   h.plots.forEach((p,j)=>{
    const label=p&&ui.querySelector('[data-h="plot'+j+'"] span')
    if(label)label.textContent=cropLabel(p)

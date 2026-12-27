@@ -295,3 +295,18 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 #hollow.interior .relics button{min-height:44px;padding:5px 10px;margin:2px;font:16px Georgia,serif}
 #hollow.interior .relics button[data-h^=spark]{min-width:44px;padding:4px;color:#c4cbd2}
 #hollow.interior .relics button.lit{color:#ffe0a2;border-color:#ad9160;text-shadow:0 0 8px #db953b}
+
+#hollow .lesson{box-sizing:border-box;width:min(100%,560px);margin:0 auto 8px;padding:4px 14px 9px;background:#090909f7;border:1px solid #827356;box-shadow:inset 0 0 0 3px #090909,inset 0 0 0 4px #39352e;text-align:left;color:#f0e9dc;font:16px/1.32 Georgia,serif}
+#hollow .lesson>div{display:flex;align-items:center;justify-content:space-between;color:#efce93;gap:6px}
+#hollow .lesson p{margin:2px 0 5px}
+#hollow .lesson button[data-h]{min-height:40px;padding:5px 9px;margin:0;color:#ffe5ae;font:16px Georgia,serif;white-space:normal;border:1px solid #97835f;background:#151411}
+#hollow .lesson button[data-h=lessonskip]{color:#cecbc3;text-decoration:underline;background:none;border:0;font-size:14px}
+#hollow .lesson-target[data-h]{outline:2px solid #ebc481;outline-offset:-2px}
+#hollow.walking .lesson{position:absolute;z-index:6;left:54%;bottom:11%;width:min(58%,470px);transform:translateX(-50%);margin:0}
+@media(max-width:900px){
+ #hollow.walking .lesson{left:50%;bottom:134px;width:min(92%,460px)}
+}
+@media(max-height:500px){
+ #hollow.walking .lesson{left:50%;bottom:84px;max-height:34vh;overflow:auto;width:64%;font-size:14px}
+}
+#hollow:is(.garden,.interior) output:not(:empty){background:#050505;color:#f7ecd7;opacity:1;border:1px solid #827356;min-width:0;width:max-content;max-width:90%;box-sizing:border-box;animation:none;pointer-events:none}
