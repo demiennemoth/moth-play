@@ -14,17 +14,17 @@
    }
    let open=`)
   replace("selected=p?.id||null;", "if(p&&state.plots[p.id].state==='locked'){selected=null;walk(x,y);return}selected=p?.id||null;")
-  replace("Выбери участок</b><small>Моль готова к работе.","Сад сумерек</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
+  replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=98"><link rel="stylesheet" href="renaissance.css?v=98"><link rel="stylesheet" href="hollow.css?v=98"><script src="reliquary.js?v=98"><\/script><script src="atelier.js?v=98"><\/script><script src="model-cards.js?v=98"><\/script><link rel="stylesheet" href="living.css?v=98"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=98"><\/script><script src="living.js?v=98"><\/script><link rel="stylesheet" href="grimoire.css?v=98"><link rel="stylesheet" href="theatre.css?v=98"><link rel="stylesheet" href="ossuary.css?v=98"><link rel="stylesheet" href="woodcut.css?v=98"><script src="orchard.js?v=98"><\/script><script src="village.js?v=98"><\/script><script src="woodcut.js?v=98"><\/script><script src="demienne.js?v=98"><\/script><script src="hollow.js?v=98"><\/script><script src="estate-models.js?v=98"><\/script><script src="midnight.js?v=98"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=99"><link rel="stylesheet" href="renaissance.css?v=99"><link rel="stylesheet" href="hollow.css?v=99"><script src="reliquary.js?v=99"><\/script><script src="atelier.js?v=99"><\/script><script src="model-cards.js?v=99"><\/script><link rel="stylesheet" href="living.css?v=99"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=99"><\/script><script src="living.js?v=99"><\/script><link rel="stylesheet" href="grimoire.css?v=99"><link rel="stylesheet" href="theatre.css?v=99"><link rel="stylesheet" href="ossuary.css?v=99"><link rel="stylesheet" href="woodcut.css?v=99"><script src="orchard.js?v=99"><\/script><script src="village.js?v=99"><\/script><script src="woodcut.js?v=99"><\/script><script src="demienne.js?v=99"><\/script><script src="hollow.js?v=99"><\/script><script src="estate-models.js?v=99"><\/script><script src="midnight.js?v=99"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
   replace("mood:'Настроение'};","mood:'Настроение',bond:'Доверие'};");
   replace('mood:3};','mood:3,bond:0};');
   replace("$('title').textContent=inside?'Дом Моли':'Сад сумерек';","$('title').textContent='MIDNIGHT HOLLOW';");
-  replace("$('place').textContent=inside?'Комната · 0.4':'Задний двор · 0.4';","$('place').textContent=inside?'Дом Моли':'Сад сумерек';");
+  replace("$('place').textContent=inside?'Комната · 0.4':'Задний двор · 0.4';","$('place').textContent=inside?'Дом Моли':'Ферма Моли';");
   replace("if(state.harvest){state.harvest--;adjust('food',35)}","if(state.harvest){state.harvest--;adjust('food',35);window.midnightEvent?.('feed')}");
   replace("if(mode==='wake'&&t>1.2)stop();","if(mode==='wake'&&t>1.2){stop();window.midnightEvent?.('sleep')}");
   replace("if(t>=6){stop();react('joy')}","if(t>=6){const completed=mode;stop();react('joy');window.midnightEvent?.(completed==='wash'?'wash':'play')}");
@@ -35,7 +35,7 @@
   replace("p.state==='growing'||moth.moving","moth.moving||portal");
   replace("if(p.state==='locked'){if(!window.midnightFarm", "if(p.state==='growing'){window.midnightFarm('water',p)}else if(p.state==='locked'){if(!window.midnightFarm");
   replace("'Растёт'],ready:","'Полить'],ready:");
-  replace("updateUI();requestAnimationFrame(frame);\n})();","window.Midnight.install({state,L,owned,values,save,adjust,react,stop,travel,startJob,furniture,openCloset,pull,updateUI,focus:()=>$('focus').click(),where:()=>inside,selected:()=>selected,selectPlot:id=>{if(inside||portal||fade||fitting)return false;const p=L.plots.find(p=>p.id===id);if(!p)return false;selected=id;stop();walk(clamp(p.x,-19,19),clamp(p.y-1.64,-24,24));center={x:p.x,y:p.y};zoom=2.2;follow=false;return true},busy:()=>portal||!!fade||fitting,job:()=>job,invalidate:()=>{layerKey=''}});\nupdateUI();requestAnimationFrame(frame);\n})();");
+  replace("updateUI();requestAnimationFrame(frame);\n})();","window.Midnight.install({state,L,owned,values,save,adjust,react,stop,travel,startJob,furniture,openCloset,pull,updateUI,focus:()=>$('focus').click(),where:()=>inside,returnTo:homeward=>{if(inside===homeward)return;stop();if(homeward)roomReady();fade={start:performance.now(),switched:false}},selected:()=>selected,selectPlot:id=>{if(inside||portal||fade||fitting)return false;const p=L.plots.find(p=>p.id===id);if(!p)return false;selected=id;stop();walk(clamp(p.x,-19,19),clamp(p.y-1.64,-24,24));center={x:p.x,y:p.y};zoom=2.2;follow=false;return true},busy:()=>portal||!!fade||fitting,job:()=>job,invalidate:()=>{layerKey=''}});\nupdateUI();requestAnimationFrame(frame);\n})();");
   replace("window.Midnight.install({state,L,owned,","window.Midnight.install({canvas:c,loadGLB,gl,addMesh:(id,parts)=>{if(models[id])return;models[id]=parts;if(gl)gm[id]=parts.map(primitive)},state,L,owned,");
   replace("vec3 color=uColor.rgb;",`vec3 color=uColor.rgb;
  if(surface==11){

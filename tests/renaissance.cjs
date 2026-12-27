@@ -36,7 +36,12 @@ h.stock=20;h.tea=10
 for(let i=0;i<10;i++){
  act('tab0','go'+[2,2,5,3,4,8,6,3,7,9][i],'meet'+i)
  for(let t=0;t<45;t++)window.hollowFrame(()=>{},()=>{},8,6,performance.now()+i*2500+t*50,()=>{},()=>{})
- act('order','order')
+ assert.equal(h.friends[i],1)
+ assert.match(ui.innerHTML,/Плоды Лунного сада/)
+ act('order')
+ assert.match(ui.innerHTML,/Чай · /)
+ act('order')
+ assert.match(ui.innerHTML,/Заказ выполнен/)
  assert.equal(h.friends[i],3)
  assert(h.bag['C'+String(i+1).padStart(2,'0')])
 }
@@ -102,6 +107,8 @@ assert(h.history.slice(0,10).some(id=>Atelier.items.find(a=>a.id===id).tier===2)
 Date.now=clock
 console.log('PASS obstacle routing, 12 venues, 5 chapters, fishing, crafting, multi-draw')
 act('tab1')
+assert.match(ui.innerHTML,/Залы приюта/)
+assert(!ui.innerHTML.includes('Мой дом'))
 h.rooms[0]=[{id:'D06',x:1,y:2,rot:0,up:.14}]
 const oldUrns=h.bag.D06
 act('saveplan','take0')

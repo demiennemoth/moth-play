@@ -39,7 +39,7 @@ act('leaf0')
 act('tab7')
 act('folio1')
 act('leaf1')
-assert 'марку' in page.locator('.letterleaf').inner_text()
+assert 'Письмо подписано моей рукой. На нём завтрашнее число.' in page.locator('.letterleaf').inner_text()
 assert state()['coins']==before['coins']+25
 assert not errors,errors
 browser.close()

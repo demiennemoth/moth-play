@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     def click(key):page.locator('[data-h='+key+']').click()
     for key in ['door','work','tab7','read','leaf1']:
         click(key)
-    assert 'марку' in page.locator('.letterleaf').inner_text()
+    assert 'Письмо подписано моей рукой. На нём завтрашнее число.' in page.locator('.letterleaf').inner_text()
     assert page.evaluate("JSON.parse(localStorage['moth-midnight-v1']).midnight.hollow.life.chapter")==1
     assert not errors,errors
     browser.close()
