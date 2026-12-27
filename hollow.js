@@ -32,6 +32,8 @@ function readSave(raw,L,lookup){
  requireValue(list(saved.history,item))
  for(const key of ['bag','seen','friends','built','found','style','visits'])requireValue(record(saved[key]))
  if(data.furniture)requireValue(list(data.furniture,f=>record(f)&&L.home.furniture.some(v=>v.id===f.id)&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&(!f.asset||EstateModels.catalog.some(([id,,slot])=>f.asset===id&&f.id===slot)||L.home.furniture.some(v=>v.id===f.id&&v.asset===f.asset))))
+ const stars=saved.stars
+ if(stars!=null)requireValue(record(stars)&&amount(stars.won)&&stars.won<=3&&amount(stars.display)&&stars.display<=stars.won&&amount(stars.stamp)&&amount(stars.mask)&&stars.mask<=31)
  const v=saved.vigil
  if(v!=null)requireValue(record(v)&&amount(v.panes)&&v.panes<=7&&amount(v.until)&&v.until<=8640000000000000&&amount(v.harvest)&&amount(v.started))
  const l=saved.life
@@ -49,6 +51,62 @@ window.Hollow=function(g,m,nav,dialog){
  const group=k=>items.filter(a=>a.k===k),at=(k,i)=>group(k)[i]
  const h=m.hollow??={rooms:[[]],bag:{D01:1,D06:1,P01:3,P06:2},seen:{D01:1,D06:1,P01:1,P06:1},plots:[null,null,null,null],friends:{},built:{},found:{},level:0,feed:0,stock:0,tea:0,honey:0,wood:0,history:[],pity:0,style:{},visits:{}}
  const vigil=h.vigil??={panes:0,until:0,harvest:0,started:0}
+ const relics=['Сфера астронома','Часы вдовы','Пять свечей']
+ const inscriptions=[
+  'Он нашёл звезду, с которой ещё можно увидеть их свадьбу.',
+  'Она переворачивала часы, пока помнила звук его шагов.',
+  'Четыре свечи за тех, кто не вернулся. Пятая — чтобы им было видно дорогу.'
+ ]
+ const relicMeshes=['orrery','sandglass','votive']
+ const stars=h.stars??={won:0,display:0,stamp:0,mask:17}
+ let puzzle=false
+ const switches=[3,7,14,28,24]
+ // Construct each starting board by reversing a known sequence of moves.
+ function startMask(){
+  const moves=[[2],[1,3],[0,2,4],[0,3],[1,4],[0,1,2],[2,3],[1,2,4],[0,4],[1,2]]
+  const seq=moves[stars.won<3?stars.won:3+day()%7]
+  return seq.reduce((mask,i)=>mask^switches[i],31)
+ }
+ function syncStars(){
+  if(stars.won===3&&stars.stamp!==day()){
+   stars.stamp=day()
+   stars.mask=startMask()
+  }
+ }
+ function cabinet(b){
+  syncStars()
+  const done=stars.won===3&&stars.mask===31
+  const label=done?'До завтра · +1 ✧ получено':stars.won===3?'Огни дня · +1 ✧':'Пять огней · '+stars.won+'/3'
+  const choices=relics.slice(0,stars.won).map((name,i)=>b('relic'+(i+1),name,false,stars.display===i+1)).join('')
+  if(!puzzle)return '<div class="relics">'+b('stars',label,done)+choices+(stars.won?b('relic0','Скрыть',!stars.display):'')+(stars.display?'<p>'+inscriptions[stars.display-1]+'</p>':'')+'</div>'
+  const row=switches.map((_,i)=>{
+   const lit=stars.mask&(1<<i)
+   return b('spark'+i,(lit?'✦':'◇')+' '+(i+1),false,!!lit)
+  }).join('')
+  return '<div class="relics"><strong>'+(relics[stars.won]||label)+'</strong><p>Зажгите все пять огней. Касание меняет выбранный огонь и его соседей.</p><div>'+row+'</div>'+b('restartstars','Сначала')+b('closestars','К залу')+'</div>'
+ }
+ function playStars(k,n){
+  syncStars()
+  if(k==='relic'&&n>=0&&n<=stars.won)stars.display=n
+  if(k==='closestars')puzzle=false
+  if(stars.won===3&&stars.mask===31)return
+  if(k==='stars')puzzle=true
+  if(!puzzle)return
+  if(k==='restartstars')stars.mask=startMask()
+  if(k!=='spark'||!(n>=0&&n<5))return
+  stars.mask^=switches[n]
+  if(stars.mask!==31)return
+  puzzle=false
+  flash('joy')
+  if(stars.won<3){
+   msg='В зале появился предмет · '+relics[stars.won]
+   stars.display=++stars.won
+   stars.mask=startMask()
+  }else{
+   m.dust++
+   msg='Огни дня · +1 ✧'
+  }
+ }
  const voices=[
   'На стекле проступила детская ладонь. «Мама, я всё ещё вижу свет в твоём окне».',
   '«Когда вода поднялась до паперти, ты велела мне звонить в колокол».',
@@ -762,11 +820,23 @@ window.Hollow=function(g,m,nav,dialog){
  if(guest>=0)show(at(6,guest).id,-3.6,-2.8,.1+.08*Math.sin(t/310))
  show('wall'+style().wall,0,5)
  // Keep player furniture in place, including rooms from earlier saves.
- const standX=[-4,4,-1.7,1.7].find(x=>!h.rooms[room].some(p=>{
+ const slots=[-4,4,-1.7,1.7].filter(x=>!h.rooms[room].some(p=>{
   if(layer(p.id)!==0||!bounds[p.id])return false
   const [width,depth]=extent(p)
-  return Math.abs(x-p.x)<1.13+width/2&&Math.abs(2-p.y)<.34+depth/2
+  return Math.abs(x-p.x)<1.13+width/2&&Math.abs(2-p.y)<1+depth/2
  }))
+ const [standX,relicX]=slots
+ if(relicX!==undefined){
+  if(puzzle&&tab===1&&!edit){
+   show('votive',relicX,2)
+   for(let i=0;i<5;i++)if(stars.mask&(1<<i)){
+    show('starFlame',relicX+(i-2)*.45,2,2.76-Math.abs(i-2)*.31)
+   }
+  }else if(stars.display){
+   show(relicMeshes[stars.display-1],relicX,2)
+   if(stars.display===3)show('allFlames',relicX,2,2.14)
+  }
+ }
  if(cache.rose&&standX!==undefined){
   show('roseStand',standX,2)
   show('rose',standX,2,.56)
@@ -824,6 +894,7 @@ window.Hollow=function(g,m,nav,dialog){
   const guestId=homeVisitor()
   body='<div class="room-tabs">'+h.rooms.map((_,j)=>b('room'+j,titleRoom(j),false,j===room)).join('')+b('expand','＋ '+titleRoom(h.rooms.length)+' · '+h.rooms.length*100+' ☽')+'</div>'
   if(!scene.length)body='<small>Свободный зал для вашей коллекции. Для сна и ухода нажмите на домик вверху.</small>'+b('store','Выбрать предмет')+body
+  if(furn<0)body=cabinet(b)+body
   if(scene[furn])body+='<p class="caption">'+Demienne.note(scene[furn].id)+'</p><b>'+lookup[scene[furn].id].name+'</b> '+b('use'+furn,'Использовать')+b('move'+furn,'Перенести')+b('take'+furn,'Убрать')+b('clearitem','Готово')
   else body+='<div class="workbench"><fieldset><legend>Отделка</legend>'+(scene.length?b('store','Инвентарь'):'')+b('floor','Пол · 5 ☽')+b('wall','Обои · 5 ☽')+'</fieldset><fieldset><legend>Расстановка</legend>'+b('undo','↶ Отменить',undone.at(-1)?.room!==room)+b('redo','↷ Повторить',redone.at(-1)?.room!==room)+'</fieldset><fieldset><legend>Эскиз комнаты</legend>'+b('saveplan','Запомнить')+b('applyplan','Восстановить',!life.projects[room])+'</fieldset></div>'
   if(guestId>=0)body+=b('guest','В гостях · '+at(6,guestId).name,life.stamps.guest===day())
@@ -932,6 +1003,8 @@ window.Hollow=function(g,m,nav,dialog){
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
  if(k!=='audio')Living.play(life)
+ if(tab===1&&!edit&&furn<0)playStars(k,n)
+ if(k==='tab'||k==='back'||k==='inspect')puzzle=false
  if(k==='deliver'&&place===2&&tab===-1)k='door'
  if(k==='journalroute'&&place===2&&tab===-1){k='tab';n=7}
  if(k==='postroute'&&place===2&&tab===7){tab=-1;k='door'}
@@ -1198,6 +1271,7 @@ window.Hollow=function(g,m,nav,dialog){
  for(let type of ['pointerdown','pointermove','pointerup','click'])canvas.addEventListener(type,tap,true)
  setInterval(()=>{if(active){const time=ui.querySelector('time'),bar=ui.querySelector('.gauge i');if(time)time.textContent=clock();if(bar){let v=Math.round(g.values?.energy??100)+'%';bar.style.width=v;ui.querySelector('.vital span').textContent=v}const info=ui.querySelector('.locale small');if(info)info.textContent=clock()+' · '+weather()+' · '+Math.round(g.values?.energy??100)+'% сил'}},15000)
  setInterval(()=>{
+  if(active&&tab===1&&!edit&&furn<0&&stars.won===3&&stars.stamp!==day())render()
   if(active&&tab===7&&ui.querySelector('#vigilAction')&&vigil.until){
    const el=ui.querySelector('#vigilAction')
    if(!el.querySelector('button')){

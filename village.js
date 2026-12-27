@@ -47,6 +47,52 @@ window.Village = function(install) {
   }
  }
  mesh('rose',()=>rose(.95,0,.95))
+ // The three keepsakes share a stepped plinth and spun brass mounts.
+ const gilt=[.82,.47,.14]
+ function mount(){
+  taper(0,0,0,.98,.17,rock,26,.88,12)
+  taper(0,.17,0,.84,.08,gilt,4,.84,12)
+  taper(0,.25,0,.75,.39,oak,4,.57,12)
+  taper(0,.64,0,.58,.1,gilt,4,.86,12)
+ }
+ function hoop(r,y,tilt){
+  const pt=(i,d)=>[d*Math.cos(i*Math.PI/16),y+d*Math.sin(i*Math.PI/16)*Math.cos(tilt),d*Math.sin(i*Math.PI/16)*Math.sin(tilt)]
+  for(let i=0;i<32;i++)face(4,gilt,pt(i,r),pt(i+1,r),pt(i+1,r-.075),pt(i,r-.075))
+ }
+ mesh('orrery',()=>{
+  mount()
+  for(const a of [-.45,.6,1.35])hoop(.99,1.72,a)
+  taper(0,.74,0,.045,2.1,gilt,4,.045)
+  taper(0,1.35,0,.08,.36,light,19,.35)
+  taper(0,1.71,0,.35,.36,light,19,.08)
+  for(const x of [-.93,.93])taper(x,1.61,0,.13,.24,light,62,.13)
+ })
+ mesh('sandglass',()=>{
+  mount()
+  for(const side of [-1,1]){
+   box(side*.69,.74,0,.1,1.93,.12,gilt,4)
+   taper(side*.69,2.67,0,.16,.38,gilt,4)
+  }
+  taper(0,.74,0,.62,.9,light,62,.065,12)
+  taper(0,1.64,0,.065,.9,light,62,.62,12)
+  for(const y of [.74,1.6,2.54])taper(0,y,0,y===1.6?.2:.8,.12,gilt,4,y===1.6?.2:.8,12)
+ })
+ mesh('votive',()=>{
+  mount()
+  taper(0,.74,0,.33,1.03,gilt,4,.1)
+  for(let i=-2;i<=2;i++){
+   const x=i*.45,y=2.24-Math.abs(i)*.31
+   box(x/2,y-.12,0,Math.abs(x)+.1,.09,.11,gilt,4)
+   taper(x,y-.15,0,.18,.17,gilt,4,.22)
+   taper(x,y,0,.11,.52,[.9,.77,.55],4,.1)
+  }
+ })
+ mesh('starFlame',()=>taper(0,0,0,.11,.41,light,19))
+ mesh('allFlames',()=>{
+  for(let i=-2;i<=2;i++){
+   taper(i*.45,.62-Math.abs(i)*.31,0,.11,.41,light,19)
+  }
+ })
  mesh('roseStand',()=>{
   box(0,0,0,2.26,.14,.67,rock,26)
   box(0,.14,0,2.03,.32,.49,oak,4)

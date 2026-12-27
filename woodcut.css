@@ -290,3 +290,8 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 #hollow.folio .vigil p{margin:6px auto}
 #hollow.folio .vigil button{min-height:44px;color:#ffe4ad;border:1px solid #907a55;padding:6px 12px;font:17px Georgia,serif}
 #hollow.folio .vigil blockquote{margin:14px auto;font-style:italic;color:#c3d6db}
+#hollow.interior .relics{margin:6px auto 12px;text-align:center;color:#e8d7b6}
+#hollow.interior .relics p{margin:5px;font:16px/1.35 Georgia,serif}
+#hollow.interior .relics button{min-height:44px;padding:5px 10px;margin:2px;font:16px Georgia,serif}
+#hollow.interior .relics button[data-h^=spark]{min-width:44px;padding:4px;color:#c4cbd2}
+#hollow.interior .relics button.lit{color:#ffe0a2;border-color:#ad9160;text-shadow:0 0 8px #db953b}
