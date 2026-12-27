@@ -75,12 +75,35 @@ window.Living=(()=>{
   clip.volume=name==='hinge'?.28:.38
   clip.play().catch(()=>{})
  }
- function play(l){
-  if(!l.sound||!window.AudioContext)return
-  const ctx=play.ctx??=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime
-  ctx.resume();osc.type='sine';osc.frequency.setValueAtTime(825,t);osc.frequency.exponentialRampToValueAtTime(490,t+.07)
-  gain.gain.setValueAtTime(.034,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.19)
-  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(t+.2)
+ // Short, non-musical Foley cues. Share one context and one page-noise sample.
+ let paper
+ function play(l,key=''){
+  if(!l.sound||!window.AudioContext||document.hidden)return
+  const ctx=play.ctx??=new AudioContext(),t=ctx.currentTime
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+  function burst(from,to,duration,level,delay=0){
+   const start=t+delay,g=ctx.createGain(),o=ctx.createOscillator()
+   o.frequency.setValueAtTime(from,start);o.frequency.exponentialRampToValueAtTime(to,start+duration)
+   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(level,start+.007)
+   g.gain.exponentialRampToValueAtTime(.0001,start+duration)
+   o.connect(g);g.connect(ctx.destination);o.start(start);o.stop(start+duration+.01)
+  }
+  if(['read','leaf','folio','work','plant'].includes(key)){
+   if(!paper){
+    paper=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.32),ctx.sampleRate)
+    const data=paper.getChannelData(0)
+    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+   }
+   const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),gain=ctx.createGain()
+   src.buffer=paper;f.type='bandpass';f.frequency.setValueAtTime(key==='plant'?550:3100,t)
+   f.frequency.exponentialRampToValueAtTime(380,t+.27)
+   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.11,t+.064);gain.gain.exponentialRampToValueAtTime(.0001,t+.31)
+   src.connect(f);f.connect(gain);gain.connect(ctx.destination);src.start()
+  }else if(['water','irrigate','plot'].includes(key)){
+   for(let j=0;j<4;j++)burst(350+Math.random()*360,1430,.095,.028,j*.052)
+  }else if(['spark','wish','draw','harvest','buy','loot'].includes(key)){
+   burst(1360,1350,.49,.038);burst(3179,3172,.25,.014);burst(2310,2302,.34,.016,.027)
+  }else burst(460,138,.074,.028)
  }
  // Wind and rain use filtered noise. Footsteps reuse the same buffer.
  let wind,lastStep=0

@@ -269,13 +269,53 @@ window.Village = function(install) {
     }
    }
  })
+ // Folded wings share one luminous material. The vertex shader drives the hinge.
+ mesh('wisp',()=>{
+  for(const d of [-1,1]){
+   const point=(x,y,z)=>[x*d,y,z]
+   for(const wing of [1,-1]){
+    const rim=[[.024,0],[.097,.12],[.21,.16],[.19,.06],[.13,.01],[.05,0]]
+    const edge=([x,z])=>point(x*(wing>0?1:.74),x*.4,z*wing)
+    for(let i=1;i<rim.length;i++)face(71,light,point(.039,.017,.041*wing),edge(rim[i-1]),edge(rim[i]))
+   }
+  }
+  taper(0,-.038,0,.03,.107,light,71,0,6)
+ })
+ // Eroded slate outcrops, built from uneven strata along the outer tree line.
+ for(let n=0;n<3;n++)mesh('ridge'+n,()=>{
+  for(let j=0;j<7;j++){
+   const h=.45+1.93*Math.sin(j*2.7+n)**2
+   const pt=(i,k)=>{
+    const a=i*Math.PI/4,r=(.78+.21*Math.sin(i*7+j))*(1-k*.19)
+    return [Math.sin(j*3+n)*.33+r*Math.cos(a)+.11*k,k?h*(k*.48+.065*Math.sin(i*3+j)):-.38,j*.84-2.52+r*Math.sin(a)]
+   }
+   for(let i=0;i<8;i++){
+    for(let k=0;k<2;k++)face(26,rock,pt(i,k),pt(i,k+1),pt(i+1,k+1),pt(i+1,k))
+    face(26,rock,pt(i,2),[.22,h*1.08,j*.84-2.52],pt(i+1,2))
+   }
+  }
+ })
  mesh('gaslight',()=>{
+  for(const d of [-1,1]){
+   for(let j=0;j<12;j++){
+    const p=(i,r)=>[d*(.25+r*Math.cos(i*.48)),2.22+r*Math.sin(i*.48),0]
+    face(18,iron,p(j,.23),p(j+1,.23),p(j+1,.195),p(j,.195))
+   }
+   taper(d*.459,2.1,0,.053,.31,iron)
+  }
+  for(const y of [.68,.81,1.94,2.03])taper(0,y,0,.115,.065,rock,26,.091)
+
   for(const [y,r,h,t] of [[0,.22,.21,.2],[.21,.16,.51,.08],[.72,.063,1.53,.05],[2.25,.1,.2,.26],[3,.36,.33,.06],[3.3,.062,.27,0]])taper(0,y,0,r,h,iron,18,t)
   box(0,2.45,0,.37,.55,.37,light,19)
   for(let i of [-1,1])for(let j of [-1,1])box(i*.19,2.41,j*.19,.045,.61,.045)
   for(let y of [2.4,2.84,2.97])box(0,y,0,.44,.042,.44)
  })
  mesh('seat',()=>{
+  for(const sign of [-1,1]){
+   taper(sign*.96,1.16,-.24,.095,.23)
+   for(let j=0;j<5;j++)box(sign*(.12+j*.209),.88,-.161,.098,.098,.032,iron)
+  }
+
   for(let x of [-.96,.96]){box(x,0,.22,.075,.65,.075);box(x,0,-.24,.08,1.16,.08);box(x,.62,0,.08,.07,.63)}
   for(let i=0;i<3;i++){box(0,.68+i*.17,-.22,2.32,.14,.08,oak);box(0,.46,i*.18-.18,2.32,.07,.155,oak)}
  })

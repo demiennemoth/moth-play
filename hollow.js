@@ -287,6 +287,11 @@ window.Hollow=function(g,m,nav,dialog){
  }
  for(const id of districts){
   let [x,y]=centers[id]
+  if(window.Village){
+   const side=id%2?1:-1
+   prop('ridge'+id%3,x+side*7.93,y+3.46,side*9)
+   if([5,6,7,10,11].includes(id))prop('ridge'+(id+1)%3,x-side*7.86,y-2.24,-side*8)
+  }
   silhouettes[id].forEach((v,j)=>prop(v,x+[-4.5,2.25,5.65][j],y+4.8,0,v==='Дом'?1.9:1.04))
   for(let s of [-1,1]){
    prop('Светильник',x+s*4.6,y+1.6,0,.4)
@@ -770,24 +775,31 @@ window.Hollow=function(g,m,nav,dialog){
   })
   for(const id of districts){
    const [x,z]=centers[id]
+   if(place===id&&h.found[id]!==day())marks.push(['loot',x+(id>=10?4.48:3.45),z-3.15,2.72,id>=10&&!h.lights[id]?'Зажечь':'Находка'])
    if(!inView(x,z))continue
    if(id>=10&&cache['shrine'+id]){
     show('shrine'+id,x+4.48,z-2.85)
     if(h.lights[id])show('ember108',x+4.48,z-2.52,1.22+.08*Math.sin(t/530))
    }
+   if(!life.light&&id===place&&window.Village)for(let j=0;j<3;j++){
+    const a=t*.00064+j*2.094
+    show('wisp',x+2.67*Math.cos(a),z-1.42+1.87*Math.sin(a),.58+.35*Math.sin(a*3+j),-a*57.3)
+   }
    if(h.lights[id])show('glow',x+4.48,z-2.52,1.5)
    if(h.found[id]!==day()){
     show('Искра',x+(id>=10?4.48:3.45),z-3.15,2.24+.16*Math.sin(t/350))
-    if(place===id)marks.push(['loot',x+(id>=10?4.48:3.45),z-3.15,2.72,id>=10&&!h.lights[id]?'✧ Зажечь':'✧ Находка'])
+
    }
    for(let j=0;j<(life.light?2:8);j++)show('Искра',x+5*Math.sin(j*13+t/6700),z+3*Math.cos(j*11+t/8100),.74+.61*Math.sin(j+t/800))
   }
   for(let i=0;i<homes.length;i++){
    let [x,z,up]=resident(i,t)
-   if(!inView(x,z)||locked(homes[i]))continue
+   if(locked(homes[i]))continue
+   if(homes[i]===place)marks.push(['meet'+i,x,z,up+2.32,at(6,i).name])
+   if(!inView(x,z))continue
    cast(show,x,z,-.075)
    show(at(6,i).id,x,z,up,18*Math.sin(t/770+i))
-   if(homes[i]===place)marks.push(['meet'+i,x,z,up+2.32,at(6,i).name+' · '+(h.friends[i]?'♡':'!')])
+
   }
   if(place===5&&!vanished&&tab===-1&&cache.mourner){
    const [x,y]=centers[5],z=y+1.6
@@ -799,7 +811,7 @@ window.Hollow=function(g,m,nav,dialog){
    }else show('mourner',x,z,.09+.075*Math.sin(t/680),Math.atan2(px-x,z-py)*180/Math.PI)
   }
   const [doorX,doorY]=centers[place]
-  marks.push(['door',doorX+2.25,doorY+3.46,.65,'↟ '+venue()[0]])
+  marks.unshift(['door',doorX+2.25,doorY+3.46,.65,venue()[0]])
   cast(show,px,py,-.075)
   // Fading silhouettes must never punch holes through residents.
   const translucent=street.translucent||[]
@@ -824,40 +836,14 @@ window.Hollow=function(g,m,nav,dialog){
   g.gl.clear(g.gl.DEPTH_BUFFER_BIT)
   actor({x:px,y:py,z:target?.09*Math.abs(Math.sin(t/120)):0,rot:turn})
   if(tab!==-1||!markers)return
-  const rect=canvas.getBoundingClientRect()
-  const compass=ui.querySelector('.instrument i');if(compass)compass.style.transform='rotate('+bearing+'rad)'
-  const labels=[]
-  for(let j=3;j>=0;j--){
-   let el=markers.children[j],p=marks[j]
-   if(!el)continue
-   if(!p){el.hidden=true;continue}
-   let [key,x,z,h,label]=p,[a,b]=spin(x-cx,z-cy),scale=1+.085*b-.036*h,left=(.5+a/(2*W*scale))*rect.width,top=(.5-(b*.39+h*.921)/(2*H*scale))*rect.height
-   if(key!=='door'&&left>=20&&left<=rect.width-20)left=clamp(left,58,rect.width-58)
-   if(key==='door'){
-    const wide=rect.width>900&&rect.height>540
-    if(wide)top-=rect.height*.3
-    left=clamp(left,95,rect.width-96);top=clamp(top,wide?70:92,rect.height-85)
-    if(Math.abs(left-rect.width*.5)<133&&Math.abs(top-rect.height*.5)<105)top=92
-   }
-   el.hidden=left<20||left>rect.width-20||top<68||top>rect.height-18
-   if(!el.hidden&&(rect.width<=900||rect.height<=540)){
-    const radius=key==='door'?66:46
-    const low=68-rect.top,high=innerHeight-(innerHeight<=500?101:144)-rect.top
-    const base=clamp(top,low,high)
-    placement: for(const dx of [0,80,-80,140,-140,220,-220]){
-     const x=clamp(left+dx,radius+4,rect.width-radius-4)
-     for(let step=0;step<2*Math.ceil(innerHeight/38);step++){
-      const y=base+Math.ceil(step/2)*(step%2?-38:38)
-      if(y<low||y>high)continue
-      if(Math.abs(x-rect.width/2)<radius+44&&Math.abs(y-rect.height/2)<76)continue
-      if(labels.some(l=>Math.abs(l.x-x)<radius+l.r&&Math.abs(l.y-y)<36))continue
-      left=x;top=y;break placement
-     }
-    }
-    labels.push({x:left,y:top,r:radius})
-   }
-   if(el.dataset.h!==key){el.dataset.h=key;el.textContent=label}
-   el.style.transform='translate('+(left+rect.left)+'px,'+(top+rect.top)+'px) translate(-50%,-50%)'
+  // The frame holds the names. World taps still use the real 3D anchors.
+  for(let j=0;j<markers.children.length;j++){
+   const el=markers.children[j],point=marks[j]
+   if(!point){if(!el.hidden){el.hidden=true;delete el.dataset.h}continue}
+   const [key,,,,label]=point
+   if(el.dataset.h===key&&el.textContent===label)continue
+   el.hidden=false;el.dataset.h=key;el.textContent=label
+   el.title=(key==='door'?'Войти · ':key.startsWith('meet')?'Поговорить · ':'')+label
   }
  }
 
@@ -911,6 +897,7 @@ window.Hollow=function(g,m,nav,dialog){
   illuminate(staging[place-2])
   show('floorSet'+(place-2),0,0,-.17);show('wallSet'+(place-2),0,5)
   show('casework',0,0)
+  if(!life.light&&window.Village)show('wisp',2.4*Math.cos(t*.00065+place),2.1,2.16+.42*Math.sin(t*.0017),t*.04)
   show(stage.insert,0,4.48,stage.sill)
   if(place===2)for(const side of [-1,1])show('pigeonholes',side*2.68,4.14)
   if(place===2)show('mailcart',-2.34,.68,0,18)
@@ -1048,7 +1035,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  // Progress follows the real letter, chapter and collection, including older saves.
  h.lessons??=!life.chapter&&!life.letter
- let gardenHelp=false
+ let gardenHelp=false,showHint=false
  function gardenStep(){
   if(tab===4&&cat===2){
    if(pick&&count(pick))return [2,'Посадите выбранные семена. На одну грядку уйдёт одна порция.','plant']
@@ -1070,8 +1057,8 @@ window.Hollow=function(g,m,nav,dialog){
   if(tab===2||tab===4||tab===3||tab===6)return
   if(!h.lessons||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
-   if(place===2&&tab===9)return [2,'Проверьте почту. В письме лежат ключ к первой главе и 12 монет.','work']
-   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Тяните палец или нажмите на землю, чтобы идти. Кнопка внизу приведёт Моль на почту.','deliver']
+   if(place===2&&tab===9)return [2,'На конверте знакомый почерк. Кто мог отправить письмо после пожара?','work']
+   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Из сгоревшего приюта пришло письмо. Коснитесь дороги или выберите «К Эдгару за письмом».','deliver']
    return [1,'Вернитесь в Поселение за первым письмом.','returnpost']
   }
   if(!life.chapter){
@@ -1079,9 +1066,10 @@ window.Hollow=function(g,m,nav,dialog){
    if(tab===-1&&place===2)return [3,'Письмо у вас. Нажмите «Прочесть письмо» внизу.','journalroute']
    return [3,'Письмо у вас. Откройте дневник, чтобы узнать, кто его отправил.','tab7']
   }
-  if(stars.won)return [7,'Первая реликвия открыта. Дальше познакомьтесь с тремя жителями на площади или посадите семена в Саду.','lessonend']
+  if(stars.won)return [7,'Первая реликвия открыта. Познакомьтесь с тремя жителями Лощины или посадите семена в Саду.','lessonend']
   if(tab!==1||furn>=0)return [5,'Глава прочитана. Перейдите в Залы за первой реликвией.','tab1']
   if(!puzzle)return [6,'Откройте «Пять огней». За решение вы получите Сферу астронома.','stars']
+  if(!showHint)return [7,'В каждом огне спрятана искра памяти. Попробуйте зажечь все пять.','hintmove','Подсказать ход']
   // Reverse the shortest set of switches for the player's current board.
   let best=[]
   for(let bits=1;bits<32;bits++){
@@ -1242,7 +1230,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(k==='mirror'&&![7,9].includes(tab))return
   echoAction(k,n);save();render();return
  }
- if(k!=='audio')Living.play(life)
+ if(k!=='audio'&&k!=='echoaudio')Living.play(life,k)
  if(k==='unseal'&&tab===7&&vigil.until&&now()>=vigil.until)Living.effect(life,'toll')
  if(tab===1&&!edit&&furn<0)playStars(k,n)
  if(k==='tab'||k==='back'||k==='inspect')puzzle=false
@@ -1253,6 +1241,8 @@ window.Hollow=function(g,m,nav,dialog){
   if(tab!==2)navigate(1)
   save();render();return
  }
+ if(k==='hintmove'){showHint=true;render();return}
+ if(k==='spark'||k==='stars'||k==='restartstars')showHint=false
  if(gardenHelp&&k==='lessonskip'){gardenHelp=false;render();return}
  if(['tab','back','leave','exit','cat','atlasdial'].includes(k))gardenHelp=false
  if(k==='lessonskip'||k==='lessonend'){

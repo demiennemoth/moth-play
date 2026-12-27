@@ -88,7 +88,7 @@ window.Midnight={install(g){
  function say(t){$('mh-feedback').textContent=t;toast.textContent=t;toast.classList.add('show');if(/награда|новый уровень|новая вещь|\+\d|обучение завершено/i.test(t))reward(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2800)}
  function dayReset(){if(m.day!==date()){m.day=date();m.daily={};m.dailyClaimed={};save()}}
  function xp(n){const before=Math.floor(m.xp/100);m.xp+=n;if(Math.floor(m.xp/100)>before){s.coins+=25;m.dust++;say('Новый уровень! +25 ☽ · +1 ✧')}}
- function event(k,n=1){dayReset();m.counts[k]=(m.counts[k]||0)+n;m.daily[k]=(m.daily[k]||0)+n;if(['pet','tickle','feed','sleep','wash','play','dress'].includes(k)){m.counts.care=(m.counts.care||0)+n;m.daily.care=(m.daily.care||0)+n;adjust('bond',1)}if(['pet','tickle','play'].includes(k)){m.daily.social=(m.daily.social||0)+n;m.counts.social=(m.counts.social||0)+n}xp(4*n);save();refresh();advance(k)}
+ function event(k,n=1){if(m.hollow?.life?.sound&&['water','harvest','plant','draw'].includes(k))Living.play(m.hollow.life,k);dayReset();m.counts[k]=(m.counts[k]||0)+n;m.daily[k]=(m.daily[k]||0)+n;if(['pet','tickle','feed','sleep','wash','play','dress'].includes(k)){m.counts.care=(m.counts.care||0)+n;m.daily.care=(m.daily.care||0)+n;adjust('bond',1)}if(['pet','tickle','play'].includes(k)){m.daily.social=(m.daily.social||0)+n;m.counts.social=(m.counts.social||0)+n}xp(4*n);save();refresh();advance(k)}
  window.midnightEvent=event;
  let walletStamp='';
  function refresh(){dayReset();quickRefresh();const stamp=[m.xp,s.coins,m.dust].join(':');if(stamp!==walletStamp){walletStamp=stamp;wallet.innerHTML='<span>Ур. <b>'+(1+Math.floor(m.xp/100))+'</b></span><span>'+icon('coin')+'<b>'+s.coins+'</b></span><span>'+icon('dust')+'<b>'+m.dust+'</b></span>';}atmosphere.style.boxShadow=g.where()?[decor[m.activeDecor]?.effect,interiors[e.interior]?.effect].filter(Boolean).join(','):'';visit.querySelector('[data-go=farm]').hidden=g.where();nav.querySelectorAll('button').forEach(b=>{const active=b.dataset.nav===(g.where()?'home':'yard');b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute?.('aria-current')})}
@@ -252,8 +252,17 @@ window.Midnight={install(g){
  visit.onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(k)view(k)};
  const night=document.createElement('button');night.innerHTML=icon('gear')+'<span>Стройка</span>';night.onclick=()=>window.buildMode?endBuild():view(g.where()?'estate':'build');visit.append(night);
  $('bag').innerHTML=icon('bag');$('bag').setAttribute('aria-label','Коллекция');$('bag').onclick=()=>view('collection');
- const cover=document.createElement('dialog');cover.id='mh-cover';cover.innerHTML='<div class="playbill"><small>✦　 MOTH STUDIO　 ✦</small><h2 aria-label="Midnight Hollow · Moth Demienne">Midnight Hollow</h2><div class="cameo"><svg viewBox="60 155 360 480" role="img" aria-label="Moth Demienne"><defs><clipPath id="silhouette"><path d="M194 280Q205 266 220 260Q193 211 175 184Q204 204 224 259Q243 251 262 260Q307 208 333 193Q281 237 266 261Q305 277 296 341Q348 396 370 493Q386 575 310 493Q292 529 271 544L277 599H252L268 588L263 546Q236 557 209 546L212 597H187L202 584V540Q144 487 161 405L120 485L107 481L117 470L139 422L176 368L184 332Q155 296 194 280Z"/></clipPath></defs><image href="midnight-cover.jpg" width="540" height="720" clip-path="url(#silhouette)"/></svg></div><p>ПОЛУНОЧНЫЙ ПРИЮТ</p><div id="mh-profile"></div><button id="living-start">В мир</button><button id="mh-start">'+(g.where()?'Дом Моли':'Ферма Моли')+'</button><button id="mh-new" hidden>Новая игра</button><button id="mh-lore">Записки Моли</button></div><div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';document.body.append(cover);
+ const cover=document.createElement('dialog');cover.id='mh-cover';cover.innerHTML='<div class="playbill"><small>✦　 MOTH STUDIO　 ✦</small><h2 aria-label="Midnight Hollow · Moth Demienne">Midnight Hollow</h2><div class="cameo"><svg viewBox="60 155 360 480" role="img" aria-label="Moth Demienne"><defs><clipPath id="silhouette"><path d="M194 280Q205 266 220 260Q193 211 175 184Q204 204 224 259Q243 251 262 260Q307 208 333 193Q281 237 266 261Q305 277 296 341Q348 396 370 493Q386 575 310 493Q292 529 271 544L277 599H252L268 588L263 546Q236 557 209 546L212 597H187L202 584V540Q144 487 161 405L120 485L107 481L117 470L139 422L176 368L184 332Q155 296 194 280Z"/></clipPath></defs><image href="midnight-cover.jpg" width="540" height="720" clip-path="url(#silhouette)"/></svg></div><p>ПОЛУНОЧНЫЙ ПРИЮТ</p><div id="mh-profile"></div><button id="living-start">В мир</button><button id="mh-start">'+(g.where()?'Дом Моли':'Ферма Моли')+'</button><button id="mh-new" hidden>Новая игра</button><button id="mh-lore">Записки Моли</button><label class="sound-choice"><input id="mh-sound" type="checkbox">Звуки Лощины</label></div><div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';document.body.append(cover);
+ $('mh-sound').onchange=()=>{
+  const life=m.hollow?.life
+  if(!life)return
+  life.sound=$('mh-sound').checked
+  if(life.sound)Living.play(life,'spark')
+  else Living.ambience(false)
+  save()
+ }
  function showCover(){
+  $('mh-sound').checked=!!m.hollow?.life?.sound
   const continuing=m.seen||s.importedFarm||s.harvest>0||m.hollow?.guided
   $('mh-start').textContent=g.where()?'Дом Моли':'Ферма Моли'
   $('living-start').textContent=continuing?'Продолжить · Поселение':'Начать игру'
@@ -275,7 +284,7 @@ window.Midnight={install(g){
   }catch{alert('Не удалось начать заново. Проверьте свободное место в браузере.')}
  }
  const begin=$('living-start')
- if(begin)begin.onclick=()=>{cover.close();m.seen=true;m.livingIntro=true;save();$('portal7').click()}
+ if(begin)begin.onclick=()=>{if(m.hollow?.life?.sound)Living.play(m.hollow.life,'read');cover.close();m.seen=true;m.livingIntro=true;save();$('portal7').click()}
  $('mh-start').onclick=()=>{m.seen=true;m.livingIntro=true;cover.close();save();g.focus();say('Добро пожаловать в Полуночную лощину');if(!tutorial.done)startTutorial()};$('mh-lore').onclick=()=>{cover.close();view('demienne')};
  showCover();
  const coverButton=document.createElement('button');coverButton.id='gi-cover-button';coverButton.innerHTML=icon('sleep');coverButton.setAttribute('aria-label','Главный экран');coverButton.onclick=()=>showCover();$('bag').before(coverButton);

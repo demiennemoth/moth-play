@@ -61,6 +61,12 @@ window.Reliquary={
    }
    for(const [x,y,r] of [[.62,.49,.146],[.38,.73,.079]]){
     const q=(t,k)=>point(x+r*k*cos(t),y+.52*r*k*sin(t),.016)
+    // Double crescent within each eyespot, following the animated wing joint.
+    for(let i=0;i<16;i++){
+     const a=i*PI/11,b=a+PI/11
+     trim(q(a,.48),q(a,.27),q(b,.48),n)
+     trim(q(b,.48),q(a,.27),q(b,.27),n)
+    }
     for(let i=0;i<24;i++){
      const a=i*PI/12,b=a+PI/12
      trim(q(a,1),q(a,.72),q(b,1),n);trim(q(b,1),q(a,.72),q(b,.72),n)

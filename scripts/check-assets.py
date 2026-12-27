@@ -24,6 +24,7 @@ for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'
  elif ext=='.py':ast.parse(raw,filename=name)
  elif ext in ('.js','.cjs'):subprocess.run(['node','--check',name],check=True)
  elif ext=='.sh':subprocess.run(['bash','-n',name],check=True)
+ elif ext=='.mp3':subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-i',name,'-map','0:a:0','-f','null','-'],check=True)
  elif ext!='.bin':raw.decode('utf-8')
 print(sum(types.values()),types)
 print('Duplicates:',[files for files in groups.values() if len(files)>1])

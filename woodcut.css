@@ -361,3 +361,29 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
  #hollow .questline button[data-h]{font-size:15px;padding:6px 9px;margin:0}
  #hollow .questline small{font-size:13px}
 }
+/* Location actions occupy their own rail, never the projected scene. */
+#hollow.walking{--rail-height:44px}
+body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!important}
+#hollow.walking .markers{
+ inset:auto var(--right) var(--low) var(--left);height:var(--rail-height);
+ display:flex;align-items:stretch;justify-content:center;gap:0;z-index:5;
+ background:#000 url(engraving/rail.png) top/55% 5px repeat-x
+}
+#hollow.walking .markers button[data-h]{
+ position:static;transform:none;flex:0 1 auto;min-width:0;max-width:34%;min-height:0;
+ margin:0;padding:4px clamp(5px,1.4vw,25px) 1px;border:none;border-radius:0;
+ background:transparent;box-shadow:none;opacity:1;color:#e0d9ce;
+ font:clamp(12px,1.23vw,19px)/1.08 Georgia,serif;letter-spacing:0;white-space:normal;
+ overflow-wrap:anywhere;pointer-events:auto
+}
+#hollow.walking .markers button[data-h]:after{display:none}
+#hollow.walking .markers button[data-h]+button[data-h]{border-left:1px solid #49433a}
+#hollow.walking .markers button[data-h=door]{color:#ffdc9b;max-width:45%}
+#hollow.walking .markers button[data-h=loot]{order:2;color:#aed5de}
+#hollow.walking .markers button[data-h]:is(:focus-visible,:hover){background:#191714;color:white}
+#hollow.walking :is(.lesson,.dispatch){bottom:calc(var(--low) + 52px)}
+#hollow.walking .markers button[data-h]{min-width:min(16vw,96px)}
+#hollow.walking .markers button[data-h=door]{flex-shrink:0}
+#hollow.walking .lesson{padding-block:1px 5px;font-size:15px}
+#mh-cover .sound-choice{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;color:#dfd3b9;font:16px Georgia;cursor:pointer}
+#mh-cover .sound-choice input{width:18px;height:18px;accent-color:#dbc69c}

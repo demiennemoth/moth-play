@@ -61,6 +61,7 @@ with sync_playwright() as pw:
  frame('hint')
  for _ in range(5):
   if p.locator('[data-h=lessonend]').count():break
+  tap('hintmove')
   p.locator('.lesson-target').tap(timeout=10000)
  frame('finish')
  tap('lessonend')

@@ -44,7 +44,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=102"><link rel="stylesheet" href="renaissance.css?v=102"><link rel="stylesheet" href="hollow.css?v=102"><script src="reliquary.js?v=102"><\/script><script src="atelier.js?v=102"><\/script><script src="model-cards.js?v=102"><\/script><link rel="stylesheet" href="living.css?v=102"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=102"><\/script><script src="living.js?v=107"><\/script><link rel="stylesheet" href="grimoire.css?v=102"><link rel="stylesheet" href="theatre.css?v=102"><link rel="stylesheet" href="ossuary.css?v=102"><link rel="stylesheet" href="woodcut.css?v=108"><script src="orchard.js?v=102"><\/script><script src="village.js?v=108"><\/script><script src="woodcut.js?v=108"><\/script><script src="demienne.js?v=102"><\/script><script src="hollow.js?v=108"><\/script><script src="estate-models.js?v=102"><\/script><script src="midnight.js?v=106"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=109"><link rel="stylesheet" href="renaissance.css?v=109"><link rel="stylesheet" href="hollow.css?v=109"><script src="reliquary.js?v=109"><\/script><script src="atelier.js?v=109"><\/script><script src="model-cards.js?v=109"><\/script><link rel="stylesheet" href="living.css?v=109"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=109"><\/script><script src="living.js?v=109"><\/script><link rel="stylesheet" href="grimoire.css?v=109"><link rel="stylesheet" href="theatre.css?v=109"><link rel="stylesheet" href="ossuary.css?v=109"><link rel="stylesheet" href="woodcut.css?v=109"><script src="orchard.js?v=109"><\/script><script src="village.js?v=109"><\/script><script src="woodcut.js?v=109"><\/script><script src="demienne.js?v=109"><\/script><script src="hollow.js?v=109"><\/script><script src="estate-models.js?v=109"><\/script><script src="midnight.js?v=109"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -142,6 +142,20 @@
       }
       color*=1.-.53*exp(-dot(delta+vec2(0.,2.95),delta+vec2(0.,2.95))*2.4);
     }
+    if(surface==13&&length(lake)>=1.){
+      // A broken stone walk survives beneath the woodland and marsh.
+      float wild=step(p.x,-9.)+step(8.,p.y)+step(p.y,-8.);
+      float trail=min(abs(q.x+.52*sin(q.y)),abs(q.y+1.6+.7*sin(q.x*.79)));
+      float fringe=smoothstep(1.3,3.8,trail+noise(p*.83)*1.17);
+      vec3 herb=texture(meadow,p*.149).rgb;
+      vec3 bank=herb*mix(vec3(.051,.125,.09),vec3(.105,.085,.12),step(8.,p.y));
+      color=mix(color,bank,fringe*min(1.,.33+wild*.58));
+      vec2 seal=q+vec2(0.,1.55);
+      float angle=atan(seal.y,seal.x);
+      float arc=abs(length(seal)-2.36);
+      float rune=1.-smoothstep(.017,.046,abs(arc-.086*abs(cos(18.*angle))));
+      color+=vec3(.12,.32,.36)*rune*(.61+.39*cos(3.*angle-twilight));
+    }
     if(surface==14||surface==15){
       float a=abs(N.x)>.6?local.z/3.:local.x/4.;
       vec2 wall=vec2(a+.5,1.-local.y/(surface==15?3.612:3.234));
@@ -189,8 +203,11 @@
     color=mix(color,vec3(.042,.069,.124)+vec3(.025)*noise(p*.7),fog*.91);
     if(surface==21){
       vec2 sky=vec2(local.x,local.y-30.);
+      vec2 night=sky*.86;
+      float star=smoothstep(.924,.984,noise(floor(night)*10.));
       float luna=length(sky-vec2(-3.6,3.8));
       color=vec3(.022,.048,.095)+vec3(.044,.067,.095)*noise(sky*.6)+vec3(.077,.097,.14)*exp(-luna*.5);
+      color+=vec3(.52,.67,.91)*star*(1.-smoothstep(.007,.062,length(fract(night)-.5)))*(.63+.37*sin(twilight+sky.x*3.));
       color+=vec3(.58,.65,.76)*(1.-smoothstep(.83,.88,luna))*(.7+.3*noise(sky*6.));
     }
   }
@@ -348,6 +365,11 @@
     vec3 thread=textureLod(livery,(cell+.018+.964*fract(uv))*.25,ml).rgb;
     color*=.15+1.87*thread;
     if(motif<10)color+=.084*smoothstep(.57,.87,thread.r)*thread;
+    if(surface>=40&&surface<=55){
+     float sheen=pow(max(0.,dot(N,normalize(vec3(-.38,.79,.51)))),8.);
+     color+=vec3(.063,.074,.096)*sheen*(.45+thread.r)+vec3(.033,.048,.067)*rim*rim;
+     color*=.72+.28*smoothstep(0.,.42,local.y);
+    }
   }
   if(surface==61)color=vec3(.012,.029,.049);
   if(surface==62)color=vec3(.15,.55,.73)*(.72+.24*sin(local.y*17.+local.x*9.+twilight*1.3));
@@ -364,6 +386,7 @@
    color*=1.+.27*fleck;
    color+=vec3(.085,.096,.118)*pow(max(0.,dot(N,normalize(vec3(-.25,.62,.86)))+.1*fleck),12.);
   }
+  if(surface==71)color=mix(vec3(.96,1.3,1.6),vec3(.065,.38,.53),smoothstep(.03,.21,abs(local.x)));
   if(surface==60){
     float soil=.31+.44*noise(local.xz*4.)+.43*noise(local.xz*32.);
     color=vec3(.118,.067,.042)*soil*(.37+.66*smoothstep(.22,.31,local.y));
@@ -531,6 +554,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   replace('draw(L.placements[0].asset,0,0,0,0);',`if(gl){
     draw('hollow-turf',0,0,-.065);
     Orchard.populate(scene,L,state);
+    for(const s of [-1,1])draw('hollow-wisp',s*5.7+Math.sin(ts*.00084),-15.56+.56*Math.cos(ts*.001),1.25+.32*Math.sin(ts*.002),ts*.035);
     for(let i=0;i<14;i++){
       const phase=ts*.00073+i*19;
       draw('hollow-Искра',Math.sin(i*37)*15+Math.cos(phase),Math.cos(i*13)*17+Math.sin(phase),.93+.47*Math.sin(phase*1.6));
@@ -540,7 +564,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   replace("if(v.state==='locked')outline(p,", "if(v.state==='locked'){if(!gl||window.buildMode)outline(p,")
   replace("[.18,.15,.10,1]);else{scene.push", "(window.bedPreview===p.id?[1,.77,.25,1]:[.53,.47,.32,1]))}else{scene.push")
   replace("if(v.state==='growing'||v.state==='ready')scene.push","if(!gl&&(v.state==='growing'||v.state==='ready'))scene.push")
-  replace("vec3 p=vec3(c*aPos.x", "if(surface==28)aPos.x+=.085*aPos.y*sin(twilight*1.8+uPos.x+rawPos.z*2.);vec3 p=vec3(c*aPos.x")
+  replace("vec3 p=vec3(c*aPos.x", "if(surface==71)aPos.y+=abs(aPos.x)*sin(twilight*10.+uPos.x)*.97;if(surface==28)aPos.x+=.085*aPos.y*sin(twilight*1.8+uPos.x+rawPos.z*2.);vec3 p=vec3(c*aPos.x")
   replace("uniform mat4 joint;", "uniform mediump int surface;uniform float twilight;uniform mat4 joint;")
   replace("vec3 N=normalize(normal)", "vec3 N=normal*inversesqrt(max(dot(normal,normal),.0000001))")
   replace('<section id="stage">','<section id="stage"><div class="reliquary" aria-hidden="true"></div>')
