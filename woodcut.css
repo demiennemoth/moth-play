@@ -430,3 +430,16 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
  #hollow.walking .lesson{left:3%;transform:none;width:36%;max-height:calc(100dvh - var(--top) - var(--low) - 60px);padding:4px 10px;font-size:13px;overflow:auto}
  #hollow.walking .lesson button[data-h]{min-height:34px;padding:3px 6px;font-size:13px}
 }
+
+#mh-cover[open] #mh-profile{max-width:min(86%,380px);text-wrap:balance}
+#mh-cover[open] .playbill #living-start{color:#ffe5ae;background-color:#100e0b}
+#hollow .first-letter{max-width:535px;margin:6px auto 15px;padding:12px 5%;text-align:left;background:url(engraving/rule.png) center bottom/100% 6px no-repeat;color:#dfd7c8}
+#hollow .first-letter>img{float:right;width:28%;height:auto;margin:0 0 6px 6px}
+#hollow .first-letter h2{color:#f9deb0;font:italic 25px Georgia;margin:9px 0}
+#hollow .first-letter p{margin:8px 0 12px;font:17px/1.35 Georgia}
+#hollow .first-letter .evidence{display:flex;clear:both;gap:6px}
+#hollow .first-letter button[data-h]{flex:1;background:#080808;border:1px solid #625748;color:#eee2d0;min-height:44px;font:16px Georgia;margin:0;padding:5px}
+#hollow .first-letter button:is(.lit,[data-h=read]){color:#ffe2ab;border-color:#c49b60;background:#18150f}
+#hollow .first-letter [data-h=read]{width:100%;margin-bottom:8px}
+#hollow .first-letter p[role=status]{min-height:4em;font-size:15px;color:#cbb998}
+#hollow .questline button[data-h] img.gi-icon{width:24px;height:24px;vertical-align:middle;margin-right:6px;display:inline-block}

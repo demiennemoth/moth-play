@@ -357,11 +357,11 @@ window.Midnight={install(g){
   $('mh-sound').checked=!!m.hollow?.life?.sound
   const continuing=m.seen||s.importedFarm||s.harvest>0||m.hollow?.guided
   $('mh-start').textContent=g.where()?'Дом Моли':'Ферма Моли'
-  $('living-start').textContent=continuing?'Продолжить · Поселение':'Начать игру'
+  $('living-start').textContent=m.hollow?.life?.letter&&!m.hollow.life.chapter?'Вернуться к письму':continuing?'Продолжить · Поселение':'Начать историю'
   $('mh-new').hidden=!continuing
   $('mh-profile').textContent=continuing?
    (s.importedFarm&&!m.seen?'Перенесена старая ферма':'Автосохранение в этом браузере')+' · '+s.coins+' ☽ · Главы '+(m.hollow?.life?.chapter||0)+'/5':
-   'Новая история · в начале 30 ☽ и 3 ✧'
+   'Пришло письмо из сгоревшего приюта. На штемпеле — завтрашнее число.'
   cover.showModal()
  }
  $('mh-new').onclick=()=>{
@@ -376,7 +376,7 @@ window.Midnight={install(g){
   }catch{alert('Не удалось начать заново. Проверьте свободное место в браузере.')}
  }
  const begin=$('living-start')
- if(begin)begin.onclick=()=>{if(m.hollow?.life?.sound)Living.play(m.hollow.life,'read');cover.close();m.seen=true;m.livingIntro=true;save();$('portal7').click()}
+ if(begin)begin.onclick=()=>{if(m.hollow?.life?.sound)Living.play(m.hollow.life,'read');cover.close();m.seen=true;m.livingIntro=true;save();if(g.resumeLetter&&m.hollow?.life?.letter&&!m.hollow.life.chapter)g.resumeLetter();else $('portal7').click()}
  $('mh-start').onclick=()=>{m.seen=true;m.livingIntro=true;cover.close();save();g.focus();say('Добро пожаловать в Полуночную лощину');if(!tutorial.done)startTutorial()};$('mh-lore').onclick=()=>{cover.close();view('demienne')};
  showCover();
  const coverButton=document.createElement('button');coverButton.id='gi-cover-button';coverButton.innerHTML=icon('sleep');coverButton.setAttribute('aria-label','Главный экран');coverButton.onclick=()=>showCover();$('bag').before(coverButton);

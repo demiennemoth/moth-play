@@ -41,6 +41,7 @@ function readSave(raw,L,lookup){
  const l=saved.life
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
+  if(l.trace!=null)requireValue(l.trace===1||l.trace===2)
   requireValue(list(l.favorites,item))
   for(const key of ['finds','exhibits','memories'])requireValue(list(l[key]??[],v=>typeof v==='string'))
   requireValue(Array.isArray(l.finds)&&Array.isArray(l.exhibits)&&l.exhibits.length<=9)
@@ -259,7 +260,11 @@ window.Hollow=function(g,m,nav,dialog){
  const verses=['Мельник прятал свет под жерновом.','На дне колодца зажглась вторая луна.','Часы на площади отбили тринадцать.','Страж уступил дорогу рассвету.']
  const names=['Тис','Терновник','Рябина','Ель','Вереск','Алтарь','Искра','Тень','Дом','Светильник']
  window.Village?.(install)
- if(g.gl)window.Reliquary?.load(install).catch(e=>console.warn(e))
+ // Gallery meshes are only drawn indoors. Share one in-flight request.
+ let gallery
+ function prepareInterior(){
+  if(g.gl&&window.Reliquary&&!gallery)gallery=Reliquary.load(install).catch(e=>{gallery=null;console.warn(e)})
+ }
  const paths=[],obstacles=[]
  let seed=3789
  function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -484,7 +489,21 @@ window.Hollow=function(g,m,nav,dialog){
   navigate(d.id)
   action(d.action==='meet'?'meet'+d.i:d.action)
  }
+ const traces=[
+  ['В конверте что-то звякнуло. К сургучу прилипла красная нить.',''],
+  ['На ключе двенадцать зарубок. Последнюю кто-то пытался спилить.','За стеной щёлкнул замок. С той стороны тоже был ключ.'],
+  ['Узелок завязан левой рукой. Так умела только девочка, которой я подшивала пальто.','Из шва выпала пуговица. Я пришила её на рукав в тот день, когда нас стало на одну меньше.']
+ ]
+ function firstLetter(b){
+  const trace=life.trace||0
+  return '<article class="first-letter"><img width="112" height="112" src="engraving/leaf-1.webp" alt="Письмо с сургучной печатью">'+
+   '<small>Глава I · Письмо из завтра</small><h2>Дорогая Моль,</h2>'+
+   '<p>«У правой кромки занавеса ты найдёшь ряд мелких стежков. Распори первый. Только первый».</p>'+
+   '<div class="evidence">'+b('trace1',ico('key')+'Ключ',false,trace===1)+b('trace2',ico('spool')+'Нить',false,trace===2)+'</div>'+
+   '<p role="status">'+traces[trace][0]+'</p>'+b('read','Распороть стежок · +25 ☽')+'</article>'
+ }
  function questPanel(b){
+  if(life.letter&&!life.chapter)return firstLetter(b)
   const d=destination(),task=chapter()
   const title=task?.[0]||'Тринадцатый час'
   const note=task?task[1]:'Все пять глав открыты. Узнайте, кто вернулся домой.'
@@ -497,7 +516,7 @@ window.Hollow=function(g,m,nav,dialog){
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
   if(tab===11)return mirror(b)
-  if(tab===7)return questPanel(b)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)
+  if(tab===7)return questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
   if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
@@ -726,7 +745,7 @@ window.Hollow=function(g,m,nav,dialog){
    if(target){turn=Math.atan2(target[0]-px,py-target[1])*180/Math.PI;return}
    if(goal?.door&&Math.hypot(px-goal.x,py-goal.y)<1){
     Living.effect(life,place===4?'toll':place===5?'knock':'hinge')
-    insideVenue=true;keys.clear();tab=9;msg='';render()
+    prepareInterior();insideVenue=true;keys.clear();tab=9;msg='';render()
    }
    if(goal?.i!=null){
     const i=goal.i,[x,y]=resident(i,t)
@@ -1027,6 +1046,7 @@ window.Hollow=function(g,m,nav,dialog){
  navigate(wing?0:journey);msg='';h.guided=true;active=true;ui.hidden=false;document.body.classList.add('roaming');window.hollowFrame=frame;render()
  }
  gate.onclick=()=>open()
+ g.resumeLetter=()=>{open();if(active)action('tab7')}
  g.openWing=()=>open(true)
  const actions={greet:'journal',gift:'bag',daily:'coin',work:'gear',serve:'feed',reel:'leaf',water:'wash',harvest:'plot',land:'seeds',bake:'feed',soup:'feed',thread:'dress',upgrade:'gear',wish:'oracle',ten:'dust',read:'book',postroute:'key',use:'key',move:'gear',take:'bag',save:'journal'}
  const button=(a,n,d=false,on=false)=>'<button data-h="'+a+'" '+(d?'disabled':'')+' class="'+(on?'lit':'')+'">'+(actions[a]?ico(actions[a]):'')+n+'</button>'
@@ -1059,17 +1079,19 @@ window.Hollow=function(g,m,nav,dialog){
   if(tab===2||tab===4||tab===3||tab===6)return
   if(!h.lessons||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
+   if(place===2&&tab===7)return [1,'Письмо хранится у Эдгара. Откройте дверь почты, чтобы забрать его.','postroute']
    if(place===2&&tab===9)return [2,'На конверте знакомый почерк. Кто мог отправить письмо после пожара?','work']
-   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Из сгоревшего приюта пришло письмо. Коснитесь дороги или выберите «К Эдгару за письмом».','deliver']
+   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Эдгар бережно разглаживает обгоревший конверт. Подойдите к почте или нажмите «К Эдгару за письмом».','deliver']
    return [1,'Вернитесь в Поселение за первым письмом.','returnpost']
   }
   if(!life.chapter){
-   if(tab===7)return [4,'Прочтите первую главу и получите 25 монет. Ночное бдение можно начать позже.','read']
+   if(tab===7)return [4,'Осмотрите находки или сразу потяните за стежок.','read']
    if(tab===-1&&place===2)return [3,'Письмо у вас. Нажмите «Прочесть письмо» внизу.','journalroute']
-   return [3,'Письмо у вас. Откройте дневник, чтобы узнать, кто его отправил.','tab7']
+   return [3,'В конверте 12 монет и записка вашим почерком. На ней завтрашнее число.','tab7']
   }
   if(stars.won)return [7,'Первая реликвия открыта. Познакомьтесь с тремя жителями Лощины или посадите семена в Саду.','lessonend']
-  if(tab!==1||furn>=0)return [5,'Глава прочитана. Перейдите в Залы за первой реликвией.','tab1']
+  if(tab===7&&life.chapter===1)return [5,(traces[life.trace||0][1]||'За кирпичной стеной девочка спросила, можно ли выходить.')+' В Залах погасли пять огней.','tab1']
+  if(tab!==1||furn>=0)return [5,'В Залах погасли пять огней. Зажгите их, чтобы открыть реликвию.','tab1']
   if(!puzzle)return [6,'Откройте «Пять огней». За решение вы получите Сферу астронома.','stars']
   if(!showHint)return [7,'В каждом огне спрятана искра памяти. Попробуйте зажечь все пять.','hintmove','Подсказать ход']
   // Reverse the shortest set of switches for the player's current board.
@@ -1092,12 +1114,17 @@ window.Hollow=function(g,m,nav,dialog){
   if(shortcut)card.insertAdjacentHTML('beforeend',button(key,shortcut))
   else if(key==='lessonend')card.insertAdjacentHTML('beforeend',button(key,'Завершить обучение'))
   else if(key==='returnpost')card.insertAdjacentHTML('beforeend',button(key,'Вернуться на площадь'))
-  else if(key==='tab1'||key==='tab7')card.insertAdjacentHTML('beforeend',button(key,key==='tab1'?'Перейти в Залы':'Открыть дневник'))
+  else if(key==='tab7'&&target)card.append(target)
+  else if(key==='tab1'||key==='tab7')card.insertAdjacentHTML('beforeend',button(key,key==='tab1'?'Зажечь огни':'Открыть дневник'))
   else if(target){
    target.classList.add('lesson-target')
-   if(['read','work','stars'].includes(key))card.append(target)
+   if(['read','work','stars'].includes(key)&&!target.closest('.first-letter'))card.append(target)
   }
-  if(key==='lessonend')card.insertAdjacentHTML('beforeend',button('gardenhelp','Освоить сад'))
+  if(key==='lessonend')card.insertAdjacentHTML('beforeend',button('gardenhelp','Освоить сад')+button('followstory','Продолжить историю'))
+  if(key==='tab1'&&tab===7&&life.chapter===1){
+   const page=section.querySelector('[data-h=leaf1]')
+   if(page){page.textContent='Дочитать письмо';card.append(page)}
+  }
   if(tab===-1)ui.append(card)
   else section.prepend(card)
  }
@@ -1209,6 +1236,7 @@ window.Hollow=function(g,m,nav,dialog){
  b('land','Грядка · 30 ☽',h.plots.length>=12)+b('upgrade','Инструменты '+h.level+' · '+(built(11)?25:50)+' ☽',h.level>=4)+b('feed','Компост · 1 плод')+'</fieldset><fieldset><legend>Мастерская</legend>'+b('tea','Чай · '+(built(8)?'1 плод':'2 плода'))+b('elixir','Алхимия · чай + мёд') +b('craft','Подсвечник · 2 мёда + 1 чай')+'</fieldset><fieldset><legend>Торговля и двор</legend>'+b('sell','Продать плод · +'+(built(6)?17:12)+' ☽')+b('trade','Продать чай · +'+(built(2)?40:32)+' ☽')+b('build','Постройки')+(Object.keys(h.built).length?b('barn','Осмотреть · '+lookup[Object.keys(h.built)[h.barn||0]].name):'')+'</fieldset></div><small>Выберите грядку для полива или сбора. Компост вносится при посеве. Улей даёт мёд при сборе.</small>'
  }
  function navigate(j){
+ if(j===0)prepareInterior()
  insideVenue=false;catchAt=0;route=[];preview=null;query=""
  if(locked(j)){if(m.dust<j-6){msg='Нужно '+(j-6)+' ✧';return}m.dust-=j-6;h.visits[j]=1}
  keys.clear();goal=target=null;meeting=-1;place=j;px=0;py=-2;tab=j===0?1:j===1?2:-1
@@ -1258,6 +1286,10 @@ window.Hollow=function(g,m,nav,dialog){
   navigate(life.chapter?0:2)
   save();render();return
  }
+ if(k==='followstory'&&stars.won&&life.chapter){h.lessons=false;save();lead();return}
+ if(k==='trace'&&tab===7&&!life.chapter&&life.letter&&(n===1||n===2)){
+  life.trace=n;Living.effect(life,n===1?'hinge':'knock');save();render();return
+ }
  if(k==='lead'){lead();return}
  if(k==='deliver'&&place===2&&tab===-1)k='door'
  if(k==='journalroute'&&place===2&&tab===-1){k='tab';n=7}
@@ -1265,6 +1297,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='folio'&&tab===7&&n>=0&&n<=life.chapter)bookmark=n
  if(k==='tab'&&n===7)bookmark=tab===10?leaf:null
  if(k==='door'&&tab===-1){
+  prepareInterior()
   const [a,b]=centers[place];walkTo(a+2.25,b+2.68,{door:true,x:a+2.25,y:b+2.68})
  }
  if(tab===-1&&['left','right','closer','farther','resetview'].includes(k)){
@@ -1296,7 +1329,14 @@ window.Hollow=function(g,m,nav,dialog){
  }
  if(k==='atlasdial')tab=0
  if(k==='leaf'&&n>=0&&n<=life.chapter&&n<6){leaf=n;tab=10}
- if(tab===7&&k==='read'&&chapter()&&Living.progress(h)[life.chapter]){msg=chapter()[2];memory(msg);bookmark=null;life.chapter++;s.coins+=25}
+ if(tab===7&&k==='read'&&chapter()&&Living.progress(h)[life.chapter]){
+  msg=chapter()[2];memory(msg)
+  if(!life.chapter){
+   if(life.trace)memory(traces[life.trace][1])
+   Living.effect(life,'knock')
+  }
+  bookmark=null;life.chapter++;s.coins+=25
+ }
  if(k==='favorite'&&pick){const i=life.favorites.indexOf(pick);if(i<0)life.favorites.push(pick);else life.favorites.splice(i,1)}
  if(k==='undo')reverseEdit(undone,redone,true)
  if(k==='redo')reverseEdit(redone,undone,false)

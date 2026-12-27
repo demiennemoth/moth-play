@@ -49,7 +49,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=111"><link rel="stylesheet" href="renaissance.css?v=111"><link rel="stylesheet" href="hollow.css?v=111"><script src="reliquary.js?v=111"><\/script><script src="atelier.js?v=111"><\/script><script src="model-cards.js?v=111"><\/script><link rel="stylesheet" href="living.css?v=111"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=111"><\/script><script src="living.js?v=111"><\/script><link rel="stylesheet" href="grimoire.css?v=111"><link rel="stylesheet" href="theatre.css?v=111"><link rel="stylesheet" href="ossuary.css?v=111"><link rel="stylesheet" href="woodcut.css?v=111"><script src="orchard.js?v=111"><\/script><script src="village.js?v=111"><\/script><script src="woodcut.js?v=111"><\/script><script src="demienne.js?v=111"><\/script><script src="hollow.js?v=111"><\/script><script src="estate-models.js?v=111"><\/script><script src="midnight.js?v=111"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=112"><link rel="stylesheet" href="renaissance.css?v=112"><link rel="stylesheet" href="hollow.css?v=112"><script src="reliquary.js?v=112"><\/script><script src="atelier.js?v=112"><\/script><script src="model-cards.js?v=112"><\/script><link rel="stylesheet" href="living.css?v=112"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=112"><\/script><script src="living.js?v=112"><\/script><link rel="stylesheet" href="grimoire.css?v=112"><link rel="stylesheet" href="theatre.css?v=112"><link rel="stylesheet" href="ossuary.css?v=112"><link rel="stylesheet" href="woodcut.css?v=112"><script src="orchard.js?v=112"><\/script><script src="village.js?v=112"><\/script><script src="woodcut.js?v=112"><\/script><script src="demienne.js?v=112"><\/script><script src="hollow.js?v=112"><\/script><script src="estate-models.js?v=112"><\/script><script src="midnight.js?v=112"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -677,5 +677,12 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
    }
   }
   document.write(html);document.close();
- }catch(e){document.body.textContent='Ошибка запуска: '+e.message;}
+ }catch(e){
+  console.error(e)
+  document.body.textContent='Не удалось загрузить игру. Проверьте соединение. '
+  const retry=document.createElement('button')
+  retry.textContent='Повторить загрузку'
+  retry.onclick=()=>location.reload()
+  document.body.append(retry)
+ }
 })();
