@@ -42,7 +42,7 @@ function readSave(raw,L,lookup){
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
   if(l.breakfast!=null)requireValue(typeof l.breakfast==='string'&&/^[12]{0,6}$/.test(l.breakfast)&&l.breakfast.length<=l.chapter+1)
-  if(l.ordeal!=null)requireValue(amount(l.ordeal)&&l.ordeal<=7)
+  if(l.ordeal!=null)requireValue(amount(l.ordeal)&&l.ordeal<=7&&(!l.ordeal||l.ordeal===7||l.chapter>=1))
   if(l.trace!=null)requireValue(l.trace===1||l.trace===2)
   requireValue(list(l.favorites,item))
   for(const key of ['finds','exhibits','memories'])requireValue(list(l[key]??[],v=>typeof v==='string'))
@@ -148,7 +148,7 @@ window.Hollow=function(g,m,nav,dialog){
  const lives=[
  [
   "червяк-почтальон",
-  "Я несу письмо на двенадцатую кровать. Подскажешь, где теперь приют?",
+  "На почте хранится письмо для девочки с двенадцатой кровати. Адрес написан твоей рукой.",
   "Ты каждый раз просишь доставить его завтра. У меня таких писем целый шкаф."
  ],
  [
@@ -504,13 +504,45 @@ window.Hollow=function(g,m,nav,dialog){
    '<div class="evidence">'+b('trace1',ico('key')+'Ключ',false,trace===1)+b('trace2',ico('spool')+'Нить',false,trace===2)+'</div>'+
    '<p role="status">'+traces[trace][0]+'</p>'+b('read','Распороть стежок · +25 ☽')+'</article>'
  }
+ function testimony(i,friendship){
+  if(life.chapter===1)return [
+   'Под порогом я нашёл белый лоскут. На нём вышит номер её кровати.',
+   'Часы встали в тот миг, когда упал занавес. Я слышала стук и после.',
+   'В золе я нашёл щёку куклы. У неё три веснушки. У девочки их было четыре.',
+   'Двенадцатая сама подшивала занавес. Я узнала её левый стежок.',
+   'За оградой стояли одиннадцать девочек. Я каждую пересчитал дважды.',
+   'Этим билетом расплатились за целый ряд. В кассовой книге сохранился корешок.',
+   'От ожогов я лечила одиннадцать. На двенадцатую койку положили куклу.',
+   'На старом плане дверь открывалась внутрь. Снаружи ручки нет.',
+   'У ворот осталась коробка с куклами. Двенадцатая вернулась за кем-то ещё.',
+   'Я видел, как она сняла пальто. На воротнике у неё сидела ты.'
+  ][i]
+  if(life.chapter===5)return [
+   'Вчерашнее письмо дошло. А вот сегодняшнее Вера написала сама.',
+   'Теперь, когда я кладу часы к уху, я слышу, как они идут.',
+   'Вера принесла к рябине лейку. Мы поливали дерево по очереди.',
+   'Подшить Вере платье? Она просила оставить карман под напёрсток.',
+   'В первый раз за семьдесят лет я позвонил к завтраку.',
+   'Касса закрыта. Весь первый ряд Вера отдала детям.',
+   'Вера попросила у меня леденец. Просто так, без лекарства.',
+   'Я дорисовала на плане тропинку от театра до рябины.',
+   'Под окном взошло ещё одно деревце. Не пересаживай пока.',
+   'Можно я сегодня не буду зажигать фонари? Хочу увидеть первый свет.'
+  ][i]
+  return lives[i][friendship>=2?2:1]
+ }
+ function ticket(){
+  if(!life.chapter)return ''
+  const line=['','Спросите у жителей, что случилось за занавесом.','На обороте — печать музея. Корвин хранит корешок.','Покупатель · Моль Демьенн. Уплачено одно воспоминание.','На просвет видны пять букв с подкладки. Софья.','Спектакль окончен. Билет сложен под ножкой стола.'][life.chapter]
+  return '<aside class="stub"><span>Партер<br>№ 25 567</span><em>'+line+'</em></aside>'
+ }
  function questPanel(b){
   if(life.letter&&!life.chapter)return firstLetter(b)
   const d=destination(),task=chapter()
   const title=task?.[0]||'Тринадцатый час'
-  const note=task?task[1]:'Все пять глав открыты. Узнайте, кто вернулся домой.'
+  const note=task&&d.action==='journal'?'Все улики собраны. Откройте следующую страницу.':task?task[1]:'Все пять глав открыты. Узнайте, кто вернулся домой.'
   const link=!life.chapter&&!life.letter&&place===2?b('postroute',d.label):d.action==='journal'?b('read','Прочитать главу · +25 ☽'):b('lead',d.label)
-  return '<article class="questline"><img alt="" src="engraving/leaf-'+life.chapter+'.webp"><div><small>'+
+  return '<article class="questline"><img alt="" src="engraving/leaf-'+Math.min(5,life.chapter+1)+'.webp"><div><small>'+
    (task?'Глава '+(life.chapter+1)+' из 5':'Эпилог')+(d.count?'　◆　'+d.count:'')+'</small><h2>'+title+'</h2><p>'+note+'</p>'+link+'</div></article>'
  }
  // Each digit records a gesture at breakfast. Older saves start at the first morning.
@@ -524,6 +556,7 @@ window.Hollow=function(g,m,nav,dialog){
  function breakfastNote(){
   const r=served()
   if(!r)return ''
+  if(life.chapter===5&&r.length<6)return place===3?'На столе три блюдца. Под ножкой стола виден сложенный билет.':''
   if(r.length===6)return ({2:'Впервые за много лет в ящике нет писем с завтрашним числом.',3:r[5]==='1'?'Вера сидит на моём стуле.':'Вера сидит у печки.',13:'В расписании появилось утро.'})[place]||''
   return ({
    2:r[1]?(r[1]==='1'?'На марках я встаю из-за стола. На последней марке стул ещё занят.':'Эдгар взвесил конверт и попросил меня сойти с весов.'):'',
@@ -531,7 +564,7 @@ window.Hollow=function(g,m,nav,dialog){
    4:r[2]?'На циферблате одиннадцать цифр. На месте двенадцатой — дырочка от иглы.':'',
    8:r[2]?(r[2]==='1'?'Под стеклом лежит закрытая книга. Кто-то терпеливо водит пальцем по стеклу изнутри.':'Под номером двенадцать выставлена моя чашка. Надпись на табличке — «Здесь».'):'',
    9:r[4]?(r[4]==='1'?'В первом ряду кукла репетирует улыбку. На коленях лежит тетрадь.':'Из первого ряда доносится тихий хруст сухарика.'):'',
-   12:r[3]?(r[3]==='1'?'Стоит открыть коробку с молочными зубами, и все ложки в чайной начинают звенеть.':'На выкройке варежки шесть пальцев. Один обведён дважды.'):''
+   12:r[3]?(r[3]==='1'?'Стоит открыть коробку с молочными зубами, и все ложки в чайной начинают звенеть.':'На выкройке обведены две ладони. Четыре пальца стёрты ластиком.'):''
   })[place]||''
  }
  function breakfast(b){
@@ -542,18 +575,18 @@ window.Hollow=function(g,m,nav,dialog){
     'У окна','У двери',
     'Я поставила чашку на подоконник. На запотевшем стекле проступил кружок. Кто-то поставил свою с той стороны.',
     'Я поставила чашку у двери. Под дверью медленно показался край блюдца. Я пододвинула своё. Блюдца тихонько соприкоснулись.'],
-   ['Правила за столом','Утром я нашла в почтовом ящике вчерашний завтрак. Чай ещё горячий. На марке — я за столом '+seat+'. Под маркой мелко написано «Не садитесь на своё место, пока вы его занимаете».',
+   ['Правила за столом','На обороте билета проступила почтовая марка. В ящике я нашла вчерашний завтрак. Чай ещё горячий. На марке — я за столом '+seat+'. Под маркой мелко написано «Не садитесь на своё место, пока вы его занимаете».',
     'Сесть напротив','Остаться стоять',
     'У меня за спиной скрипнул стул. Я встала. Скрип повторился. На этот раз я ещё сидела.',
     'Я простояла до обеда. Когда я подняла скатерть, под столом стояли две пары туфелек. Обе на цыпочках.'],
-   ['Проверка присутствующих','На скатерти вышито одиннадцать имён. Дежурная велела считать только тех, кто отзовётся. В столовой пусто.',
+   ['Перекличка','Дежурная расстелила белую заплату. На ней вышито одиннадцать имён. Она велела считать только тех, кто отзовётся. В столовой пусто.',
     'Закрыть книгу','Позвать двенадцатую',
     'Из-под обложки донеслось очень вежливое «А можно мне сегодня тоже быть здесь?»',
     'Я не смогла вспомнить, как её зовут. Сказала «Двенадцатая». В моей чашке дрогнул чай. «Это номер кровати», — поправила я сама себя детским голосом.'],
-   ['Сахарница','Плата за чай — одно воспоминание. В сахарнице два кусочка. На одном видны следы маленьких зубов, на другом — узор с её варежки. Какой опустить в чай?',
+   ['Сахарница','На дне сахарницы отпечатался номер моего билета. Плата за чай — одно воспоминание. В сахарнице два кусочка. На одном видны следы маленьких зубов, на другом — узор с её варежки. Какой опустить в чай?',
     'Надкушенный','С узором',
     'Сахар растаял. Я помню, как она смеялась без переднего зуба. Только теперь, сколько ни пытаюсь, слышу звон ложки.',
-    'На дне осталась красная шерстинка. Помню, как вязала варежки. Помню, что одну пришлось перевязать. На какой руке у неё было шесть пальцев?'],
+    'На дне осталась красная шерстинка. Помню, как вязала варежки. Помню, что одну пришлось перевязать. Почему я помню только шесть пальцев на двух руках?'],
    ['Софья','За столом '+seat+' сидит кукла с фарфоровой щекой. На коленях у неё тетрадь. Каждая строчка начинается одинаково. «Когда Моль скажет Соня, я должна…» Дальше много раз стёрто резинкой.',
     'Сказать «Соня»','Подождать',
     'Кукла улыбнулась, как полагалось. Потом перелистнула страницу. «А если я всё сделаю правильно, вы когда-нибудь позовёте меня?»',
@@ -575,8 +608,8 @@ window.Hollow=function(g,m,nav,dialog){
   const total=(roll&1?4:0)+(roll&2?4:0)+(roll&4?3:0)
   const register=rows?'<div class="roll">'+rows+'<p role="status">'+(roll===7?'Ответили все одиннадцать. Пока я считала, внизу появилась ещё одна строчка. Почерк мой. «12. Моль Демьенн».':'Отметьте каждый ряд. Ответили · '+total)+'</p></div>':''
   const reply=choice?'<p class="reply">'+(choice===1?a:c)+'</p>':''
-  const end=last&&choice?'<p>Я вымыла две чашки. На третьей изнутри детским почерком было выведено «Можно, я завтра не приду?»</p><p>Я написала на блюдце «Можно».</p>':''
-  return '<article class="breakfast"><small>Столовая приюта · Утро '+(morning+1)+' из 6</small><h2 tabindex="-1">'+title+'</h2>'+
+  const end=last&&choice?'<p>Стол больше не качался. Я вымыла две чашки. На третьей изнутри детским почерком было выведено «Можно, я завтра не приду?»</p><p>Я написала на блюдце «Можно».</p>':''
+  return '<article class="breakfast"><small>'+(life.chapter>morning?'Воспоминание':'Столовая приюта')+' · Утро '+(morning+1)+' из 6</small><h2 tabindex="-1">'+title+'</h2>'+
    '<div class="places" aria-hidden="true">'+table+'</div><p>'+intro+'</p>'+register+
    (morning===2&&choice?'<p>Одиннадцать раз мне ответили «здесь». Внизу появилась строчка «12. Моль Демьенн».</p>':'')+
    (choice?'<small>✦ '+(choice===1?left:right)+'</small>':counting&&roll!==7?'':b('pour1',left)+b('pour2',right))+reply+end+
@@ -590,7 +623,7 @@ window.Hollow=function(g,m,nav,dialog){
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
   if(tab===11)return mirror(b)
-  if(tab===7)return questPanel(b)+invitation(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
+  if(tab===7)return questPanel(b)+ticket()+invitation(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
   if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
@@ -599,7 +632,7 @@ window.Hollow=function(g,m,nav,dialog){
    let detail={
     2:life.chapter?(life.stamps.mail===day()?'Почта на сегодня разобрана.':'Проверьте, пришло ли новое письмо.'):life.letter?'Письмо для Moth Demienne. Прочитайте главу в дневнике.':'На конверте адрес сгоревшего приюта.',
     3:'Чай '+h.tea+' · Плоды '+h.stock+' · Мёд '+h.honey+' · Пироги '+life.pie,
-    4:life.dawn?'Часы идут.':'Понадобятся четыре южных огня.',
+    4:life.dawn?'Часы идут.':life.chapter<4?'Сначала откройте главу «Четыре огня».':'Выньте иглу из бархата и верните её на циферблат.',
     5:'Исследуйте землю раз в день.',
     6:'Пойманные насекомые можно передать в музей.',
     7:'Два плода и компост дадут редкое семя.',
@@ -611,8 +644,14 @@ window.Hollow=function(g,m,nav,dialog){
     13:'Проезд по лощине бесплатный.'
    }[place]
    const note=breakfastNote()
-   return heading('moon',label)+(note?'<p class="verse">'+note+'</p>':'')+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
-   (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
+   const witness=life.chapter>0&&life.chapter<5?({
+    2:'Эдгар показывает ящик с письмами. На каждом конверте одна и та же завтрашняя дата.',
+    8:life.chapter<3?'Корвин оставил в кассовой книге место для билета № 25 567.':'В графе «Покупатель» до самого низа повторяется имя Моли.',
+    9:'В первом ряду лежат шесть цилиндров. Под полями каждого — обрезок золотой нити.'
+   })[place]:''
+   const roomText=place===4&&life.dawn?'Минутная стрелка наконец догнала часовую.':place===9&&life.chapter===5?'На пустой сцене прорастает рябина.':desc
+   return heading('moon',label)+(note||witness?'<p class="verse">'+(note||witness)+'</p>':'')+'<p class="verse">'+roomText+'</p><small>'+detail+'</small>'+
+   (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',place===4&&life.dawn?'Послушать часы':verb))+
    (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
    ([2,4,5].includes(place)?b('mirror','За стеклом · '+h.seals+'/3'):'')+
    (place===3?invitation(b)+b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','На улицу')
@@ -647,9 +686,9 @@ window.Hollow=function(g,m,nav,dialog){
   switch(place){
    case 2:
     if(life.stamps.mail===day()){msg='Новых писем нет';break}
-    life.stamps.mail=day();life.letter=true;s.coins+=12;msg='«Посмотри на изнанку занавеса». В конверте 12 ☽';break
+    life.stamps.mail=day();s.coins+=12;msg=life.letter?'Плата за разбор писем · +12 ☽':'«Посмотри на изнанку занавеса». В конверте 12 ☽';life.letter=true;break
    case 3:if(h.stock>=2){h.stock-=2;h.tea++;msg='Чай готов'}else msg='Нужны два плода';break
-   case 4:if(Object.keys(h.lights).length===4){life.dawn=true;msg='Пробило тринадцать. Откройте дневник'}else msg='Зажгите четыре алтаря';break
+   case 4:if(life.dawn){msg='Слышно, как тикают часы.';break}if(life.chapter<4){msg='Узнайте имя девочки в главе «Четыре огня»';break}if(Object.keys(h.lights).length===4){life.dawn=true;msg='Пробило тринадцать. Откройте дневник'}else msg='Зажгите четыре алтаря';break
    case 7:if(h.stock>=2&&h.feed){h.stock-=2;h.feed--;let crop=at(2,4+5*Math.floor(Math.random()*4));add(crop.id);msg='Новое семя · '+crop.name}else msg='Нужны компост и два плода';break
    case 8:if(life.finds.length){let name=life.finds.shift();life.exhibits.push(name);s.coins+=30;m.dust++;msg=name+' · +30 ☽ +1 ✧'}else msg='Принесите находку из леса, склепа или озера';break
    case 11:if(h.stock>=2&&h.honey){h.stock-=2;h.honey--;life.perfume++;msg='Духи готовы'}else msg='Нужны два плода и мёд';break
@@ -984,26 +1023,27 @@ window.Hollow=function(g,m,nav,dialog){
    '«Дырка в шубе, пыль в углу! Покажи, как ты убила девочку!»',
    '«Плохо! В тот раз она звала тебя гораздо дольше. Сначала!»',
    '«Да зашейте ей рот! Она опять кричит девочке, куда бежать!»',
-   '«Ты что творишь? Мы семьдесят лет покупаем билеты на её смерть!»',
-   '«Ты что творишь? Мы семьдесят лет покупаем билеты на её смерть!»',
-   'В кармане пальто лежал билет на первый ряд. На обороте моим почерком — «Будить меня за минуту до пожара».'
+   '«Ты что творишь? Ты семьдесят лет платишь нам, чтобы мы не давали тебе забыть!»',
+   '«Ты что творишь? Ты семьдесят лет платишь нам, чтобы мы не давали тебе забыть!»',
+   'В кармане пальто лежит билет № 25 567. На обороте моим почерком — «Будить меня за минуту до пожара».'
   ]
-  const hint=['','Потяните за средний шнур, чтобы поднять занавес.','На сцене осталось одно пальто. Тяните ещё раз.','Боковые нити держат зрителей. Перережьте их.','Осталась правая нить.','Осталась левая нить.','Заберите пальто.'][beat]
+  const hint=['','Потяните за средний шнур, чтобы поднять занавес.','На сцене осталось одно пальто. Тяните ещё раз.','Боковые нити держат зрителей. Перережьте их.','Осталась правая нить.','Осталась левая нить.','Заберите билет из кармана.'][beat]
+  markers=null
   ui.className='ordeal'
-  ui.innerHTML='<div class="bill"><small>Площадь приюта · Спектакль № '+(beat===1?'25 566':'25 567')+'</small><p aria-live="polite">'+lines[beat]+'</p></div><div class="cue">'+hint+'</div><button data-h="omitplay">Пропустить</button>'
+  ui.innerHTML='<div class="bill"><small>Площадь приюта · Спектакль № 25 567</small><p aria-live="polite">'+lines[beat]+'</p></div><div class="cue">'+hint+'</div><button data-h="omitplay">Пропустить</button>'
   const labels=['Перерезать левую нить','Потянуть за шнур','Перерезать правую нить']
   for(const n of beat<=2||beat===6?[1]:beat===3?[0,2]:beat===4?[2]:[0]){
    const btn=document.createElement('button')
    btn.dataset.h='cord'+n
    btn.className='cord'
-   btn.setAttribute('aria-label',beat===6?'Забрать пальто':labels[n])
+   btn.setAttribute('aria-label',beat===6?'Забрать билет':labels[n])
    btn.textContent=beat===6?'↓':n===1?'↓':'✂︎'
    ui.append(btn)
   }
  }
  function closePlay(skipped){
   destinationCord=null;stageX=0;life.ordeal=7
-  if(!skipped)memory('Я забрала пальто. Впервые за семьдесят лет в зале никто не хлопал.')
+  if(!skipped)memory('На обороте билета — «Будить меня за минуту до пожара».')
   tab=7;save();render()
  }
  function pull(n){
@@ -1011,7 +1051,6 @@ window.Hollow=function(g,m,nav,dialog){
   destinationCord=n
  }
  function playFrame(show,actor,t,focus,w,h){
-  focus(Math.max(4.5,3.8*w/h),0,0,0,'ordeal')
   const dt=Math.max(0,Math.min(.1,(t-stageTime)/1000))
   stageTime=t
   if(destinationCord!==null){
@@ -1026,6 +1065,7 @@ window.Hollow=function(g,m,nav,dialog){
    }
   }
   const beat=life.ordeal
+  focus(Math.max(4.5,3.8*w/h),0,stageX,0,'ordeal')
   show('flies',0,0,-.16)
   const lift=beat===1?0:beat===2?2.25:7
   hoist+=clamp(lift-hoist,-dt*6,dt*6)
@@ -1304,7 +1344,7 @@ window.Hollow=function(g,m,nav,dialog){
  else if(tab===2)body=(gardenHelp?'':b('gardenhelp','Как вырастить урожай?'))+farm(b)
  else if(tab===3){
  let i=npc,daily=g.dailyOrder?.(i),l=lives[i],f=h.friends[i]||0,gift=at(2,i),name=at(6,i).name
- body='<div class="conversation">'+portrait(at(6,i).id).replace('model-card','visitor')+'<b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0)+(daily?.friendship||0))+'</b><small>'+scheduleText(i)+(birthday(i)?' · Сегодня именины!':'')+'</small>«'+l[f>=2?2:1]+'»<div>'+b('greet',life.greetings[i]===day()?'Уже общались':'Поболтать',life.greetings[i]===day())+b('gift','Подарить · '+gift.name+' × '+count(gift.id),!count(gift.id))+b('order',!f?'Познакомиться':f===1?'Плоды Лунного сада · '+h.stock+'/2':f===2?'Чай · '+h.tea+'/1 → '+at(7,i).name:'Заказ выполнен',f>=3)+(life.perfume?b('perfume','Духи · ×'+life.perfume):'')+(daily?b('daily',daily.label,!daily.ready):'')+b('back','До встречи')+'</div></div>'
+ body='<div class="conversation">'+portrait(at(6,i).id).replace('model-card','visitor')+'<b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0)+(daily?.friendship||0))+'</b><small>'+scheduleText(i)+(birthday(i)?' · Сегодня именины!':'')+'</small>«'+testimony(i,f)+'»<div>'+b('greet',life.greetings[i]===day()?'Уже общались':'Поболтать',life.greetings[i]===day())+b('gift','Подарить · '+gift.name+' × '+count(gift.id),!count(gift.id))+b('order',!f?'Познакомиться':f===1?'Плоды Лунного сада · '+h.stock+'/2':f===2?'Чай · '+h.tea+'/1 → '+at(7,i).name:'Заказ выполнен',f>=3)+(life.perfume?b('perfume','Духи · ×'+life.perfume):'')+(daily?b('daily',daily.label,!daily.ready):'')+b('back','До встречи')+'</div></div>'
  }else{
  const draw=tab===6
  const selectBox=(id,label,options,value)=>'<select aria-label="'+label+'" data-choice="'+id+'">'+options.map((name,i)=>'<option value="'+i+'" '+(i===value?'selected ':'')+(draw&&i===6?'disabled':'')+'>'+name+'</option>').join('')+'</select>'
@@ -1499,7 +1539,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  if(k==='greet'&&meeting===npc&&life.greetings[npc]!==day()){
   life.greetings[npc]=day();h.affection[npc]=(h.affection[npc]||0)+(birthday(npc)?3:1)
-  msg=birthday(npc)?'Именины · +3 дружбы':'Радость встречи · +1 дружбы';memory(at(6,npc).name+' · '+lives[npc][(h.friends[npc]||0)>=2?2:1]);flash('joy')
+  msg=birthday(npc)?'Именины · +3 дружбы':'Радость встречи · +1 дружбы';memory(at(6,npc).name+' · '+testimony(npc,h.friends[npc]||0));flash('joy')
  }
  if(tab===7&&k==='kindle'&&!vigil.until&&vigil.harvest===day()&&vigil.started!==day()){
   vigil.started=day()
@@ -1519,7 +1559,7 @@ window.Hollow=function(g,m,nav,dialog){
    if(life.trace)memory(traces[life.trace][1])
    Living.effect(life,'knock')
   }
-  if(!life.ordeal){life.ordeal=1;keys.clear();target=null;route=[]}
+  if(!life.chapter&&!life.ordeal){life.ordeal=1;keys.clear();target=goal=null;route=[];marks=[]}
   bookmark=null;life.chapter++;s.coins+=25
  }
  if(k==='favorite'&&pick){const i=life.favorites.indexOf(pick);if(i<0)life.favorites.push(pick);else life.favorites.splice(i,1)}
@@ -1610,8 +1650,8 @@ window.Hollow=function(g,m,nav,dialog){
  let i=npc,f=h.friends[i]||0,id=at(2,i).id
  if(meeting!==i||tab!==3||place!==homes[i])msg='Сначала навестите жителя'
  else if(k==='gift'){if(count(id)){add(id,-1);m.dust++;h.affection[i]=(h.affection[i]||0)+1;h.friends[i]=Math.max(1,f);msg='Любимый подарок! +1 ✧'}else msg='Загляните в садовую лавку'}
- else if(!f){h.friends[i]=1;msg=lives[i][1]}
- else if(k==='talk')msg=lives[i][f>=2?2:1]
+ else if(!f){h.friends[i]=1;msg=testimony(i,1)}
+ else if(k==='talk')msg=testimony(i,f)
  else if(f<3){let resource=f===1?'stock':'tea',cost=3-f
  if(h[resource]>=cost){h[resource]-=cost;h.friends[i]++;s.coins+=40;msg='Спасибо! +40 ☽';if(f===2){add(at(7,i).id);msg+=' · '+at(7,i).name}}
  else msg='Не хватает припасов'}

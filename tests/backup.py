@@ -26,7 +26,18 @@ page.evaluate("""()=>{
  const L={plots:Object.keys(profile.plots).map(id=>({id})),home:{furniture:profile.furniture},collection:profile.owned.map(id=>({id}))}
  const lookup=Object.fromEntries(Atelier.items.map(v=>[v.id,v]))
  readSave(JSON.stringify(profile),L,lookup)
- for(const change of [s=>s.midnight.hollow.life.chapter=99,s=>s.coins=-1,s=>s.plots.P01.state='unknown',s=>s.midnight.hollow.rooms=[[{id:'unknown',x:0,y:0}]]]){
+ const legacy=structuredClone(profile)
+ const life=legacy.midnight.hollow.life
+ delete life.ordeal
+ delete life.breakfast
+ life.chapter=3
+ life.dawn=true
+ const old=readSave(JSON.stringify(legacy),L,lookup)
+ if(old.midnight.hollow.life.chapter!==3||!old.midnight.hollow.life.dawn)throw Error('Old progress lost')
+ // A 115 save may have opened the performance after a later chapter.
+ life.ordeal=4
+ readSave(JSON.stringify(legacy),L,lookup)
+ for(const change of [s=>s.midnight.hollow.life.ordeal=8,s=>s.midnight.hollow.life.ordeal=3,s=>s.midnight.hollow.life.breakfast='22',s=>s.midnight.hollow.life.chapter=99,s=>s.coins=-1,s=>s.plots.P01.state='unknown',s=>s.midnight.hollow.rooms=[[{id:'unknown',x:0,y:0}]]]){
   const broken=structuredClone(profile);change(broken)
   let rejected=false
   try{readSave(JSON.stringify(broken),L,lookup)}catch{rejected=true}

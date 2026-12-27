@@ -169,11 +169,11 @@ window.Midnight={install(g){
  const offerings=[
   ['Вторая чашка','turnip',1,12,'Эдгар просит репу для похлёбки. Каждый вечер он ставит у окна две миски. К утру одна покрывается тонким льдом.'],
   ['Белая петлица','moon',1,22,'Агата зашьёт цветок в подкладку детского пальто. Девочка боялась проснуться в темноте.'],
-  ['Чернила для имени','shade',1,34,'Из шляпки тенегриба Эдгар сварит чернила. Пока строка не высохла, Моль успеет прочитать забытое имя.']
+  ['Чернила для имени','shade',1,34,'Из шляпки тенегриба Эдгар сварит чернила. Надпись можно будет прочесть в свете четырёх огней.']
  ]
  function offeringCard(){
   const index=m.offering||0,task=offerings[index]
-  if(!task)return title('У окна · три письма доставлены')+'<p>В пустой миске растаял лёд. На дне проступили пять букв. «Софья».</p>'
+  if(!task)return title('У окна · три дара переданы')+(m.hollow?.life?.chapter>=4?'<p>В свете четырёх огней на дне миски проступили пять букв. «Софья».</p>':'<p>Подо льдом видно пять букв. Чтобы прочесть их, Моли нужно зажечь четыре южных огня и открыть четвёртую главу.</p>')
   const [name,crop,count,pay,text]=task
   return title('У окна · '+(index+1)+' / 3')+card(crops[crop].icon,name,text+' '+crops[crop].name+' · '+amount(crop)+' / '+count,btn('offering:'+index,'Передать · +'+pay+' ☽',amount(crop)<count)+btn('sow:'+crop,'К грядке'))
  }
@@ -357,7 +357,8 @@ window.Midnight={install(g){
   $('mh-sound').checked=!!m.hollow?.life?.sound
   const continuing=m.seen||s.importedFarm||s.harvest>0||m.hollow?.guided
   $('mh-start').textContent=g.where()?'Дом Моли':'Ферма Моли'
-  $('living-start').textContent=m.hollow?.life?.letter&&!m.hollow.life.chapter?'Вернуться к письму':continuing?'Продолжить · Поселение':'Начать историю'
+  const play=m.hollow?.life?.ordeal
+  $('living-start').textContent=play>0&&play<7?'Вернуться на сцену':m.hollow?.life?.letter&&!m.hollow.life.chapter?'Вернуться к письму':continuing?'Продолжить · Поселение':'Начать историю'
   $('mh-new').hidden=!continuing
   $('mh-profile').textContent=continuing?
    (s.importedFarm&&!m.seen?'Перенесена старая ферма':'Автосохранение в этом браузере')+' · '+s.coins+' ☽ · Главы '+(m.hollow?.life?.chapter||0)+'/5':

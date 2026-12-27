@@ -49,7 +49,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=115"><link rel="stylesheet" href="renaissance.css?v=115"><link rel="stylesheet" href="hollow.css?v=115"><script src="reliquary.js?v=115"><\/script><script src="atelier.js?v=115"><\/script><script src="model-cards.js?v=115"><\/script><link rel="stylesheet" href="living.css?v=115"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=115"><\/script><script src="living.js?v=115"><\/script><link rel="stylesheet" href="grimoire.css?v=115"><link rel="stylesheet" href="theatre.css?v=115"><link rel="stylesheet" href="ossuary.css?v=115"><link rel="stylesheet" href="woodcut.css?v=115"><script src="orchard.js?v=115"><\/script><script src="village.js?v=115"><\/script><script src="woodcut.js?v=115"><\/script><script src="demienne.js?v=115"><\/script><script src="hollow.js?v=115"><\/script><script src="estate-models.js?v=115"><\/script><script src="midnight.js?v=115"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=116"><link rel="stylesheet" href="renaissance.css?v=116"><link rel="stylesheet" href="hollow.css?v=116"><script src="reliquary.js?v=116"><\/script><script src="atelier.js?v=116"><\/script><script src="model-cards.js?v=116"><\/script><link rel="stylesheet" href="living.css?v=116"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=116"><\/script><script src="living.js?v=116"><\/script><link rel="stylesheet" href="grimoire.css?v=116"><link rel="stylesheet" href="theatre.css?v=116"><link rel="stylesheet" href="ossuary.css?v=116"><link rel="stylesheet" href="woodcut.css?v=116"><script src="orchard.js?v=116"><\/script><script src="village.js?v=116"><\/script><script src="woodcut.js?v=116"><\/script><script src="demienne.js?v=116"><\/script><script src="hollow.js?v=116"><\/script><script src="estate-models.js?v=116"><\/script><script src="midnight.js?v=116"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   // Runs inside the embedded engine, with access to key, fresh and state.
   function protectedStorage(){
@@ -580,6 +580,48 @@
       if(world.y>.47&&arch<1.46)color+=ray*(color+.027)*vec3(.37,.84,1.5);
     }
   }
+  // Light responds to relief in model space, keeping the engraved UI pixel sharp.
+  if(vigil.z==100.){
+    float px=world.x;
+    float apron=world.z;
+    vec2 pool=vec2(px*.34,(apron-1.)*.5);
+    float spot=1.-smoothstep(.3,1.22,dot(pool,pool));
+    float sidelight=abs(dot(N,vec3(.78,.28,.55)));
+    float halo=1.-smoothstep(.2,4.7,abs(px));
+    color*=vec3(.48,.53,.73)+vec3(.68,.57,.39)*halo+.18*sidelight;
+    if(surface==18 && world.y<.1){
+      float wood=sin(64.*px+2.6*sin(apron*1.72+px)+.6*sin(apron*5.));
+      float radial=length(pool);
+      float braid=abs(radial-.97-.023*cos(24.*atan(pool.y,pool.x)));
+      float border=1.-smoothstep(.004,.016,min(braid,abs(radial-1.04)));
+      color=color*(.32+.98*spot+.09*wood)+vec3(.135,.076,.026)*border;
+      vec2 foot=(world.xz-vec2(vigil.x,1.85))*vec2(1.13,2.4);
+      color*=.24+.76*smoothstep(.02,1.14,dot(foot,foot));
+    }
+    if(surface==4 && apron< -4.){
+      float rib=.5+.5*cos(px*11.635);
+      color*=.24+.62*rib*rib+.14*halo;
+      color+=vec3(.13,.027,.014)*pow(rib,6.)*halo;
+    }
+    if(surface==4 && apron> -4. && world.y>.4){
+      color+=vec3(.15,.125,.082)*pow(max(0.,dot(N,vec3(-.52,.62,.58))),9.);
+    }
+  }else if(surface!=21 && surface!=19 && surface!=34){
+    float edgeLight=1.-min(1.,abs(dot(N,normalize(vec3(0.,room<0.?.39:.72,room<0.?.921:.694)))));
+    float silver=edgeLight*edgeLight*max(0.,.78*N.y-.53*N.x+.14);
+    float amber=max(0.,.77*N.x+.58*N.y+.18*N.z);
+    if(room<0.){
+      color+=vec3(.054,.093,.142)*silver*(1.-.84*abs(N.y));
+      color+=vec3(.034,.014,.005)*amber*amber*max(0.,1.-abs(world.y-1.35)*.48);
+    }else if(vigil.w!=0.||room>0.){
+      color+=vec3(.052,.073,.102)*silver+vec3(.041,.018,.006)*amber*amber;
+      if(world.y>.03)color*=.77+.23*smoothstep(.03,.46,world.y);
+    }else{
+      float sunpatch=smoothstep(.15,.83,noise(world.xz*.41+world.y*.08));
+      color*=.92+.19*sunpatch;
+      color+=vec3(.038,.076,.087)*silver+vec3(.045,.024,.009)*amber*sunpatch;
+    }
+  }
   outColor=vec4(pow(max(color`)
   replace('function frame(ts){',`if(gl){
    function bindMaterial(slot,name,file){
@@ -620,6 +662,7 @@
     const orbit=u.orbit??=gl.getUniformLocation(prog,'orbit');
     window.hollowFrame(draw,actor,W,H,ts,(size,height,x,z,outdoors,rotation=0)=>{
       if(outdoors==='ordeal'){
+        gl.uniform4f(vigil,x,0,100,0)
         gl.uniform2f(u.uHalf,size,size*c.height/c.width)
         gl.uniform2f(u.uCenter,0,3.5)
         gl.uniform1f(u.uSin,.38);gl.uniform1f(u.uCos,.925)
