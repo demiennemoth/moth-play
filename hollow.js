@@ -269,6 +269,8 @@ window.Hollow=function(g,m,nav,dialog){
    const rec=paths[paths.length-1]
    if(id==='B02')rec[0]='spring'
    if(id==='B01')rec[0]='glasshouse'
+   if(id==='A05')rec[0]='basin'
+   if(id==='P08')rec[0]='heath'
    if(id==='Дом'){rec[0]='inn';rec[3]=x<0?22:-18}
    if(id==='Вереск'||id==='P08'&&y<0&&y>-8){rec[0]='heath';if(Math.abs(x)<4&&y>-5&&y<0)rec[1]=Math.sign(x)*5.35}
    if(id==='Алтарь')rec[0]='post'
@@ -303,7 +305,7 @@ window.Hollow=function(g,m,nav,dialog){
    }
    for(let j=0;j<9;j++){
     const a=x+s*(1.9+random()*5.4),b=y-(2+random()*5.2)
-    if(Math.hypot(a-x-3.45,b-y+3.15)>1)prop(id===6?'P0'+(1+j%5):j%3?'Вереск':id===5?'A14':'P08',a,b,random()*100)
+    if((id===6||id===5||Math.abs(a-x)>4.65)&&Math.hypot(a-x-3.45,b-y+3.15)>1)prop(id===6?'P0'+(1+j%5):j%3?'Вереск':id===5?'A14':'P08',a,b,random()*100)
    }
    for(let j=0;j<2;j++)prop(id===5?'A07':'A06',x+s*(2.5+2*j),y-6.7)
   }
@@ -1145,7 +1147,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(a.k===2&&count(pick))body+=b('plant','В Лунный сад')
  body+=b('cancel','Закрыть')
  }
- if(draw&&rolls.length)body+='<div class="revealed">'+rolls.map(id=>'<img alt="'+lookup[id].name+'" title="'+lookup[id].name+'" src="icons/'+id+'.webp" width="48" height="48">').join('')+'</div>'
+ if(draw&&rolls.length)body+='<div class="revealed">'+rolls.map(id=>'<img alt="'+lookup[id].name+'" title="'+lookup[id].name+'" src="icons/'+id+'.webp" class="oracle-prize">').join('')+'</div>'
  if(!draw){
   body+='<label class="seek"><input type="search" placeholder="Поиск в категории" maxlength="60" aria-label="Поиск в категории"><span>Найдено '+found+' / '+items.length+'</span></label>'
   const visible=list.filter(v=>!filter||(filter===1?count(v.id):filter===2?!h.seen[v.id]:life.favorites.includes(v.id)))

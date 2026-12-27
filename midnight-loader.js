@@ -44,7 +44,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=109"><link rel="stylesheet" href="renaissance.css?v=109"><link rel="stylesheet" href="hollow.css?v=109"><script src="reliquary.js?v=109"><\/script><script src="atelier.js?v=109"><\/script><script src="model-cards.js?v=109"><\/script><link rel="stylesheet" href="living.css?v=109"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=109"><\/script><script src="living.js?v=109"><\/script><link rel="stylesheet" href="grimoire.css?v=109"><link rel="stylesheet" href="theatre.css?v=109"><link rel="stylesheet" href="ossuary.css?v=109"><link rel="stylesheet" href="woodcut.css?v=109"><script src="orchard.js?v=109"><\/script><script src="village.js?v=109"><\/script><script src="woodcut.js?v=109"><\/script><script src="demienne.js?v=109"><\/script><script src="hollow.js?v=109"><\/script><script src="estate-models.js?v=109"><\/script><script src="midnight.js?v=109"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=110"><link rel="stylesheet" href="renaissance.css?v=110"><link rel="stylesheet" href="hollow.css?v=110"><script src="reliquary.js?v=110"><\/script><script src="atelier.js?v=110"><\/script><script src="model-cards.js?v=110"><\/script><link rel="stylesheet" href="living.css?v=110"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=110"><\/script><script src="living.js?v=110"><\/script><link rel="stylesheet" href="grimoire.css?v=110"><link rel="stylesheet" href="theatre.css?v=110"><link rel="stylesheet" href="ossuary.css?v=110"><link rel="stylesheet" href="woodcut.css?v=110"><script src="orchard.js?v=110"><\/script><script src="village.js?v=110"><\/script><script src="woodcut.js?v=110"><\/script><script src="demienne.js?v=110"><\/script><script src="hollow.js?v=110"><\/script><script src="estate-models.js?v=110"><\/script><script src="midnight.js?v=110"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -155,6 +155,13 @@
       float arc=abs(length(seal)-2.36);
       float rune=1.-smoothstep(.017,.046,abs(arc-.086*abs(cos(18.*angle))));
       color+=vec3(.12,.32,.36)*rune*(.61+.39*cos(3.*angle-twilight));
+    }
+    if(surface==29){
+      vec2 uv=vec2(local.x,local.y+abs(local.z)*.22);
+      vec2 lead=abs(fract(vec2(uv.x*1.6+uv.y,uv.x*1.6-uv.y))-.5);
+      float panes=smoothstep(.018,.056,min(lead.x,lead.y));
+      float patina=noise(uv*19.)*.24+noise(uv*4.)*.52;
+      color=(.22+.78*panes)*(mix(vec3(.016,.047,.061),vec3(.08,.31,.29),patina)+vec3(.43,.11,.057)*exp(-abs(local.y-1.3)*2.));
     }
     if(surface==14||surface==15){
       float a=abs(N.x)>.6?local.z/3.:local.x/4.;
@@ -386,6 +393,12 @@
    color*=1.+.27*fleck;
    color+=vec3(.085,.096,.118)*pow(max(0.,dot(N,normalize(vec3(-.25,.62,.86)))+.1*fleck),12.);
   }
+  if(surface==72){
+   float ripple=sin(length(local.xz)*42.-twilight*3.+noise(local.xz*9.)*2.);
+   color=vec3(.014,.092,.12)+vec3(.13,.41,.46)*smoothstep(.64,1.,ripple)+.14*abs(N.z);
+  }
+  if(surface==73)color=mix(vec3(.095,.012,.029),vec3(.47,.08,.134),noise(local.xz*37.));
+  if(surface==20)color+=vec3(.043,.061,.072)*abs(N.y)*noise(local.xz*28.);
   if(surface==71)color=mix(vec3(.96,1.3,1.6),vec3(.065,.38,.53),smoothstep(.03,.21,abs(local.x)));
   if(surface==60){
     float soil=.31+.44*noise(local.xz*4.)+.43*noise(local.xz*32.);

@@ -122,7 +122,29 @@ window.Midnight={install(g){
   const [name,crop,count,pay,text]=task
   return title('У окна · '+(index+1)+' / 3')+card(crops[crop].icon,name,text+' '+crops[crop].name+' · '+amount(crop)+' / '+count,btn('offering:'+index,'Передать · +'+pay+' ☽',amount(crop)<count)+btn('sow:'+crop,'К грядке'))
  }
- function view(name){panel=name;let body='',heading='';
+ let prize=null,deck=[],turned=[],matched=[],miss=false
+ const seals=['key','moth','gear','oracle','home','garden']
+ const namesOfSeals=['Ключ','Моль','Механизм','Око','Дом','Сад']
+ const grades={Common:'Обычная',Rare:'Редкая',Epic:'Эпическая',Legendary:'Легендарная'}
+ function vigilCards(){
+  if(m.pairsDay===date())return '<p>Все имена вернулись в книгу. Следующая смена завтра.</p>'+btn('go:chest','К сундуку')
+  if(!deck.length){
+   deck=[0,1,2,3,4,5,0,1,2,3,4,5];matched=[];turned=[];miss=false
+   for(let j=11;j>0;j--){const i=Math.floor(Math.random()*(j+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  }
+  return '<p>У погибших остались только печати. Найдите шесть пар, чтобы вернуть им имена.</p><small>'+matched.length/2+' / 6 · награда 10 ☽ раз в день</small><div class="seals">'+deck.map((id,i)=>{
+   const done=matched.includes(i),open=done||turned.includes(i)
+   return '<button data-act="seal:'+i+'" '+(done?'disabled':'')+' aria-label="'+(open?namesOfSeals[id]:'Печать '+(i+1))+'"><img alt="" src="engraving/'+(open?seals[id]:'album')+'.png"></button>'
+  }).join('')+'</div><small>'+(miss?'Не совпали. Откройте следующую печать.':turned.length?'Найдите такую же печать.':'Коснитесь закрытой книги.')+'</small>'
+ }
+ function treasure(){
+  const item=prize?.item
+  return '<div class="treasure '+(item?item.rarity:'')+'"><img src="'+(item?item.image:'engraving/shop.png')+'" alt="">'+(item?'<strong>'+item.name+'</strong><small>'+grades[item.rarity]+' · '+(prize.duplicate?'Повтор · возвращено 5 ☽':'Новая вещь')+'</small>':'')+'</div><small>Коллекция '+owned.length+'/30 · у вас '+s.coins+' ☽</small>'+
+   btn('draw','Открыть сундук · 10 ☽',s.coins<10)+(item?btn('care:dress','В гардероб'):'')+
+   (m.pairsDay===date()?'':btn('go:pairs','Ночная смена · заработать 10 ☽'))+
+   '<details><summary>Шансы и повторы</summary>Обычные 55%, редкие 30%, эпические 12%, легендарные 3%. За повтор возвращается 5 ☽.</details>'
+ }
+ function view(name){if(panel!==name)$('mh-feedback').textContent='';panel=name;let body='',heading='';
   if(name==='build'){dialog.close();return tools('new')}
   if(window.buildMode)endBuild()
   if(name==='care'){heading='Моль';body='<small>Доверие '+Math.round(values.bond)+'% · Уход и игры укрепляют связь. Для мебели Моль сама подойдёт к предмету.</small>'+grid(Object.entries(names).map(([k,v])=>card(({pet:'♡',tickle:'✦',feed:'◉',sleep:'☾',wash:'♒',play:'♢',dress:'♛'})[k],v,({pet:'+ настроение и доверие',tickle:'+ настроение · немного энергии',feed:'−1 репа · +35 сытость',sleep:'Восстановление энергии в доме',wash:'Гигиена в ванной',play:'Игра восстанавливает настроение',dress:'30 вещей и сохранённые образы'})[k],btn('care:'+k,v,k==='feed'&&!s.harvest))))}
@@ -133,12 +155,14 @@ window.Midnight={install(g){
   if(name==='workshop'){heading='Садовая мастерская';body=grid([card('✧','Серебряная лейка','Ускоряет рост при поливе ещё на 4 секунды.',btn('tool:can',e.tools.includes('can')?'Куплено':'Купить · 60 ☽',e.tools.includes('can')||s.coins<60)),card('✿','Компост','Из двух реп: удобрение для следующего посева. Запас: '+e.compost,btn('compost','Изготовить',amount('turnip')<2)),card('☾','Лунный чай','Один лунный цветок и одна репа. Восстанавливает 25 энергии. Запас: '+e.tea,btn('brew','Заварить',amount('moon')<1||amount('turnip')<1)+btn('drink','Угостить Моль',!e.tea)),card('✧','Соседи','Обмен урожая на монеты',btn('go:neighbors','Выйти на тропы'))])}
   if(name==='farm'){heading='Ферма Моли';body='<small>Выбери культуру, затем коснись грядки и нажми «Посадить». Теплица открывает семена. Колодец справа поливает первую сухую грядку, пока она растёт. У северной ограды — лавка.</small>'+grid(Object.entries(crops).map(([k,v])=>card(v.icon,v.name,'Семена: '+m.seeds[k]+' · '+v.time+' сек. · урожай '+amount(k),btn('seed:'+k,m.seed===k?'Выбрано':'Выбрать',m.seed===k))))+btn('go:shop','Купить семена')+btn('go:workshop','Мастерская')+btn('go:neighbors','Соседи')}
   if(name==='farm')body+=btn('go:night','Фонарь у ворот')
-  if(name==='chest'){heading='Сундук фонаря';body=card('chest','Случайная одежда','10 ☽ · обычные 55%, редкие 30%, эпические 12%, легендарные 3%. Повтор возвращает 5 ☽.',btn('draw','Открыть сундук · 10 ☽',s.coins<10))}
+  if(name==='chest'){heading='Сундук фонаря';body=treasure()}
+  if(name==='pairs'){heading='Книга без имён';body=vigilCards()}
   if(name==='shop'){advance('shop');heading='Ночная лавка';body=btn('go:estate','Обустройство дома')+btn('go:workshop','Садовая мастерская')+btn('go:chest','✦ Сундук фонаря · 10 ☽')+'<small>☽ '+s.coins+' лунных монет · ✧ '+m.dust+' звёздной пыли. Только игровая валюта.</small>'+title('Семена и урожай')+grid(Object.entries(crops).map(([k,v])=>card(v.icon,v.name,'В запасе: '+m.seeds[k]+' · урожай: '+amount(k),btn('buy:'+k,'3 семени · '+v.price*3+' ☽',s.coins<v.price*3)+btn('sell:'+k,'Продать · +'+v.sell+' ☽',!amount(k)))))+title('Уход')+grid([card('◉','Корзина репы','3 порции еды',btn('food','Купить · 15 ☽',s.coins<15)),card('✧','Обмен пыли','1 пыль → 25 монет',btn('exchange','Обменять',m.dust<1))])+title('Обстановка дома')+grid(Object.entries(decor).map(([k,v])=>card(v.icon,v.name,'Атмосферное освещение комнаты',btn('decor:'+k,m.activeDecor===k?'Установлено':m.decor.includes(k)?'Установить':v.price+' ☽',m.activeDecor===k||(!m.decor.includes(k)&&s.coins<v.price)))))+title('Перестановка мебели')+grid(Object.entries(furnitureStyles).map(([k,v])=>card('♜',v.name,'Вариант разворота существующего 3D-кресла',btn('furniture:'+k,m.furnitureStyle===k?'Установлено':m.furnitureStyles.includes(k)?'Установить':v.price+' ☽',m.furnitureStyle===k||(!m.furnitureStyles.includes(k)&&s.coins<v.price)))))+title('Одежда на заказ')+grid(L.collection.filter(i=>!owned.includes(i.id)).slice(0,6).map(i=>card('♛',i.name,i.rarity,btn('clothes:'+i.id,'Купить · '+(clothingPrice[i.rarity]||30)+' ☽',s.coins<(clothingPrice[i.rarity]||30)),i.image)))+title('Сундук фонаря')+card('chest','Случайная одежда','10 ☽ · обычные 55%, редкие 30%, эпические 12%, легендарные 3%. Повтор возвращает 5 ☽.',btn('draw','Открыть сундук',s.coins<10))}
-  if(name==='quests'){heading='Поручения и награды';body=offeringCard()+btn('go:shop','Лавка · продать урожай')+btn('go:neighbors','Выйти к соседям')+'<small>Новый уровень каждые 100 XP · '+m.xp%100+'/100 до следующего.</small><div class="mh-progress"><i style="width:'+m.xp%100+'%"></i></div>'+title('История фонаря')+story.map(q=>quest(q)).join('')+title('Ежедневные · '+m.day)+daily.map(q=>quest(q,true)).join('')+title('Тайны и достижения')+secret.map(q=>quest(q)).join('')}
+  if(name==='quests'){heading='Поручения и награды';body=btn('go:pairs',m.pairsDay===date()?'Смена завершена':'Книга без имён · +10 ☽')+offeringCard()+btn('go:shop','Лавка · продать урожай')+btn('go:neighbors','Выйти к соседям')+'<small>Новый уровень каждые 100 XP · '+m.xp%100+'/100 до следующего.</small><div class="mh-progress"><i style="width:'+m.xp%100+'%"></i></div>'+title('История фонаря')+story.map(q=>quest(q)).join('')+title('Ежедневные · '+m.day)+daily.map(q=>quest(q,true)).join('')+title('Тайны и достижения')+secret.map(q=>quest(q)).join('')}
   if(name==='collection'){heading='Находки Моли';body=title('Мебель · '+e.models.length+'/'+models.catalog.length)+grid(models.catalog.map(([id,n])=>card('♜',e.models.includes(id)?n:'Неизвестный предмет',e.models.includes(id)?'В коллекции':'Не открыто')))+'<small>Одежда '+owned.length+'/30 · растения '+m.discovered.length+'/3</small>'+title('Растения')+grid(Object.entries(crops).map(([k,v])=>card(v.icon,m.discovered.includes(k)?v.name:'Неизвестный вид',m.discovered.includes(k)?'Найдено · в запасе '+amount(k):'Вырасти и собери растение')))+title('Одежда')+grid(L.collection.map(i=>card('✧',i.name,i.rarity+' · '+(owned.includes(i.id)?'В коллекции':'Не открыто'),'',i.image)))+btn('care:dress','Открыть гардероб')}
   if(name==='demienne'){heading='Moth Demienne';body=Demienne.page(0)+btn('titlepage','К началу')}
   if(name==='night'){heading='Фонарь у ворот';body=card('☾','Ночные находки','Раз в две минуты фонарь приносит случайный подарок из лощины.',btn('event','Осмотреть фонарь',Date.now()-m.eventAt<120000))+title('Легенда')+'<p>В ночь пожара во дворе приюта пересчитали детей. Одной девочки не хватало. С тех пор Моль оставляет у окна горячий чай. На почте её ждёт письмо, датированное завтрашним числом.</p>'}
+  if(name!=='chest')prize=null
   dialog.setAttribute('data-book',name);$('mh-heading').textContent=heading;$('mh-content').innerHTML=body;
   window.ModelCards?.mount(dialog);if(!dialog.open){$('mh-feedback').textContent='';dialog.showModal();}markGuide();
  }
@@ -242,7 +266,20 @@ window.Midnight={install(g){
   if(kind==='decor'){if(!m.decor.includes(k)){if(!cash(decor[k].price))return;m.decor.push(k)}m.activeDecor=k;say('Освещение установлено')}
   if(kind==='furniture'){if(!m.furnitureStyles.includes(k)){if(!cash(furnitureStyles[k].price))return;m.furnitureStyles.push(k)}const chair=s.furniture.find(x=>x.id==='chair');if(chair){chair.rot=furnitureStyles[k].rot;m.furnitureStyle=k;g.invalidate?.();say('Кресло переставлено')}}
   if(kind==='clothes'){const item=L.collection.find(i=>i.id===k);if(item&&!owned.includes(k)&&cash(clothingPrice[item.rarity]||30)){owned.push(k);event('clothes');say(item.name+' добавлено в коллекцию')}}
-  if(kind==='draw'){const r=pull();if(r){advance('draw');say(r.item.name+(r.duplicate?' · повтор, +5 ☽ возврат':' · новая вещь'))}}
+  if(kind==='seal'&&panel==='pairs'&&m.pairsDay!==date()){
+   const i=Number(k)
+   if(!Number.isInteger(i)||deck[i]==null||matched.includes(i))return
+   if(miss){turned=[];miss=false}
+   if(turned.includes(i))return
+   turned.push(i)
+   if(turned.length===2){
+    if(deck[turned[0]]===deck[i]){matched.push(...turned);turned=[]}
+    else miss=true
+   }
+   if(matched.length===12){m.pairsDay=date();s.coins+=10;deck=[];save();say('Имена восстановлены · +10 ☽')}
+   if(m.hollow?.life?.sound)Living.play(m.hollow.life,turned.length?'leaf':'spark')
+  }
+  if(kind==='draw'){const r=pull();if(r){prize=r;if(m.hollow?.life?.sound)Living.play(m.hollow.life,'draw');advance('draw');say(r.item.name+(r.duplicate?' · повтор, +5 ☽ возврат':' · новая вещь'))}}
   if(kind==='claim'){const q=[...story,...daily,...secret].find(q=>q[0]===k);if(!q)return;const d=daily.includes(q),claims=d?m.dailyClaimed:m.claimed,progress=q[3]==='collection'?owned.length:(d?m.daily:m.counts)[q[3]]||0;if(!claims[k]&&progress>=q[4]){claims[k]=true;s.coins+=q[5];m.dust+=q[6];xp(15);say('Награда получена!')}}
   if(kind==='event'&&Date.now()-m.eventAt>=120000){m.eventAt=Date.now();const r=Math.random();if(r<.33){m.seeds.moon+=3;say('Фонарь принёс три семени')}else if(r<.66){s.coins+=20;say('Найдено 20 монет')}else{m.dust++;event('sock');say('Найден подозрительный носок и пыль!')}}
   save();refresh();if(dialog.open)view(panel);

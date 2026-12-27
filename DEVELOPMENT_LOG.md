@@ -112,3 +112,6 @@
 
 ## Wisps 109
 База 7e8d882, backup/pilgrimage108. Ветка wisps103 была черновиком до обновлений 103–108. Проверки tests/wisps.py и tests/guide.py с SHOTS. Оригинальные районы и профиль сохранены.
+
+## Relic 110
+Ветка relic110 от d42e20a. Резерв backup/wisps109. tests/relic.py проверяет выдачу и дневное ограничение. Дата награды хранится в midnight.pairsDay, расклад только в текущем сеансе.

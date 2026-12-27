@@ -339,11 +339,35 @@ window.Village = function(install) {
   twig([0,0,0],1.66,.25,.1,7,.6)
   twig([0,1.43,0],1.32,.16,-.81,6,1.8)
  })
+ mesh('basin',()=>{
+  const polar=(a,r,y)=>[Math.cos(a)*r,y,Math.sin(a)*r]
+  for(const [y,r,h,t] of [[0,1.22,.13,1.2],[.13,1.1,.24,1.17],[.37,1.21,.1,1.2],[.47,1.2,.03,1.04],[.5,1.04,-.2,1.01],[.32,.42,.15,.29],[.47,.29,.62,.16],[1.09,.22,.21,.65],[1.3,.65,.1,.66],[1.4,.66,.03,.54],[1.43,.54,-.1,.52],[1.39,.17,.48,.06]])taper(0,y,0,r,h,rock,26,t,24)
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12
+   for(const [r,y] of [[1.035,.417],[.55,1.392]])face(72,light,[0,y,0],polar(a,r,y),polar(a+Math.PI/12,r,y))
+   if(i%3)continue
+   const stream=(j,offset)=>polar(a+offset,.63+j*.05,1.4+.036*j-.0196*j*j)
+   for(let j=0;j<8;j++)face(72,light,stream(j,-.026),stream(j,.026),stream(j+1,.02),stream(j+1,-.02))
+   const [x,,z]=polar(a,1.14,0)
+   taper(x,.19,z,.09,.43,rock,26,0,5)
+  }
+  taper(0,1.74,0,.139,.31,light,72,0,6)
+ })
  mesh('heath',()=>{
-  for(let i=0;i<190;i++){
-   let a=i*2.4,r=Math.sqrt(i/190)*.66,x=r*Math.cos(a),z=r*Math.sin(a),h=.14+(.77-r)*(.6+.32*Math.sin(i*37))
-   face(20,iron,[x-.09,h*.22,z],[x*1.38,h,z*1.38],[x+.09,h*.22,z+.075])
-   face(20,iron,[x,h*.22,z-.09],[x*1.38,h,z*1.38],[x,h*.22,z+.09])
+  for(let j=0;j<11;j++){
+   const a=j*2.4,h=.46+.23*Math.sin(j*13),r=.56*Math.sqrt(j/11)
+   const x=r*Math.cos(a),z=r*Math.sin(a)
+   taper(x,0,z,.026,h,iron,18,.009,5)
+   for(let i=0;i<9;i++){
+    const u=i*2.4+a,y=.07+i*h*.096
+    const leaf=(w,l,t)=>[x+l*Math.cos(u)-w*Math.sin(u),y+t,z+l*Math.sin(u)+w*Math.cos(u)]
+    for(const d of [-1,1])face(20,iron,leaf(0,0,0),leaf(.066*d,.14,.08),leaf(0,.29,.126),leaf(0,.14,.096))
+   }
+   if(j%2)for(let k=0;k<6;k++){
+    const u=k*Math.PI/3
+    const bud=(t,r,v)=>[x+r*Math.cos(t),h+v,z+r*Math.sin(t)]
+    face(73,light,[x,h, z],bud(u-.5,.09,.07),bud(u,.13,.16),bud(u+.5,.09,.07))
+   }
   }
  })
  // Low parcel trolley. Keep the centre aisle free for the player.
