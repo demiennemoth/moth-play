@@ -1,3 +1,46 @@
+// Only game state is accepted. Complete validation before writing either storage key.
+function readSave(raw,L,lookup){
+ const requireValue=v=>{if(!v)throw Error('Invalid game save')}
+ const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
+ const list=(a,test)=>Array.isArray(a)&&a.every(test)
+ const item=id=>typeof id==='string'&&Object.hasOwn(lookup,id)
+ const amount=v=>Number.isSafeInteger(v)&&v>=0
+ requireValue(typeof raw==='string'&&raw.length<=2*1024*1024)
+ const data=JSON.parse(raw),saved=data?.midnight?.hollow
+ function check(v,depth){
+  requireValue(depth<=32)
+  if(typeof v==='number')requireValue(Number.isFinite(v))
+  if(typeof v==='string')requireValue(!/[<>"']/.test(v))
+  if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){
+   requireValue(!['__proto__','constructor','prototype'].includes(key)&&!/[<>"']/.test(key))
+   check(value,depth+1)
+  }
+ }
+ check(data,0)
+ requireValue(record(saved)&&record(data.plots)&&amount(data.coins)&&amount(data.harvest))
+ const clothes=new Set(L.collection.map(v=>v.id))
+ requireValue(list(data.owned,id=>clothes.has(id)))
+ if(data.worn)requireValue(record(data.worn)&&Object.values(data.worn).every(id=>!id||clothes.has(id)))
+ for(const {id} of L.plots){
+  const plot=data.plots[id]
+  requireValue(record(plot)&&['locked','empty','growing','ready'].includes(plot.state))
+  if(plot.state==='growing')requireValue(Number.isFinite(plot.until))
+  if(plot.crop)requireValue(['turnip','moon','shade'].includes(plot.crop))
+ }
+ requireValue(list(saved.rooms,r=>list(r,p=>record(p)&&item(p.id)&&Number.isFinite(p.x)&&Number.isFinite(p.y)))&&saved.rooms.length)
+ requireValue(list(saved.plots,p=>p===null||record(p)&&item(p.id)&&lookup[p.id].k===2&&Number.isFinite(p.until)))
+ requireValue(list(saved.history,item))
+ for(const key of ['bag','seen','friends','built','found','style','visits'])requireValue(record(saved[key]))
+ if(data.furniture)requireValue(list(data.furniture,f=>record(f)&&L.home.furniture.some(v=>v.id===f.id)&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&(!f.asset||EstateModels.catalog.some(([id,,slot])=>f.asset===id&&f.id===slot)||L.home.furniture.some(v=>v.id===f.id&&v.asset===f.asset))))
+ const l=saved.life
+ if(l!=null){
+  requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
+  requireValue(list(l.favorites,item))
+  for(const key of ['finds','exhibits','memories'])requireValue(list(l[key]??[],v=>typeof v==='string'))
+  requireValue(Array.isArray(l.finds)&&Array.isArray(l.exhibits)&&l.exhibits.length<=9)
+ }
+ return data
+}
 window.Hollow=function(g,m,nav,dialog){
  const {items,groups,model}=Atelier,{state:s,canvas,save}=g
  const $=id=>document.getElementById(id),lookup=Object.fromEntries(items.map(a=>[a.id,a]))
@@ -89,8 +132,16 @@ window.Hollow=function(g,m,nav,dialog){
  // Reuse a single mesh for each finish.
  function panel(id,w,height,d,color){
  if(cache[id])return
- let p=EstateModels.mesh('E03')[0],pos=p.pos.map((v,j)=>[w,height,d][j%3]*Math.sign(v-(Math.max(...p.pos.filter((_,l)=>l%3===j%3))+Math.min(...p.pos.filter((_,l)=>l%3===j%3)))/2)/2)
- install(id,[{...p,pos,surface:id==="ground"?13:id.startsWith("floor")?11:id.startsWith("wall")?12:1,color:[...color,1]}])
+ // Independent room panels. Furniture geometry has no bearing on the walls.
+ const pos=[],norm=[],half=[w/2,height/2,d/2]
+ for(let i=0;i<3;i++)for(const sign of [-1,1]){
+  const n=[0,0,0];n[i]=sign
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){
+   const vertex=n.slice();vertex[(i+1)%3]=a;vertex[(i+2)%3]=sign*b
+   pos.push(...vertex.map((v,j)=>v*half[j]));norm.push(...n)
+  }
+ }
+ install(id,[{pos:new Float32Array(pos),norm:new Float32Array(norm),surface:id==="ground"?13:id.startsWith("floor")?11:id.startsWith("wall")?12:1,color:[...color,1]}])
  }
  install('glow',model(1,10).filter(p=>p.surface===9))
  const finishes=[[.19,.095,.105],[.055,.15,.15],[.16,.11,.21]]
@@ -291,23 +342,10 @@ window.Hollow=function(g,m,nav,dialog){
   const link=document.createElement('a');link.download=file;link.href=url;link.click()
   setTimeout(()=>URL.revokeObjectURL(url),2000)
  }
+ const maxBackup=2*1024*1024
  function restore(raw){
   try{
-   const data=JSON.parse(raw),saved=data.midnight?.hollow
-   if(!saved||!data.plots||!Number.isFinite(data.coins)||!Array.isArray(data.owned)||!Array.isArray(saved.plots)||!saved.rooms?.length||!Array.isArray(saved.rooms)||!saved.rooms.every(r=>Array.isArray(r)&&r.every(p=>lookup[p.id]&&Number.isFinite(p.x)&&Number.isFinite(p.y))))throw Error()
-   const check=(v,depth=0)=>{
-    if(depth>32||typeof v==='string'&&/[<>]/.test(v))throw Error()
-    if(v&&typeof v==='object')for(const [k,value] of Object.entries(v)){
-     if(['__proto__','constructor','prototype'].includes(k)||/[<>]/.test(k))throw Error()
-     check(value,depth+1)
-    }
-   }
-   check(data)
-   if(!g.L.plots.every(p=>data.plots[p.id])||!saved.plots.every(p=>!p||lookup[p.id]?.k===2))throw Error()
-   if(saved.life){
-    for(const k of ['favorites','finds','exhibits'])if(!Array.isArray(saved.life[k]))throw Error()
-    if(!saved.life.stamps||!Number.isInteger(saved.life.chapter))throw Error()
-   }
+   const data=readSave(raw,g.L,lookup)
    if(!confirm('Сохранить текущую игру в резервной копии и открыть выбранную?'))return
    localStorage.setItem('moth-before-import',JSON.stringify(s))
    localStorage.setItem('moth-midnight-v1',JSON.stringify(data));window.restoringHollow=true;location.reload()
@@ -337,7 +375,12 @@ window.Hollow=function(g,m,nav,dialog){
    if(k==='export')download(URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'})),'Midnight-Hollow-'+day()+'.json')
    if(k==='import'){
     const input=document.createElement('input');input.type='file';input.accept='.json'
-    input.onchange=async()=>{if(input.files[0])restore(await input.files[0].text())}
+    input.onchange=async()=>{
+     const file=input.files[0]
+     if(!file)return
+     if(file.size>maxBackup){msg='Размер копии больше 2 МБ';render();return}
+     try{restore(await file.text())}catch{msg='Не удалось прочитать файл';render()}
+    }
     input.click()
    }
    if(k==='full')(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{msg='Полный экран недоступен';render()})

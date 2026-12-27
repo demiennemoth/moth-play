@@ -30,6 +30,8 @@ with sync_playwright() as pw:
  frame('town')
  act('tab5')
  p.evaluate("nextFrame(performance.now())")
+ p.evaluate("""()=>{window.sheet=document.createElement('canvas');sheet.width=1200;sheet.height=1950;
+ const ctx=sheet.getContext('2d');ctx.fillStyle='black';ctx.fillRect(0,0,1200,1950);ctx.fillStyle='ivory';ctx.font='14px Georgia'}""")
  seen=set()
  for cat in range(8):
   act('cat'+str(cat))
@@ -39,7 +41,11 @@ with sync_playwright() as pw:
    item.evaluate("c=>c.scrollIntoView({block:'center',behavior:'instant'})")
    p.wait_for_function("key=>document.querySelector('[data-model='+key+']').classList.contains('rendered')",arg=key,timeout=9000)
    assert item.evaluate("""c=>c.getContext('2d').getImageData(0,0,180,180).data.some((x,i)=>i%4===3&&x>0)"""),key
+   item.evaluate("""(c,i)=>{const ctx=sheet.getContext('2d'),x=i%10*120,y=Math.floor(i/10)*130
+   ctx.drawImage(c,x,y,112,112);ctx.fillText(c.dataset.model,x+35,y+124)}""",len(seen))
    seen.add(key)
   p.screenshot(path=str(out/('category'+str(cat)+'.jpg')))
   print(cat,len(seen),errors,flush=True)
  assert len(seen)==150 and not errors
+ import base64
+ (out/'sheet.jpg').write_bytes(base64.b64decode(p.evaluate("sheet.toDataURL('image/jpeg',.95).split(',')[1]")))

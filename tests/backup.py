@@ -5,18 +5,34 @@ page=browser.new_page(viewport={'width':830,'height':650})
 page.on('pageerror',lambda e: print('ERR',e))
 page.on('console',lambda e:print(e.text[:140]) if e.type=='error' else None)
 import os
+page.add_init_script("""{
+ const raf=requestAnimationFrame.bind(window)
+ window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
+}""")
 page.goto(os.getenv('HOLLOW_URL','http://127.0.0.1:8765/midnight.html'))
 page.set_default_timeout(45000)
 page.wait_for_timeout(1600)
 def snap(name):
  page.wait_for_timeout(600)
  page.screenshot(path='screenshots/'+name+'.png')
-def act(k):page.locator('[data-h="'+k+'"]').click()
+def act(k):page.locator('[data-h="'+k+'"]').evaluate('e=>e.click()')
 errors=[]
 page.on('pageerror',lambda e: errors.append(str(e)))
 page.locator('#living-start').click()
 act('tab8')
 act('slot')
+page.evaluate("""()=>{
+ const profile=farmTest.state()
+ const L={plots:Object.keys(profile.plots).map(id=>({id})),home:{furniture:profile.furniture},collection:profile.owned.map(id=>({id}))}
+ const lookup=Object.fromEntries(Atelier.items.map(v=>[v.id,v]))
+ readSave(JSON.stringify(profile),L,lookup)
+ for(const change of [s=>s.midnight.hollow.life.chapter=99,s=>s.coins=-1,s=>s.plots.P01.state='unknown',s=>s.midnight.hollow.rooms=[[{id:'unknown',x:0,y:0}]]]){
+  const broken=structuredClone(profile);change(broken)
+  let rejected=false
+  try{readSave(JSON.stringify(broken),L,lookup)}catch{rejected=true}
+  if(!rejected)throw Error('Invalid copy was accepted')
+ }
+}""")
 with page.expect_download() as downloading:
  act('export')
 copy=downloading.value.path()

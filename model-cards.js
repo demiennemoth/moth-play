@@ -96,10 +96,11 @@ window.ModelCards = (() => {
     for(const {pos} of parts) for(let j=0;j<pos.length;j+=3)
       radius=Math.max(radius,Math.hypot(pos[j]-center[0],pos[j+1]-center[1],pos[j+2]-center[2]))
     return parts.map(({pos,norm,idx,color,surface})=>{
-      const vao=gl.createVertexArray()
+      const vao=gl.createVertexArray(),buffers=[]
       gl.bindVertexArray(vao)
       function buffer(target,data){
-        gl.bindBuffer(target,gl.createBuffer())
+        const buffer=gl.createBuffer();buffers.push(buffer)
+        gl.bindBuffer(target,buffer)
         gl.bufferData(target,data,gl.STATIC_DRAW)
       }
       const vertices=pos.map((v,i)=>(v-center[i%3])*.95/radius)
@@ -109,7 +110,7 @@ window.ModelCards = (() => {
         gl.vertexAttribPointer(j,3,gl.FLOAT,false,0,0)
       })
       if(idx)buffer(gl.ELEMENT_ARRAY_BUFFER,idx)
-      return {vao,color,finish:surface||0,motif:surface>=40?surface-40:surface===3?12:surface===36||surface===2?14:13,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
+      return {vao,buffers,color,finish:surface||0,motif:surface>=40?surface-40:surface===3?12:surface===36||surface===2?14:13,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
     })
   }
   function paint(c) {
@@ -139,6 +140,20 @@ window.ModelCards = (() => {
     }
     if([...visible].some(c=>c.spin))frame=requestAnimationFrame(animate)
   }
+  // Dispose only the preview context's buffers. World meshes are independent.
+  function trim(){
+    if(!gl||meshes.size<=32)return
+    const pinned=new Set(Array.from(visible,c=>c.dataset.model))
+    for(const [id,parts] of meshes){
+      if(pinned.has(id))continue
+      for(const p of parts){
+        gl.deleteVertexArray(p.vao)
+        for(const buffer of p.buffers)gl.deleteBuffer(buffer)
+      }
+      meshes.delete(id)
+      if(meshes.size<=32)break
+    }
+  }
   async function prepare(c){
     const id=c.dataset.model
     if(!surface)init()
@@ -148,6 +163,9 @@ window.ModelCards = (() => {
       if(!parts?.length||!visible.has(c))return
       if(!meshes.has(id))meshes.set(id,upload(parts))
     }
+    const parts=meshes.get(id)
+    meshes.delete(id);meshes.set(id,parts)
+    trim()
     paint(c)
   }
   let observer
@@ -160,7 +178,7 @@ window.ModelCards = (() => {
         else{visible.delete(c);c.spin=false;if(!c.isConnected)observer.unobserve(c)}
       }
     })
-    for(const c of visible)if(!c.isConnected)visible.delete(c)
+    for(const c of visible)if(!c.isConnected){visible.delete(c);observer.unobserve(c)}
     for(const c of root.querySelectorAll('canvas[data-model]')){
       if(c.rotation!=null)continue
       c.rotation=-.38

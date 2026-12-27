@@ -19,6 +19,8 @@ function inspect(group,id,parts){
 for(const v of Atelier.items.filter(v=>v.k))inspect(Atelier.groups[v.k]||v.k,v.id,Atelier.model(v.k,v.i))
 Village((id,p)=>inspect('Village',id,p))
 for(const [id] of EstateModels.catalog)inspect('Estate',id,EstateModels.mesh(id))
+const batches=EstateModels.catalog.flatMap(([id])=>EstateModels.mesh(id)).length
+assert(batches<=80, "Furniture batch regression: "+batches)
 const src=fs.readFileSync('index.html','utf8')
 const decode=vm.runInThisContext('(()=>{'+src.slice(src.indexOf('function decode(value)'),src.indexOf('const models=Object.fromEntries'))+';return loadGLB})()')
 for(const [id,data] of Object.entries(JSON.parse(src.split(',DATA=')[1].split(';')[0])))inspect(id==='Moth'?id:'Farm',id,id==='Moth'?Reliquary.tailor(decode(data)):decode(data))

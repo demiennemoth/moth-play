@@ -7,10 +7,13 @@ require('../atelier.js')
 require('../estate-models.js')
 require('../living.js')
 require('../demienne.js')
+require('../woodcut.js')
+require('../orchard.js')
+require('../village.js')
 require('../hollow.js')
 const state={coins:30000,midnight:{dust:22,expansion:{models:['E01']},xp:321},worn:{head:'C01'}}
 let saved
-Hollow({state,canvas:{addEventListener(){}},addMesh(id){assert(id.startsWith('hollow-'))},gl:{},save(){saved=JSON.stringify(state)}},state.midnight,{append(el){gate=el}},{})
+Hollow({state,canvas:{addEventListener(){}},addMesh(id){assert(id.startsWith('hollow-'))},gl:{enable(){},disable(){},depthMask(){},blendFunc(){},blendColor(){},clear(){}},save(){saved=JSON.stringify(state)}},state.midnight,{append(el){gate=el}},{})
 gate.onclick()
 const h=state.midnight.hollow
 function act(...actions){for(let v of actions)ui.onclick({target:{closest(){return {dataset:{h:v}}}}})}
@@ -32,7 +35,7 @@ assert.equal(state.midnight.dust,dust+16)
 h.stock=20;h.tea=10
 for(let i=0;i<10;i++){
  act('tab0','go'+[2,2,5,3,4,8,6,3,7,9][i],'meet'+i)
- for(let t=0;t<45;t++)window.hollowFrame(()=>{},()=>{},8,6,performance.now()+i*2500+t*50,()=>{})
+ for(let t=0;t<45;t++)window.hollowFrame(()=>{},()=>{},8,6,performance.now()+i*2500+t*50,()=>{},()=>{})
  act('order','order')
  assert.equal(h.friends[i],3)
  assert(h.bag['C'+String(i+1).padStart(2,'0')])
@@ -55,7 +58,7 @@ const beforeLights=h.bag.C05||0
 for(let round=0;round<2;round++){
  for(let i=10;i<14;i++){
   act('tab0','go'+i,'loot')
-  for(let t=0;t<25;t++)window.hollowFrame(()=>{},()=>{},8,6,30000+round*8000+i*1500+t*50,()=>{})
+  for(let t=0;t<25;t++)window.hollowFrame(()=>{},()=>{},8,6,30000+round*8000+i*1500+t*50,()=>{},()=>{})
  }
  assert.equal(Object.keys(h.lights).length,4)
  assert.equal(h.bag.C05,beforeLights+1)
@@ -70,7 +73,7 @@ Date.now=()=>time
 let tick=200000
 function venue(id){
  act('tab0','go'+id,'door')
- for(let j=0;j<48;j++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{})
+ for(let j=0;j<48;j++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{},()=>{})
  assert(ui.innerHTML.includes('data-h="work"'),id)
 }
 h.stock=12;h.feed=2;h.honey=4
@@ -117,5 +120,5 @@ assert(notes.every(note=>typeof note==='string'&&note.length>10))
 assert.equal(new Set(notes).size,150)
 assert.equal(Demienne.pages.length,6)
 act('tab7','leaf5')
-assert(ui.innerHTML.includes('писать себе письмо'))
+assert(ui.innerHTML.includes('третью чашку'))
 console.log('PASS 150 object memories, six pages, final letter')

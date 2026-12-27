@@ -60,6 +60,21 @@ if(type==='wardrobe'){
 }
 if(type==='bed')for(let j=-5;j<=5;j++)box(j*w*.08,1.005,d*.296,.055,.018,d*.395,j%2?ivory:silver)
 if(type==='bath')for(const s of [-1,1])for(const y of [.51,.91])box(0,y,s*d*.51,w*.96,.045,.06,silver)
-return parts}
+// One buffer per finish instead of a separate draw for every bevelled block.
+const groups=new Map()
+for(const part of parts){
+ const key=part.surface+'-'+part.color.join(',')
+ if(!groups.has(key))groups.set(key,[])
+ groups.get(key).push(part)
+}
+return Array.from(groups.values(),list=>{
+ const size=list.reduce((n,p)=>n+p.pos.length,0)
+ const pos=new Float32Array(size),norm=new Float32Array(size)
+ let offset=0
+ for(const part of list){
+  pos.set(part.pos,offset);norm.set(part.norm,offset);offset+=part.pos.length
+ }
+ return {...list[0],pos,norm}
+})}
 return {catalog,mesh};
 })();
