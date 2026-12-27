@@ -31,6 +31,7 @@ act('tab7')
 before=state()
 
 act('read')
+act('omitplay')
 snap('next')
 assert state()['coins']==before['coins']+25
 assert state()['midnight']['hollow']['life']['chapter']==1

@@ -459,3 +459,22 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 #hollow .porcelain.empty i{background:radial-gradient(circle,#e5dbc6 31%,#877960 44%,#dfd4bb 58%,#675748 65%)}
 #hollow .breakfast .roll button[data-h]{display:block;margin:6px auto;width:96%}
 #hollow .breakfast .roll button:disabled{opacity:1;color:#c5bdac;border-style:dotted}
+body.roaming:has(#hollow.ordeal) #app #stage{inset:0!important;height:100dvh!important;width:100%!important}
+body.roaming:has(#hollow.ordeal) #app #stage canvas{height:100%!important}
+#hollow.ordeal{pointer-events:auto;background:linear-gradient(#030202 0%,transparent 34%,transparent 65%,#030202 100%);text-align:center;color:#fff0d6}
+#hollow.ordeal .bill,#hollow.ordeal .cue{position:absolute;left:50%;transform:translateX(-50%);width:min(92%,660px);font:clamp(17px,2.6vh,26px)/1.25 Georgia,serif;text-shadow:0 2px 4px black}
+#hollow.ordeal .bill{top:3%;background:#050303d9;border-block:1px solid #977545;padding:8px}
+#hollow.ordeal .bill small{color:#dab47c;font:14px Georgia,serif}
+#hollow.ordeal .bill p{margin:5px}
+#hollow.ordeal .cue{bottom:11%;font-size:17px;background:#060404ed;padding:8px 0}
+#hollow.ordeal button[data-h]{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);color:#e8d5b9;background:#080706;border:1px solid #a48a61;padding:6px;min-height:44px}
+#hollow.ordeal button.cord{bottom:auto;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;font:26px Georgia,serif;color:#ffdf91;box-shadow:0 0 16px #ab713b;background:#130b06e0}
+@media(max-height:500px){
+ #hollow.ordeal .bill{top:0;font-size:15px;padding:2px;width:78%}
+ #hollow.ordeal .bill small{display:none}
+ #hollow.ordeal .cue{bottom:0;width:66%;font-size:14px}
+ #hollow.ordeal button[data-h=omitplay]{left:auto;right:0;transform:none;font-size:12px}
+}
+#hollow.ordeal button.cord{top:calc(50% - min(10.78vw,12.76dvh))}
+#hollow.ordeal button[data-h=cord0]{left:calc(50% - min(29.44vw,34.87dvh))}
+#hollow.ordeal button[data-h=cord2]{left:calc(50% + min(29.44vw,34.87dvh))}

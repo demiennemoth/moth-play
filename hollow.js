@@ -42,6 +42,7 @@ function readSave(raw,L,lookup){
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
   if(l.breakfast!=null)requireValue(typeof l.breakfast==='string'&&/^[12]{0,6}$/.test(l.breakfast)&&l.breakfast.length<=l.chapter+1)
+  if(l.ordeal!=null)requireValue(amount(l.ordeal)&&l.ordeal<=7)
   if(l.trace!=null)requireValue(l.trace===1||l.trace===2)
   requireValue(list(l.favorites,item))
   for(const key of ['finds','exhibits','memories'])requireValue(list(l[key]??[],v=>typeof v==='string'))
@@ -949,6 +950,14 @@ window.Hollow=function(g,m,nav,dialog){
  if(typeof window.addEventListener==='function'){
   window.addEventListener('keydown',e=>{
    if(!active||e.target?.tagName==='INPUT')return
+   if(performing()){
+    if(e.repeat)return
+    if(e.key==='Escape')closePlay(true)
+    if(e.code==='ArrowLeft')pull(0)
+    if(e.code==='ArrowRight')pull(2)
+    if(e.code==='Space'&&e.target?.tagName!=='BUTTON'){e.preventDefault();pull(1)}
+    return
+   }
    if(e.key==='Escape'){
     const camera=ui.querySelector('.watch details[open]')
     if(camera){camera.open=false;camera.querySelector('summary').focus();return}
@@ -964,6 +973,77 @@ window.Hollow=function(g,m,nav,dialog){
   window.addEventListener('keyup',e=>keys.delete(e.code))
   document.addEventListener?.('visibilitychange',()=>{if(document.hidden)Living.ambience(false)})
   window.addEventListener('blur',()=>{keys.clear();releaseStick();stopManual();Living.ambience(false)})
+ }
+ // A performance interrupts the first stitch. Only settled beats enter the save.
+ const performing=()=>life.ordeal>0&&life.ordeal<7
+ let stageX=-1.38,destinationCord=null,stageTime=0,hoist=0
+ function stageText(){
+  const beat=life.ordeal
+  const lines=[
+   '',
+   '«Дырка в шубе, пыль в углу! Покажи, как ты убила девочку!»',
+   '«Плохо! В тот раз она звала тебя гораздо дольше. Сначала!»',
+   '«Да зашейте ей рот! Она опять кричит девочке, куда бежать!»',
+   '«Ты что творишь? Мы семьдесят лет покупаем билеты на её смерть!»',
+   '«Ты что творишь? Мы семьдесят лет покупаем билеты на её смерть!»',
+   'В кармане пальто лежал билет на первый ряд. На обороте моим почерком — «Будить меня за минуту до пожара».'
+  ]
+  const hint=['','Потяните за средний шнур, чтобы поднять занавес.','На сцене осталось одно пальто. Тяните ещё раз.','Боковые нити держат зрителей. Перережьте их.','Осталась правая нить.','Осталась левая нить.','Заберите пальто.'][beat]
+  ui.className='ordeal'
+  ui.innerHTML='<div class="bill"><small>Площадь приюта · Спектакль № '+(beat===1?'25 566':'25 567')+'</small><p aria-live="polite">'+lines[beat]+'</p></div><div class="cue">'+hint+'</div><button data-h="omitplay">Пропустить</button>'
+  const labels=['Перерезать левую нить','Потянуть за шнур','Перерезать правую нить']
+  for(const n of beat<=2||beat===6?[1]:beat===3?[0,2]:beat===4?[2]:[0]){
+   const btn=document.createElement('button')
+   btn.dataset.h='cord'+n
+   btn.className='cord'
+   btn.setAttribute('aria-label',beat===6?'Забрать пальто':labels[n])
+   btn.textContent=beat===6?'↓':n===1?'↓':'✂︎'
+   ui.append(btn)
+  }
+ }
+ function closePlay(skipped){
+  destinationCord=null;stageX=0;life.ordeal=7
+  if(!skipped)memory('Я забрала пальто. Впервые за семьдесят лет в зале никто не хлопал.')
+  tab=7;save();render()
+ }
+ function pull(n){
+  if(destinationCord!==null||!ui.querySelector('[data-h=cord'+n+']'))return
+  destinationCord=n
+ }
+ function playFrame(show,actor,t,focus,w,h){
+  focus(Math.max(4.5,3.8*w/h),0,0,0,'ordeal')
+  const dt=Math.max(0,Math.min(.1,(t-stageTime)/1000))
+  stageTime=t
+  if(destinationCord!==null){
+   const goal=life.ordeal===1?1.38:life.ordeal===2?-1.38:(destinationCord-1)*2.65
+   stageX+=clamp(goal-stageX,-dt*5,dt*5)
+   if(Math.abs(stageX-goal)<.01){
+    const n=destinationCord
+    destinationCord=null
+    if(life.ordeal===6){closePlay(false);return}
+    life.ordeal=life.ordeal===3?(n===0?4:5):life.ordeal>=4?6:life.ordeal+1
+    save();stageText()
+   }
+  }
+  const beat=life.ordeal
+  show('flies',0,0,-.16)
+  const lift=beat===1?0:beat===2?2.25:7
+  hoist+=clamp(lift-hoist,-dt*6,dt*6)
+  show('ironDrop',0,-.22,hoist)
+  for(const d of [-1,1]){
+   const cut=beat===6||beat===(d<0?4:5)
+   for(let j=0;j<3;j++){
+    const x=d*(1.02+j*1.35),z=2.1-.24*j
+    show('juryBench',x,z,0)
+    if(!cut)show('puppetWire',x,z,2.52)
+    show('juryHead',x+(cut?.15*d:0),z,cut?.27:1.16+.08*Math.sin(t*.003+j),cut?60*d:(stageX-x)*7)
+   }
+   if(!cut)show('bellpull',d*2.65,-.55,1.1)
+  }
+  if(beat<=2)show('bellpull',0,-.55,beat===1?1.1:1.83)
+  if(beat>=2)show('smallCoat',0,.28)
+  window.hollowMotion=destinationCord===null?'idle':'walk'
+  actor({x:stageX,y:-1.85,z:destinationCord===null?0:.1*Math.abs(Math.sin(t*.012)),rot:destinationCord===null?0:stageX<(beat===1?1.38:beat===2?-1.38:(destinationCord-1)*2.65)?90:-90})
  }
  function frame(draw,actor,w,y,t,focus,backdrop=(_,paint)=>paint(),illuminate=()=>{}){
  W=w;H=y
@@ -983,6 +1063,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  previous=t
  function show(id,x,z,up=0,r=0){if(!cache[id]&&!pending[id])ensure(id);if(cache[id])draw('hollow-'+id,x,z,up,r)}
+ if(performing()){playFrame(show,actor,t,focus,w,y);return}
  if(pick&&!edit){if(cache[pick]){focus(Math.max(...bounds[pick]),bounds[pick][1]);show(pick,0,0,0,angle+t/52)}else ensure(pick);return}
  if(here()){street(show,actor,t,focus,w,y,backdrop);return}
  if(insideVenue){
@@ -1204,6 +1285,7 @@ window.Hollow=function(g,m,nav,dialog){
   else section.prepend(card)
  }
  function render(){
+ if(performing()){stageText();return}
  let body='',b=button,a=lookup[pick],list=group(cat),scene=h.rooms[room]
  if(tab>=7)body=menu(b)
  else if(tab===-1)body=''
@@ -1330,6 +1412,11 @@ window.Hollow=function(g,m,nav,dialog){
  function action(v){
  releaseStick();stopManual()
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
+ if(performing()){
+  if(k==='omitplay')closePlay(true)
+  else if(k==='cord')pull(n)
+  return
+ }
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
  if(['mirror','answer','listen','echoaudio'].includes(k)){
   if(k==='mirror'&&![7,9].includes(tab))return
@@ -1432,6 +1519,7 @@ window.Hollow=function(g,m,nav,dialog){
    if(life.trace)memory(traces[life.trace][1])
    Living.effect(life,'knock')
   }
+  if(!life.ordeal){life.ordeal=1;keys.clear();target=null;route=[]}
   bookmark=null;life.chapter++;s.coins+=25
  }
  if(k==='favorite'&&pick){const i=life.favorites.indexOf(pick);if(i<0)life.favorites.push(pick);else life.favorites.splice(i,1)}
@@ -1607,7 +1695,7 @@ window.Hollow=function(g,m,nav,dialog){
  function tap(e){
  if(!active)return
  e.preventDefault();e.stopImmediatePropagation()
- if(!W||pick)return
+ if(performing()||!W||pick)return
  const outdoor=here()&&tab===-1&&!edit
  if(outdoor&&!steer(e))return
  if(edit&&e.type==='pointerdown'){canvas.setPointerCapture?.(e.pointerId)}

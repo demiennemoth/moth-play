@@ -49,7 +49,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=114"><link rel="stylesheet" href="renaissance.css?v=114"><link rel="stylesheet" href="hollow.css?v=114"><script src="reliquary.js?v=114"><\/script><script src="atelier.js?v=114"><\/script><script src="model-cards.js?v=114"><\/script><link rel="stylesheet" href="living.css?v=114"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=114"><\/script><script src="living.js?v=114"><\/script><link rel="stylesheet" href="grimoire.css?v=114"><link rel="stylesheet" href="theatre.css?v=114"><link rel="stylesheet" href="ossuary.css?v=114"><link rel="stylesheet" href="woodcut.css?v=114"><script src="orchard.js?v=114"><\/script><script src="village.js?v=114"><\/script><script src="woodcut.js?v=114"><\/script><script src="demienne.js?v=114"><\/script><script src="hollow.js?v=114"><\/script><script src="estate-models.js?v=114"><\/script><script src="midnight.js?v=114"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=115"><link rel="stylesheet" href="renaissance.css?v=115"><link rel="stylesheet" href="hollow.css?v=115"><script src="reliquary.js?v=115"><\/script><script src="atelier.js?v=115"><\/script><script src="model-cards.js?v=115"><\/script><link rel="stylesheet" href="living.css?v=115"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=115"><\/script><script src="living.js?v=115"><\/script><link rel="stylesheet" href="grimoire.css?v=115"><link rel="stylesheet" href="theatre.css?v=115"><link rel="stylesheet" href="ossuary.css?v=115"><link rel="stylesheet" href="woodcut.css?v=115"><script src="orchard.js?v=115"><\/script><script src="village.js?v=115"><\/script><script src="woodcut.js?v=115"><\/script><script src="demienne.js?v=115"><\/script><script src="hollow.js?v=115"><\/script><script src="estate-models.js?v=115"><\/script><script src="midnight.js?v=115"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   // Runs inside the embedded engine, with access to key, fresh and state.
   function protectedStorage(){
@@ -619,6 +619,12 @@
     gl.uniform1f(twilight,ts/1000);
     const orbit=u.orbit??=gl.getUniformLocation(prog,'orbit');
     window.hollowFrame(draw,actor,W,H,ts,(size,height,x,z,outdoors,rotation=0)=>{
+      if(outdoors==='ordeal'){
+        gl.uniform2f(u.uHalf,size,size*c.height/c.width)
+        gl.uniform2f(u.uCenter,0,3.5)
+        gl.uniform1f(u.uSin,.38);gl.uniform1f(u.uCos,.925)
+        gl.uniform1f(orbit,0);return
+      }
       if(outdoors){gl.uniform1f(orbit,rotation);
         gl.uniform2f(u.uHalf,size,height);gl.uniform2f(u.uCenter,x,z);
         gl.uniform1f(u.uSin,.39);gl.uniform1f(u.uCos,.921);gl.uniform1f(u.room,-1);return

@@ -76,6 +76,7 @@ with sync_playwright() as pw:
  assert '42' in p.locator('.money').inner_text()
  tap('journalroute')
  tap('read')
+ tap('omitplay')
  tap('back')
  assert '67' in p.locator('.money').inner_text()
  assert not p.locator('[data-h=deliver],[data-h=journalroute]').count()

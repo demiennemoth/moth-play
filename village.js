@@ -29,6 +29,85 @@ window.Village = function(install) {
   install(id,array)
  }
  // Folded paper and a polygonal wax seal, facing the square.
+ // The jury is assembled once. Their heads and the flies move independently.
+ const bone=[.87,.76,.53],velvet=[.33,.017,.024],juryGold=[.87,.47,.12]
+ function oval(x,y,z,a,b,c,color){
+  const pt=(i,j)=>{
+   const u=i*Math.PI/8,v=j*Math.PI/10
+   return [x+a*Math.cos(u)*Math.sin(v),y+b*Math.cos(v),z+c*Math.sin(u)*Math.sin(v)]
+  }
+  for(let i=0;i<16;i++)for(let j=0;j<10;j++){
+   const p=pt(i,j),q=pt(i+1,j),r=pt(i+1,j+1),s=pt(i,j+1)
+   if(j)face(4,color,p,q,r)
+   if(j<9)face(4,color,p,r,s)
+  }
+ }
+ mesh('juryHead',()=>{
+  oval(0,.63,0,.53,.55,.44,bone)
+  for(const d of [-1,1]){
+   oval(d*.218,.62,.385,.157,.18,.065,iron)
+   oval(d*.218,.57,.45,.028,.03,.015,juryGold)
+   oval(d*.314,.389,.286,.123,.093,.083,bone)
+  }
+  taper(0,.31,.445,.077,.17,iron,4)
+  box(0,.045,.265,.57,.22,.21,iron,4)
+  for(let i=-3;i<=3;i++){
+   box(i*.077,.17,.394,.066,.12,.08,bone,4)
+   box(i*.077,0,.37,.067,.088,.09,bone,4)
+  }
+  oval(0,1.07,0,.68,.055,.68,iron)
+  taper(0,1.09,0,.38,.53,iron,4,.45,16)
+  taper(0,1.12,0,.404,.12,velvet,4,.418,16)
+  oval(0,1.62,0,.45,.045,.45,iron)
+ })
+ mesh('juryBench',()=>{
+  taper(0,0,0,.62,1.04,iron,4,.5)
+  for(let i=0;i<18;i++){
+   const a=i*Math.PI/9
+   box(.47*Math.cos(a),.97+.1*Math.cos(a),.44*Math.sin(a),.17,.23,.17,bone,4)
+  }
+  for(let i=0;i<3;i++)oval(0,.32+i*.22,.54,.052,.052,.04,juryGold)
+  box(0,0,.71,1.42,.34,.19,velvet,4)
+  box(0,.34,.71,1.42,.052,.24,juryGold,4)
+  for(const d of [-1,1])for(let i=0;i<4;i++)box(d*(.28+i*.068),.21,.85,.047,.21,.08,bone,4)
+ })
+ mesh('flies',()=>{
+  for(let i=-20;i<=20;i++)box(i*.58,0,0,.566,.15,18,i%2?oak:rock,18)
+  for(let i=-22;i<=22;i++){
+   box(i*.54,.15,-5,.56,13,.4,i%2?velvet:[.15,.011,.019],4)
+   box(i*.54,.15,-4.75,.045,13,.06,juryGold,4)
+  }
+  for(const d of [-1,1])for(let i=0;i<9;i++){
+   let x=d*(3.92+i*.45)
+   taper(x,.15,0,.36,11,i%2?velvet:[.18,.01,.02],4,.31,12)
+   taper(x,.25,0,.38,.14,juryGold,4,.38)
+  }
+ })
+ mesh('ironDrop',()=>{
+  for(let i=-6;i<=6;i++){
+   box(i*.105,0,0,.098,7,.1,i%2?rock:iron,4)
+   for(let j=0;j<4;j++)box(i*.105,.1+j*.74,.055,.035,.035,.038,juryGold,4)
+  }
+  box(0,.01,0,1.42,.06,.22,juryGold,4)
+ })
+ mesh('puppetWire',()=>taper(0,0,0,.012,13,bone,4,.012))
+ mesh('bellpull',()=>{
+  taper(0,.48,0,.035,12,juryGold,4,.035)
+  taper(0,.07,0,.21,.42,juryGold,4,.065)
+  oval(0,.53,0,.105,.112,.105,bone)
+  taper(0,0,0,.225,.07,velvet,4,.225)
+ })
+ mesh('smallCoat',()=>{
+  taper(0,.1,0,.41,.93,velvet,4,.24,16)
+  for(const d of [-1,1]){
+   box(.318*d,.32,0,.18,.68,.26,velvet,4)
+   box(.318*d,.29,0,.19,.09,.28,bone,4)
+   oval(.14*d,1,.13,.16,.07,.17,bone)
+  }
+  for(let i=0;i<3;i++)oval(0,.44+.18*i,.354-i*.033,.045,.045,.043,juryGold)
+  box(0,0,0,.85,.06,.42,oak)
+  box(0,.05,0,.05,1.22,.05,juryGold)
+ })
  // Seven leaded lancets share a brass rim. The sockets match the hall jewels.
  function rose(y,z,r){
   const brass=[.68,.42,.16]

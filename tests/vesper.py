@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1600)
     page.screenshot(path=str(out/'close.jpg'),quality=98)
     def click(key):page.locator('[data-h='+key+']').click()
-    for key in ['door','work','tab7','read','leaf1']:
+    for key in ['door','work','tab7','read','omitplay','leaf1']:
         click(key)
     assert 'Письмо подписано моей рукой. На нём завтрашнее число.' in page.locator('.letterleaf').inner_text()
     assert page.evaluate("JSON.parse(localStorage['moth-midnight-v1']).midnight.hollow.life.chapter")==1

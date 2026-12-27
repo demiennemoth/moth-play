@@ -25,6 +25,7 @@ act('work')
 act('back')
 act('tab7')
 act('read')
+act('omitplay')
 assert page.evaluate("JSON.parse(localStorage['moth-midnight-v1']).midnight.hollow.life.chapter")==1
 snap('journal')
 act('back')

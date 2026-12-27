@@ -26,6 +26,7 @@ with sync_playwright() as pw:
  def read(n):
   if p.locator('[data-h=back]').count():act('back')
   act('tab7','read')
+  if n==1:act('omitplay')
   assert state()['life']['chapter']==n
   print('chapter',n,flush=True)
  act('lessonskip')

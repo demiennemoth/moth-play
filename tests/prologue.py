@@ -72,6 +72,7 @@ with sync_playwright() as pw:
  assert 'Узелок' in p.locator('.first-letter [role=status]').inner_text()
  assert p.evaluate('midnightTest.state().midnight.hollow.life.trace')==2
  tap('read')
+ tap('omitplay')
  step(5)
  frame('reply')
  assert p.evaluate('midnightTest.state().coins')==67

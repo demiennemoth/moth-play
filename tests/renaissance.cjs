@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 global.window=global
 global.setInterval=()=>{}
 let ui,gate
-global.document={createElement:()=>({querySelector:()=>null}),body:{append(el){ui=el},classList:{add(){},remove(){}}}}
+global.document={createElement:()=>({querySelector:()=>null,dataset:{},append(){},setAttribute(){}}),body:{append(el){ui=el},classList:{add(){},remove(){}}}}
 require('../atelier.js')
 require('../estate-models.js')
 require('../living.js')
@@ -82,7 +82,7 @@ function venue(id){
  assert(ui.innerHTML.includes('data-h="work"'),id)
 }
 h.stock=12;h.feed=2;h.honey=4
-venue(2);act('work','back','tab7','read','read')
+venue(2);act('work','back','tab7','read','omitplay','read')
 assert.equal(h.life.chapter,2)
 venue(3);act('bake','serve')
 venue(5);act('work')

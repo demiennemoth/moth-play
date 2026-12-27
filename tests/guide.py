@@ -52,6 +52,7 @@ with sync_playwright() as pw:
  step(4)
  frame('journal')
  tap('read')
+ tap('omitplay')
  step(5)
  tap('tab1')
  step(6)
