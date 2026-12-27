@@ -79,6 +79,44 @@ window.Village = function(install) {
   const pt=(i,d)=>[d*Math.cos(i*Math.PI/16),y+d*Math.sin(i*Math.PI/16)*Math.cos(tilt),d*Math.sin(i*Math.PI/16)*Math.sin(tilt)]
   for(let i=0;i<32;i++)face(4,gilt,pt(i,r),pt(i+1,r),pt(i+1,r-.075),pt(i,r-.075))
  }
+ // Mill wheel, moon well, eclipsed dial and border spires.
+ for(let id=10;id<=13;id++)mesh('shrine'+id,()=>{
+  const base=(y,r,h,top,c=rock,s=26)=>taper(0,y,0,r,h,c,s,top,12)
+  base(0,.82,.16,.72)
+  base(.16,.71,.12,.65,gilt,4)
+  base(.28,.62,.65,id===11?.62:.35)
+  base(.93,.43,.12,.72,gilt,4)
+  if(id===10||id===12){
+   hoop(.73,1.58,0)
+   if(id===10){
+    for(let i=0;i<8;i++){
+     const a=i*Math.PI/4
+     const spoke=(r,w)=>[r*Math.cos(a)-w*Math.sin(a),1.58+r*Math.sin(a)+w*Math.cos(a),.04]
+     face(4,oak,spoke(.09,-.05),spoke(.9,-.09),spoke(.9,.09),spoke(.09,.05))
+    }
+   }else{
+    hoop(.52,1.58,0)
+    for(let i=0;i<12;i++){
+     const a=i*Math.PI/6
+     box(.61*Math.cos(a),1.55+.61*Math.sin(a),0,.06,.09,.08,light,62)
+    }
+   }
+  }else for(const side of [-1,1]){
+   const x=side*.57
+   box(x,1,0,.14,1.05,.17,rock,26)
+   taper(x,2,0,.21,id===11?.38:.91,gilt,4)
+   if(id===13)box(x,1.6,0,.49,.08,.13,gilt,4)
+  }
+  if(id===11){
+   box(0,1.87,0,1.4,.11,.15,oak,4)
+   box(0,1.45,0,.03,.43,.03,gilt,4)
+   base(1.05,.54,.04,.54,light,62)
+  }
+ })
+ mesh('ember108',()=>{
+  taper(0,0,0,.02,.28,light,19,.18)
+  taper(0,.28,0,.18,.39,light,19)
+ })
  mesh('orrery',()=>{
   mount()
   for(const a of [-.45,.6,1.35])hoop(.99,1.72,a)

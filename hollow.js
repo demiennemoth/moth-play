@@ -446,12 +446,51 @@ window.Hollow=function(g,m,nav,dialog){
   }
   Living.effect(life,wrongEcho&&k==='answer'?'knock':echoes[h.seals]?.[6]||'toll')
  }
+ // Resolve goals from the same flags as the chapter rewards, including early finds.
+ function destination(){
+  const c=life.chapter
+  if(!chapter())return {label:'Прочесть финал',action:'leaf'}
+  if(Living.progress(h)[c])return {label:'Глава готова · +25 ☽',action:'journal'}
+  if(c===1){
+   const i=homes.findIndex((j,i)=>!h.friends[i]&&!locked(j))
+   return {id:homes[i],action:'meet',i,label:'Найти · '+at(6,i).name,count:Object.keys(h.friends).length+'/3'}
+  }
+  if(c===3){
+   const id=[10,11,12,13].find(j=>!h.lights[j])
+   return {id,action:'loot',label:'Зажечь · '+places[id],count:Object.keys(h.lights).length+'/4'}
+  }
+  const id=c===0?2:c===4?4:life.finds.length?8:life.stamps[5]!==day()?5:life.stamps[6]!==day()?6:10
+  if(locked(id)&&m.dust<id-6){
+   const free=districts.find(j=>!locked(j)&&h.found[j]!==day())
+   if(free)return {id:free,action:'loot',label:'Собрать пыль · '+places[free]}
+   return {action:'income',label:'Поручения за пыль'}
+  }
+  return {id,action:'door',label:({2:'Идти на почту',4:'Войти в башню',5:'Искать в склепе',6:'Искать в лесу',8:'В музей',10:'На рыбалку'})[id]+(locked(id)?' · '+(id-6)+' ✧':'')}
+ }
+ function lead(){
+  const d=destination()
+  if(d.action==='income'){action('income');return}
+  if(d.action==='journal'){action('tab7');return}
+  if(d.action==='leaf'){action('leaf5');return}
+  if(locked(d.id)&&!confirm('Открыть район «'+places[d.id]+'» за '+(d.id-6)+' ✧?'))return
+  edit=pick=null;furn=bed=-1;gardenHelp=puzzle=false
+  navigate(d.id)
+  action(d.action==='meet'?'meet'+d.i:d.action)
+ }
+ function questPanel(b){
+  const d=destination(),task=chapter()
+  const title=task?.[0]||'Тринадцатый час'
+  const note=task?task[1]:'Все пять глав открыты. Узнайте, кто вернулся домой.'
+  const link=!life.chapter&&!life.letter&&place===2?b('postroute',d.label):d.action==='journal'?b('read','Прочитать главу · +25 ☽'):b('lead',d.label)
+  return '<article class="questline"><img alt="" src="engraving/leaf-'+life.chapter+'.webp"><div><small>'+
+   (task?'Глава '+(life.chapter+1)+' из 5':'Эпилог')+(d.count?'　◆　'+d.count:'')+'</small><h2>'+title+'</h2><p>'+note+'</p>'+link+'</div></article>'
+ }
  function menu(b){
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
   if(tab===11)return mirror(b)
-  if(tab===7)return b('mirror','За стеклом · Загадки '+h.seals+'/3')+vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter)
+  if(tab===7)return questPanel(b)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)
   if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
@@ -593,8 +632,18 @@ window.Hollow=function(g,m,nav,dialog){
  function approach(i){
   if(homes[i]!==place||locked(place))return
   const position=resident(i,performance.now()),[x,y]=position
-  pause={i,position}
-  walkTo(x+(x<px?1.42:-1.42),y-.44,{i})
+  pause={i,position};target=goal=null;route=[]
+  // A fixed side of the resident can be inside a wall or bench.
+  const heading=Math.atan2(py-y,px-x)
+  for(const offset of [0,1,-1,2,-2,3,-3,4]){
+   const angle=heading+offset*Math.PI/4
+   const a=x+1.25*Math.cos(angle),b=y+1.25*Math.sin(angle)
+   if(region(a,b)!==place||obstacles.some(([u,v,r])=>Math.hypot(u-a,v-b)<r+.08))continue
+   walkTo(a,b,{i})
+   const end=route.at(-1)||target
+   if(end&&Math.hypot(end[0]-x,end[1]-y)<1.86)break
+  }
+  if(goal?.i!==i){msg='Здесь проход закрыт';return}
   msg='Идём к '+['Эдгару','Агате','Мортису','Арахне','Весперу','Корвину','Флоре','Пипу','Ирис','Люмену'][i]
  }
  let steering=null,manual=false
@@ -650,7 +699,7 @@ window.Hollow=function(g,m,nav,dialog){
    turn=Math.atan2(a,-b)*180/Math.PI
   }else stopManual()
 
-  if(!target)return
+  if(!target||dt<=0)return
   let [x,y]=target,d=Math.hypot(x-px,y-py),step=Math.min(.76,Math.max(0,dt)*.0068)*(drag?Math.min(1,Math.hypot(steering.dx,steering.dy)/36):1)
   const k=d?Math.min(1,step/d):0
   let a=px+(x-px)*k,b=py+(y-py)*k
@@ -722,10 +771,14 @@ window.Hollow=function(g,m,nav,dialog){
   for(const id of districts){
    const [x,z]=centers[id]
    if(!inView(x,z))continue
-   if(h.lights[id])show('glow',x+3.45,z-3.15,2.16)
+   if(id>=10&&cache['shrine'+id]){
+    show('shrine'+id,x+4.48,z-2.85)
+    if(h.lights[id])show('ember108',x+4.48,z-2.52,1.22+.08*Math.sin(t/530))
+   }
+   if(h.lights[id])show('glow',x+4.48,z-2.52,1.5)
    if(h.found[id]!==day()){
-    show('Искра',x+3.45,z-3.15,2.24+.16*Math.sin(t/350))
-    if(place===id)marks.push(['loot',x+3.45,z-3.15,2.72,id>=10&&!h.lights[id]?'✧ Зажечь':'✧ Находка'])
+    show('Искра',x+(id>=10?4.48:3.45),z-3.15,2.24+.16*Math.sin(t/350))
+    if(place===id)marks.push(['loot',x+(id>=10?4.48:3.45),z-3.15,2.72,id>=10&&!h.lights[id]?'✧ Зажечь':'✧ Находка'])
    }
    for(let j=0;j<(life.light?2:8);j++)show('Искра',x+5*Math.sin(j*13+t/6700),z+3*Math.cos(j*11+t/8100),.74+.61*Math.sin(j+t/800))
   }
@@ -1111,6 +1164,12 @@ window.Hollow=function(g,m,nav,dialog){
   body+='<div class="tray">'+visible.map(v=>b('item'+v.id,portrait(v.id)+(life.favorites.includes(v.id)?'♥ ':'')+v.name+'<br>'+(v.k===6?places[homes[v.i]]:v.price+' ☽ · ×'+count(v.id)),false,v===a)).join('')+'</div><small class="no-items" hidden>Здесь пока пусто. Измените фильтр или поиск.</small>'
  }
  }
+ if(tab===0||tab===3||tab===9){
+  const next=destination()
+  if(tab===0||tab===3&&life.chapter===1||tab===9&&!catchAt&&life.chapter>0&&(next.action==='journal'||next.id!==place)){
+   body='<div class="threadline">'+b('lead','✦ '+next.label)+'</div>'+body
+  }
+ }
  const rowOffset=pick?ui.querySelector('.tray')?.scrollTop||0:0
  const scroll=ui.querySelector('.tray')?.scrollLeft||0
  const roaming=tab===-1
@@ -1121,10 +1180,11 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','','','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income'):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income',life.chapter>0&&chapter()?destination().label:''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
  teach()
+ if(tab===0)ui.querySelector('[data-h="go'+destination().id+'"]')?.classList.add('waypoint')
  const search=ui.querySelector('.seek input')
  if(typeof ui.querySelectorAll==='function'){
   const labels={tab8:'Настройки',exit:'Дом Моли',tab1:'Залы приюта',farmroute:'Ферма Моли',left:'Повернуть влево',right:'Повернуть вправо',snap:'Сфотографировать',closer:'Приблизить',farther:'Отдалить'}
@@ -1206,6 +1266,7 @@ window.Hollow=function(g,m,nav,dialog){
   navigate(life.chapter?0:2)
   save();render();return
  }
+ if(k==='lead'){lead();return}
  if(k==='deliver'&&place===2&&tab===-1)k='door'
  if(k==='journalroute'&&place===2&&tab===-1){k='tab';n=7}
  if(k==='postroute'&&place===2&&tab===7){tab=-1;k='door'}
@@ -1305,6 +1366,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(h.found[place]===day())msg='Здесь тихо до завтра'
  else{h.found[place]=day();let rare=Math.random()<.12;m.dust+=rare?3:1;s.coins+=8;msg=rare?'Звездопад · +3 ✧':'В щели мерцает пыль · +1 ✧';if(place===9)add(at(7,19).id)
  if(place>=10&&!h.lights[place]){
+  Living.effect(life,'toll');memory(verses[place-10])
   h.lights[place]=true;msg=verses[place-10]
   if(Object.keys(h.lights).length===4){add('C05');s.coins+=60;msg='Четыре огня · Небесный компас и 60 ☽'}
  }}

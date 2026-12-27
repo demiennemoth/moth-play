@@ -338,3 +338,26 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
  #hollow .mirror small{text-align:center}
  #hollow .silverglass{width:98px;margin:14px auto}
 }
+
+/* The story and its current destination share a single illuminated plate. */
+#hollow.folio .questline{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:4%;max-width:740px;margin:14px auto;padding:18px 4%;text-align:left;background:url(engraving/rule.png) center top/100% 6px no-repeat,url(engraving/rule.png) center bottom/100% 6px no-repeat,radial-gradient(ellipse at 18% 52%,#20201e,#050505 69%)}
+#hollow .questline img{width:100%;height:auto;max-height:210px;object-fit:contain;filter:sepia(.26)}
+#hollow .questline small{text-align:left;color:#c2aa7c;letter-spacing:.11em;font:small-caps 15px Georgia}
+#hollow .questline h2{color:#f3e5c7;font:normal clamp(22px,3vw,34px)/1.07 Georgia;margin:6px 0}
+#hollow .questline p{margin:8px 0 12px;color:#ddd9d2;font:17px/1.3 Georgia}
+#hollow .questline button[data-h],#hollow .threadline button[data-h]{background:#14130f;border:1px solid #948061;box-shadow:inset 0 0 0 3px #090805;min-height:44px;padding:8px 14px;color:#f5dcaa;font:17px Georgia;white-space:normal}
+#hollow .threadline{margin:6px auto;text-align:center}
+#hollow .sidetales{display:flex;justify-content:center;flex-wrap:wrap}
+#hollow .sidetales button[data-h]{color:#ded9cc;min-height:42px}
+#hollow.mapping .atlas button.waypoint{outline:2px solid #e6ca90;outline-offset:-3px;color:#ffdfa9}
+#hollow :is(.plates,.dock) button[data-h]:is(:focus-visible,:hover,.lit){background:linear-gradient(90deg,transparent,#24221d,transparent);color:#ffe3ac;box-shadow:inset 0 -2px #ad9161}
+#hollow.walking output button[data-h=lead]{color:#f6dfa9;white-space:normal;line-height:1.05}
+#hollow.walking .dispatch{position:absolute;bottom:12%;left:54%;transform:translateX(-50%);background:#060606ec;border-block:1px solid #8e7854;max-width:70%;color:#e4d7bc;padding:8px 16px;text-align:center;pointer-events:none;animation:dispatch108 5s forwards}
+@keyframes dispatch108{0%,80%{opacity:1}100%{opacity:0}}
+@media(max-width:900px){
+ #hollow.walking .dispatch{bottom:134px;left:50%;width:82%;font:15px Georgia}
+ #hollow.walking nav.plates button{font-size:12px}
+ #hollow .questline p{font-size:15px}
+ #hollow .questline button[data-h]{font-size:15px;padding:6px 9px;margin:0}
+ #hollow .questline small{font-size:13px}
+}
