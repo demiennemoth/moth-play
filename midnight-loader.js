@@ -6,7 +6,7 @@
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="reliquary.js?v=91"><\/script><script src="atelier.js?v=91"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=91"><\/script><script src="living.js?v=91"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=91"><script src="orchard.js?v=91"><\/script><script src="village.js?v=91"><\/script><script src="woodcut.js?v=91"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=91"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=91"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="reliquary.js?v=91"><\/script><script src="atelier.js?v=92"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=91"><\/script><script src="living.js?v=91"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=91"><script src="orchard.js?v=92"><\/script><script src="village.js?v=91"><\/script><script src="woodcut.js?v=91"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=91"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=91"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -188,6 +188,10 @@
       vec2 toLamp=vec2(abs(p.x)-2.45,min(abs(p.y-15.),min(abs(p.y+2.6),abs(p.y+21.))));
       color+=vec3(.46,.19,.045)*exp(-dot(toLamp,toLamp)*.48);
     }
+    if(surface==39){
+      float wave=sin(length(local.xz)*21.-twilight*1.35+noise(local.xz*4.));
+      color=vec3(.012,.036,.048)+vec3(.056,.104,.126)*smoothstep(.72,1.,wave);
+    }
     if(surface==29){
       vec2 bars=abs(fract(local.xy+local.z*vec2(0.,.85))-.5);
       color=vec3(.045,.127,.148)*(.72+noise(local.xz*4.))*(1.-.87*smoothstep(.435,.49,max(bars.x,bars.y)));
@@ -265,6 +269,57 @@
     color+=vec3(.15,.065,.018)*exp(-pow(abs(abs(world.x)-4.6),2.)-pow(abs(world.z-.82),2.));
   }
   outColor=vec4(pow(max(color`)
+  // Tile positions follow scripts/damask.py. The padded border keeps adjacent materials
+  // out of the texture footprint. Use derivatives before fract to avoid seams at repeats.
+  replace('uniform sampler2D town;', 'uniform sampler2D clothAtlas;uniform sampler2D detailAtlas;uniform sampler2D town;')
+  replace('outColor=vec4(pow(max(color',`int tileId=-1;
+  vec2 st=vec2(local.x+.63*local.z,local.y+.35*local.z);
+  if(surface==14||surface==15||surface==26){
+    tileId=0;st=vec2(local.x+local.z,local.y)*.31;
+  }else if(surface==16||surface==17||surface==38){
+    tileId=1;st=vec2(surface==38?local.x:local.x+local.z,-local.y)*.36;
+  }else if(surface==1||surface==18&&uColor.r>.04||surface==30){
+    tileId=2;st=vec2(local.x+local.z*.54,local.y+local.z)*.76;
+  }else if(surface==3){tileId=3;st*=1.24;}
+  else if(surface==35){tileId=4;st=vec2(atan(local.z,local.x)*.63661977,local.y+length(local.xz)*.4);}
+  else if(surface==11){tileId=5;st=world.xz*.19;}
+  else if(surface==12){tileId=6;st=world.xy*.27;}
+  else if(surface==37||surface==31){tileId=7;st*=1.5;}
+  else if(surface==36||surface==2){tileId=8;st*=.81;}
+  if(tileId>=0){
+    vec2 cell=vec2(float(tileId%3),float(tileId/3));
+    vec2 sampleAt=(cell*384.+8.+fract(st)*368.)/1152.;
+    vec2 dx=dFdx(st)*.319444,dy=dFdy(st)*.319444;
+    float lod=clamp(log2(max(.001,1152.*max(length(dx),length(dy)))),0.,4.);
+    vec3 dye=textureLod(clothAtlas,sampleAt,lod).rgb;
+    vec3 detail=textureLod(detailAtlas,sampleAt,lod).rgb;
+    float fibre=dot(dye,vec3(.27,.58,.15));
+    float diffuse=.41+.59*abs(dot(N,L));
+    float relief=clamp(dot(detail.xy-.5,vec2(-.76,.94)),-.34,.34);
+    float lustre=(1.-detail.z)*pow(clamp(dot(N,normalize(vec3(-.29,.62,.74)))+relief,0.,1.),9.);
+    if(tileId==0){
+      if(surface==26)color=mix(color,dye*dye*diffuse*vec3(.55,.61,.8),.64);
+      else if(max(color.r,color.b)<.37)color*=.46+1.57*fibre;
+    }
+    if(tileId==1)color=dye*dye*vec3(.76,.87,1.14)*diffuse;
+    if(tileId==2)color*=mix(vec3(1.),.24+2.55*dye,surface==30?.24:.84);
+    if(tileId==3)color=mix(color,dye*dye*diffuse,.49);
+    if(tileId==4){
+      float course=floor(local.y/.32);
+      float joint=abs(fract(st.x*4.-course*.5)-.5);
+      float seam=1.-.63*smoothstep(.435,.5,joint);
+      color=dye*dye*diffuse*vec3(.94,1.18,1.18)*seam*(.67+.55*smoothstep(.0,1.15,local.y));
+    }
+    if(tileId==5)color=mix(color,color*(.21+2.9*dye),.7);
+    if(tileId==6){
+      float archR=length(vec2(abs(mod(world.x+1.5,3.)-1.5)+.41,max(0.,world.y-1.74)));
+      if(archR>1.57||world.y<.46)color=color*(.29+2.1*dye)+.16*dye*dye;
+    }
+    if(tileId==7)color*=.19+1.89*fibre;
+    if(tileId==8)color=color*(.45+1.89*fibre)+dye*dye*diffuse*.39;
+    color=color*(1.+relief)+lustre*(tileId==3?.29:.054);
+  }
+  outColor=vec4(pow(max(color`)
   replace('function frame(ts){',`if(gl){
    function bindMaterial(slot,name,file){
     const tile=gl.createTexture();
@@ -287,6 +342,7 @@
    bindMaterial(0,'town','village.webp');
    bindMaterial(2,'meadow','meadow.jpg');
    bindMaterial(1,'timber','wood.jpg');
+   bindMaterial(3,'clothAtlas','damask.webp');bindMaterial(4,'detailAtlas','relief.webp');
   }
   function frame(ts){`)
   replace("const name=animation(),time=", "const name=L.clips[window.hollowMotion]?window.hollowMotion:animation(),time=")

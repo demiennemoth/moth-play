@@ -15,9 +15,9 @@ const palette=[0x382334,0xc69049,0x783248,0x49766a,0xffe6bc,0x24203b,0x697f9f,0x
 const {sin,cos,PI}=Math
 function model(k,i){
 const parts={}
-function shape(x,y,z,w,h,d,c,style=0,r=0){
+function shape(x,y,z,w,h,d,c,style=0,r=0,finish=0){
  if(!Number.isInteger(c)||c<0||c>=palette.length)throw Error("Unknown atelier pigment "+c+" at "+k+"."+i)
- const p=parts[c]??={pos:[],norm:[],color:[16,8,0].map(b=>((palette[c]>>b&255)/255)**2).concat(1),surface:c===7?9:c===1?3:c===8?1:4}
+ const p=parts[finish?finish+'-'+c:c]??={pos:[],norm:[],color:[16,8,0].map(b=>((palette[c]>>b&255)/255)**2).concat(1),surface:finish?finish:k===6&&c!==7&&c!==1&&c!==5&&c!==4?37:c===7?9:c===1?3:c===8?1:4}
  const edge=(style===1||style===3)&&Math.min(w,h,d)>.105?Math.min(.022,.09*w,.09*d,.09*h):0
  const portrait=k===6&&!style&&Math.max(w,h,d)>.37
  const small=k===6&&!style&&Math.max(w,h,d)<.18
@@ -178,7 +178,7 @@ if(k===6){
  const spread=[.34,.4,.55,.49,.5,.5,.47,.51,.29,.45][i]
  for(let j=0;j<20;j++){
   const t=(j/20-.5)*4.85, hem=.24+.05*cos(t*6+i),length=.42+.08*sin(i)
-  o(x+spread*sin(t),y-.26-length*.35,.045+.36*cos(t),.163,length+hem*.34,.115,cloth,0,sin(t)*.43)
+  o(x+spread*sin(t),y-.26-length*.35,.045+.36*cos(t),.163,length+hem*.34,.115,cloth,0,sin(t)*.43,36)
   if(j%2===0)orb(x+spread*1.14*sin(t),y-.26-length*.79,.048,1,.04+.368*cos(t))
  }
  // Each brow is tapered towards the temple. Two pinpoints reflect the window.

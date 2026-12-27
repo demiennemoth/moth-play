@@ -187,14 +187,14 @@ window.Orchard={
    const at=(i,r,y)=>[Math.cos(i*Math.PI/8)*r,y,Math.sin(i*Math.PI/8)*r]
    for(let j=0;j<4;j++)for(let i=0;i<16;i++){
     const a=i+j*.5,b=a+.965,y=j*.32,r=j===3?1.56:1.41
-    face(26,rock,at(a,r,y),at(a,r,y+.30),at(b,r,y+.30),at(b,r,y))
-    face(26,rock,at(a,r,y+.30),at(a,1,y+.30),at(b,1,y+.30),at(b,r,y+.30))
-    if(!j)face(29,moss,[0,.82,0],at(i,1.34,.82),at(i+1,1.34,.82))
+    face(35,rock,at(a,r,y),at(a,r,y+.30),at(b,r,y+.30),at(b,r,y))
+    face(35,rock,at(a,r,y+.30),at(a,1,y+.30),at(b,1,y+.30),at(b,r,y+.30))
+    if(!j)face(39,moss,[0,.82,0],at(i,1.34,.82),at(i+1,1.34,.82))
    }
    for(const side of [-1,1]){
     box(side*1.25,1.21,0,.2,2.77,.25,oak)
     taper(side*1.25,3.98,0,.24,.71)
-    face(18,oak,[-1.88,2.91,side*1.24],[1.88,2.91,side*1.24],[1.88,4,0],[-1.88,4,0])
+    face(38,oak,[-1.88,2.91,side*1.24],[1.88,2.91,side*1.24],[1.88,4,0],[-1.88,4,0])
     box(side*1.25,2.23,.24,.32,.49,.28,light,19)
    }
    box(0,2.68,0,3.31,.16,.17,oak)
