@@ -205,7 +205,7 @@ body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{backg
 
 /* Cast silver. Corners are fixed dies, intervening panels repeat at their native ratio. */
 #app #stage .reliquary{
- --band:clamp(22px,2.1vw,42px);inset:0;box-sizing:border-box;
+ --band:clamp(30px,3vw,56px);inset:0;box-sizing:border-box;
  border:var(--band) solid transparent;border-image:url(engraving/repousse.webp) 96 round;
  box-shadow:inset 0 0 24px 6px #000b;background:none;z-index:3
 }
@@ -223,7 +223,7 @@ body:not(.roaming) #app #stage:before,body:not(.roaming) #app #stage:after{backg
 #hollow.walking .exposure button{min-height:38px;justify-content:center}
 #hollow.walking output:empty:after{content:'Нажмите на дорогу, чтобы идти';font-size:.87em;letter-spacing:normal}
 @media(max-width:900px),(max-height:540px){
- #app #stage .reliquary{--band:clamp(12px,3.8vw,18px)}
+ #app #stage .reliquary{--band:clamp(16px,4.7vw,23px)}
  #hollow.venue section,#hollow.speaking section,#mh-panel,#hollow.folio section{border-width:8px}
  #hollow.walking .watch summary:after{font-size:10px}
  #hollow.walking .watch summary img{height:18px}
@@ -245,4 +245,20 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
  #hollow.walking .returns img{width:19px;height:24px}
  #hollow.walking .watch summary:after{display:none}
  body.roaming:has(.venue) #app #stage{top:48px!important;bottom:32%!important}
+}
+#hollow.mapping .atlas button img{width:min(100%,14vh,148px);height:auto;aspect-ratio:1;object-fit:contain;outline:none;background:#000}
+#hollow.walking output button[data-h],#app #mh-visit button,#mh-panel button[data-act]:enabled,#app #action:enabled{
+ background:#000 url(engraving/keyplate.webp) center/100% 100% no-repeat!important;
+ color:#fbe4b7!important;text-decoration:none;min-height:40px;padding:6px 12px
+}
+#mh-panel button[data-act^=bed],#mh-panel button[data-act^=go]{min-height:46px}
+#app #gi-quick button:active,#mh-panel button[data-act]:enabled:active{filter:brightness(1.45)}
+#app #gi-quick[data-build],#app #stage:has(#gi-quick[data-build]) #mh-visit [data-go=farm]{display:none!important}
+#app #stage:has(#gi-quick[data-build]) #mh-visit{bottom:6%}
+#mh-panel[open] #mh-content small{font:15px/1.36 Georgia,serif;color:#ded6c9}
+#mh-panel[open] #mh-content button[data-act]{font:600 15px/1.2 Georgia,serif}
+#mh-panel[open] #mh-content button[data-act^=offering]:enabled{color:#ffdc91!important;box-shadow:0 0 10px #d0a15163}
+#mh-panel canvas.model-card.rendered,#hollow canvas.model-card.rendered{
+ background:#000 url(engraving/rule.png) bottom center/100% 6px no-repeat!important;
+ max-width:100%;height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 3px #000,0 0 0 2px #4c4943
 }

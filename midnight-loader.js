@@ -5,8 +5,19 @@
   if(!response.ok)throw Error('Не удалось загрузить исходную сцену');
   let html=await response.text();
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
+  replace("state:p.initial,until:p.initial==='growing'?Date.now()+8000:0","state:p.id==='P03'?'empty':'locked',until:0")
+  replace("function updateUI(){let open=",`function updateUI(){
+   if(window.buildMode){
+    $('action').disabled=true;$('action').textContent='Стройка'
+    $('detail').innerHTML='<b>'+(window.buildMode==='move'?'Коснитесь своей грядки':'Выберите свободную ячейку')+'</b><small>Проведите по саду, чтобы сдвинуть камеру.</small>'
+    return
+   }
+   let open=`)
+  replace("selected=p?.id||null;", "if(p&&state.plots[p.id].state==='locked'){selected=null;walk(x,y);return}selected=p?.id||null;")
+  replace("Выбери участок</b><small>Моль готова к работе.","Сад сумерек</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
+  replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=0.6"><link rel="stylesheet" href="renaissance.css?v=1"><link rel="stylesheet" href="hollow.css?v=9"><script src="reliquary.js?v=91"><\/script><script src="atelier.js?v=92"><\/script><script src="model-cards.js?v=81"><\/script><link rel="stylesheet" href="living.css?v=80"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=91"><\/script><script src="living.js?v=91"><\/script><link rel="stylesheet" href="grimoire.css?v=81"><link rel="stylesheet" href="theatre.css?v=82"><link rel="stylesheet" href="ossuary.css?v=84"><link rel="stylesheet" href="woodcut.css?v=91"><script src="orchard.js?v=92"><\/script><script src="village.js?v=91"><\/script><script src="woodcut.js?v=91"><\/script><script src="demienne.js?v=81"><\/script><script src="hollow.js?v=91"><\/script><script src="estate-models.js?v=1"><\/script><script src="midnight.js?v=91"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=93"><link rel="stylesheet" href="renaissance.css?v=93"><link rel="stylesheet" href="hollow.css?v=93"><script src="reliquary.js?v=93"><\/script><script src="atelier.js?v=93"><\/script><script src="model-cards.js?v=93"><\/script><link rel="stylesheet" href="living.css?v=93"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=93"><\/script><script src="living.js?v=93"><\/script><link rel="stylesheet" href="grimoire.css?v=93"><link rel="stylesheet" href="theatre.css?v=93"><link rel="stylesheet" href="ossuary.css?v=93"><link rel="stylesheet" href="woodcut.css?v=93"><script src="orchard.js?v=93"><\/script><script src="village.js?v=93"><\/script><script src="woodcut.js?v=93"><\/script><script src="demienne.js?v=93"><\/script><script src="hollow.js?v=93"><\/script><script src="estate-models.js?v=93"><\/script><script src="midnight.js?v=93"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -271,7 +282,7 @@
   outColor=vec4(pow(max(color`)
   // Tile positions follow scripts/damask.py. The padded border keeps adjacent materials
   // out of the texture footprint. Use derivatives before fract to avoid seams at repeats.
-  replace('uniform sampler2D town;', 'uniform sampler2D clothAtlas;uniform sampler2D detailAtlas;uniform sampler2D town;')
+  replace('uniform sampler2D town;', 'uniform sampler2D livery;uniform sampler2D clothAtlas;uniform sampler2D detailAtlas;uniform sampler2D town;')
   replace('outColor=vec4(pow(max(color',`int tileId=-1;
   vec2 st=vec2(local.x+.63*local.z,local.y+.35*local.z);
   if(surface==14||surface==15||surface==26){
@@ -286,6 +297,16 @@
   else if(surface==12){tileId=6;st=world.xy*.27;}
   else if(surface==37||surface==31){tileId=7;st*=1.5;}
   else if(surface==36||surface==2){tileId=8;st*=.81;}
+  if(surface>=40&&surface<=55||surface==28||surface==18){
+    int motif=surface==18?10:surface==28?15:surface-40;
+    vec2 uv=st*(motif<10?1.32:.76);
+    vec2 cell=vec2(float(motif%4),float(motif/4));
+    float ml=clamp(log2(max(length(dFdx(uv)),length(dFdy(uv)))*256.),0.,3.);
+    vec3 thread=textureLod(livery,(cell+.018+.964*fract(uv))*.25,ml).rgb;
+    color*=.15+1.87*thread;
+    if(motif<10)color+=.084*smoothstep(.57,.87,thread.r)*thread;
+  }
+  if(surface==39&&room!=0.)color=vec3(.017,.041,.059)+.078*smoothstep(.76,1.,sin(length(local.xz)*21.-twilight*1.35));
   if(tileId>=0){
     vec2 cell=vec2(float(tileId%3),float(tileId/3));
     vec2 sampleAt=(cell*384.+8.+fract(st)*368.)/1152.;
@@ -342,7 +363,7 @@
    bindMaterial(0,'town','village.webp');
    bindMaterial(2,'meadow','meadow.jpg');
    bindMaterial(1,'timber','wood.jpg');
-   bindMaterial(3,'clothAtlas','damask.webp');bindMaterial(4,'detailAtlas','relief.webp');
+   bindMaterial(5,'livery','livery.webp');bindMaterial(3,'clothAtlas','damask.webp');bindMaterial(4,'detailAtlas','relief.webp');
   }
   function frame(ts){`)
   replace("const name=animation(),time=", "const name=L.clips[window.hollowMotion]?window.hollowMotion:animation(),time=")
@@ -398,8 +419,8 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   replace('portal=follow=false;zoom=1;center={x:inside?.3:0,y:0};','portal=follow=false;zoom=inside||!gl?1:3.15;center={x:inside?.3:Math.max(-6,Math.min(6,p.x)),y:inside?0:Math.max(-16,Math.min(16,p.y+4))};')
   replace('const cached=gl&&!drag','const cached=gl&&!touchGPU&&inside&&!drag')
   replace('if(gl)gl.uniform1f(u.room,inside?1:0);','if(gl){gl.uniform1f(u.room,inside?1:0);gl.uniform1f(u.twilight??=gl.getUniformLocation(prog,"twilight"),ts/1000)}')
-  replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
-  replace('function tap(x,y){','function tap(x,y){if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
+  replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&p.asset!=="F13_Tree"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
+  replace('function tap(x,y){','function tap(x,y){if(window.buildMode&&!inside){const cell=L.plots.find(p=>Math.abs(p.x-x)<1.76&&Math.abs(p.y-y)<1.57);selected=null;window.bedEdit(cell?.id);return}if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
   replace('window.Midnight.install({canvas:c','const touchGPU=navigator.maxTouchPoints>0; if(gl) Orchard.layout(L);window.Midnight.install({canvas:c')
   replace('draw(L.placements[0].asset,0,0,0,0);',`if(gl){
     draw('hollow-turf',0,0,-.065);
@@ -409,7 +430,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
       draw('hollow-Искра',Math.sin(i*37)*15+Math.cos(phase),Math.cos(i*13)*17+Math.sin(phase),.93+.47*Math.sin(phase*1.6));
     }
   }else draw(L.placements[0].asset,0,0,0,0);`)
-  replace("if(v.state==='locked')outline(p,", "if(v.state==='locked'){if(!gl)outline(p,")
+  replace("if(v.state==='locked')outline(p,", "if(v.state==='locked'){if(!gl||window.buildMode)outline(p,")
   replace("[.18,.15,.10,1]);else{scene.push", "[.18,.15,.10,1])}else{scene.push")
   replace("if(v.state==='growing'||v.state==='ready')scene.push","if(!gl&&(v.state==='growing'||v.state==='ready'))scene.push")
   replace("vec3 p=vec3(c*aPos.x", "if(surface==28)aPos.x+=.085*aPos.y*sin(twilight*1.8+uPos.x+rawPos.z*2.);vec3 p=vec3(c*aPos.x")

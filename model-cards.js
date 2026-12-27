@@ -1,7 +1,7 @@
 // One WebGL surface for all visible cards. Inactive thumbnails retain their last frame.
 window.ModelCards = (() => {
   const size = 180, meshes = new Map(), visible = new Set()
-  let gl, surface, program, view, tint, load, frame = 0, last = 0
+  let gl, surface, program, view, motifLocation, tint, load, frame = 0, last = 0
   function init() {
     surface = document.createElement('canvas')
     surface.width = surface.height = size
@@ -20,7 +20,7 @@ window.ModelCards = (() => {
       layout(location=0) in vec3 position;
       layout(location=1) in vec3 normal;
       uniform vec4 view;
-      out vec3 n;
+      out vec3 n;out vec2 uv;
       vec3 rotate(vec3 p){
         vec2 xz=mat2(view.x,-view.y,view.y,view.x)*p.xz;
         vec2 yz=mat2(view.z,view.w,-view.w,view.z)*vec2(p.y,xz.y);
@@ -29,11 +29,11 @@ window.ModelCards = (() => {
       void main(){
         vec3 p=rotate(position);
         gl_Position=vec4(p.xy,-p.z*.5,1.);
-        n=rotate(normal);
+        n=rotate(normal);uv=vec2(position.x+.63*position.z,position.y+.35*position.z)*1.5;
       }`)
     compile(gl.FRAGMENT_SHADER,`
       precision highp float;
-      in vec3 n;
+      in vec3 n;in vec2 uv;uniform sampler2D plate;uniform float motif;
       uniform vec3 tint;
       out vec4 color;
       void main(){
@@ -42,6 +42,9 @@ window.ModelCards = (() => {
         float edge=pow(1.-abs(N.z),3.);
         float grey=dot(tint,vec3(.27,.62,.11));
         vec3 base=mix(grey*vec3(.95,.91,1.08),tint,.41);
+        vec2 cell=vec2(mod(motif,4.),floor(motif*.25));
+        vec3 thread=textureLod(plate,(cell+.018+.964*fract(uv))*.25,1.).rgb;
+        base*=.13+1.96*thread;
         vec3 light=base*(.54+.92*key)+vec3(.14,.125,.14)*edge;
         light+=vec3(.09,.08,.07)*pow(max(0.,dot(N,normalize(vec3(-.32,.42,1.)))),28.);
         color=vec4(sqrt(clamp(light,0.,1.)),1.);
@@ -50,8 +53,19 @@ window.ModelCards = (() => {
     if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
     gl.useProgram(program)
     view = gl.getUniformLocation(program,'view')
+    motifLocation=gl.getUniformLocation(program,'motif')
     tint = gl.getUniformLocation(program,'tint')
     gl.enable(gl.DEPTH_TEST)
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([114,114,114,255]))
+    const image=new Image(),owner=gl
+    image.onload=()=>{
+      if(gl!==owner||gl.isContextLost())return
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+      gl.generateMipmap(gl.TEXTURE_2D)
+      visible.forEach(paint)
+    }
+    image.src='engraving/livery.webp'
     surface.addEventListener('webglcontextlost',e=>e.preventDefault())
     surface.addEventListener('webglcontextrestored',()=>{
       meshes.clear()
@@ -70,7 +84,7 @@ window.ModelCards = (() => {
     let radius=0
     for(const {pos} of parts) for(let j=0;j<pos.length;j+=3)
       radius=Math.max(radius,Math.hypot(pos[j]-center[0],pos[j+1]-center[1],pos[j+2]-center[2]))
-    return parts.map(({pos,norm,idx,color})=>{
+    return parts.map(({pos,norm,idx,color,surface})=>{
       const vao=gl.createVertexArray()
       gl.bindVertexArray(vao)
       function buffer(target,data){
@@ -84,7 +98,7 @@ window.ModelCards = (() => {
         gl.vertexAttribPointer(j,3,gl.FLOAT,false,0,0)
       })
       if(idx)buffer(gl.ELEMENT_ARRAY_BUFFER,idx)
-      return {vao,color,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
+      return {vao,color,motif:surface>=40?surface-40:surface===3?12:surface===36||surface===2?14:13,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
     })
   }
   function paint(c) {
@@ -95,6 +109,7 @@ window.ModelCards = (() => {
     gl.uniform4f(view,Math.cos(a),Math.sin(a),.92,.392)
     for(const p of mesh){
       gl.bindVertexArray(p.vao)
+      gl.uniform1f(motifLocation,p.motif)
       gl.uniform3f(tint,...p.color.slice(0,3))
       if(p.type)gl.drawElements(gl.TRIANGLES,p.count,p.type,0)
       else gl.drawArrays(gl.TRIANGLES,0,p.count)

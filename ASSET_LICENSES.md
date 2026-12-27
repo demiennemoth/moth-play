@@ -64,3 +64,7 @@
 ## Damask 92
 
 Все девять материалов в engraving/damask.webp и engraving/relief.webp созданы для проекта процедурно в scripts/damask.py. Новых сторонних текстур нет. Названия на отдельном листе образцов набраны DejaVu Serif, шрифт в атласы не входит.
+
+## Elegy 93
+
+Оригинальная процедурная графика проекта из scripts/elegy.py. Файлы engraving/atlas-2.webp … atlas-13.webp, livery.webp и keyplate.webp созданы из геометрических построений и шума с помощью Pillow и NumPy. Новых сторонних изображений, шрифтов и моделей нет. Изменения сеток в orchard.js и atelier.js выполнены в коде проекта.

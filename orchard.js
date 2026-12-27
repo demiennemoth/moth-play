@@ -26,10 +26,10 @@ window.Orchard={
     const a=2.4*j,x=Math.cos(a)*2.12,z=Math.sin(a)*1.48,h=2.8+j*.245
     bough(.35,1.96,0,x*.74,h-.9,z*.75,.195)
     bough(x*.74,h-.9,z*.75,x,h,z,.112)
-    for(let i=0;i<35;i++){
-     const t=i*2.39,l=.31+rand()*1.14,c=i%4?[.042,.125,.095]:[.132,.205,.157]
+    for(let i=0;i<24;i++){
+     const t=i*2.39,l=.22+rand()*.84,c=i%4?[.025,.036,.044]:[.095,.098,.082]
      const tip=(r,k,y)=>[x+Math.cos(t+k)*r,h+y,z+Math.sin(t+k)*r]
-     face(28,c,tip(.04,0,.58),tip(l*.61,-.41,.2),tip(l,0,-.56*rand()),tip(l*.61,.41,.13))
+     face(28,c,tip(.04,0,.58),tip(l*.61,-.16,.2),tip(l,0,-.56*rand()),tip(l*.61,.16,.13))
     }
     if(j%2===0){
      taper(x,h-.86,z,.018,.86,iron,18,.018,4)
@@ -64,7 +64,7 @@ window.Orchard={
   }
   // Bent riparian willows. Branch cross-sections rotate in the horizontal plane.
   mesh('willow',()=>{
-   const bark=[.105,.075,.05]
+   const bark=[.061,.049,.043]
    function stem(a,b,r,s){
     const P=(p,t,w)=>[p[0]+Math.cos(t)*w,p[1],p[2]+Math.sin(t)*w]
     for(let i=0;i<8;i++){
@@ -80,15 +80,21 @@ window.Orchard={
     const l=2.33+rand()*1.34,h=4.52+rand()*2.38
     const elbow=[l*u*.58,h-.65,l*v*.62],end=[l*u,h,l*v]
     stem(j%3?crook:heart,elbow,.19,.096);stem(elbow,end,.096,.048)
-    for(let k=0;k<14;k++){
+    // Slender hanging twigs support interrupted leaf trails.
+    for(let a=0;a<4;a++){
+     const bend=[end[0]+u*.39+(a-2)*.33,h-.32,end[2]+v*.42]
+     stem(end,bend,.046,.026)
+     stem(bend,[bend[0]+u*.33,h-1.6-.42*a,bend[2]+v*.32],.026,.006)
+    }
+    for(let k=0;k<11;k++){
      const x=end[0]+rand()*1.86-.93,z=end[2]+rand()*1.65-.82
-     const drop=1+rand()*3.05,w=.05+rand()*.1
+     const drop=1+rand()*3.05,w=.026+rand()*.051
      const leaf=(f,b)=>[x+.48*u*Math.sin(3*f)+.32*f+b,h-f*drop,z+.38*v*Math.sin(3*f)+b*.68]
-     const c=[sage,moss,[.067,.14,.118]][k%3]
+     const c=[[.042,.049,.061],[.084,.078,.073],[.055,.072,.076]][k%3]
      for(let q=0;q<7;q++){
       const t=q/7
       face(28,c,leaf(t,0),leaf(t+.06,w),leaf(t+.18,0),leaf(t+.058,-w))
-      if(q%2===0)face(28,c,leaf(t,0),leaf(t+.055,-w),leaf(t+.107,-.28))
+      if(q%2===0)face(28,c,leaf(t,0),leaf(t+.055,-w),leaf(t+.107,-.15))
      }
     }
    }
@@ -195,9 +201,28 @@ window.Orchard={
     box(side*1.25,1.21,0,.2,2.77,.25,oak)
     taper(side*1.25,3.98,0,.24,.71)
     face(38,oak,[-1.88,2.91,side*1.24],[1.88,2.91,side*1.24],[1.88,4,0],[-1.88,4,0])
-    box(side*1.25,2.23,.24,.32,.49,.28,light,19)
+    const x=side*1.25
+    taper(x,2.15,.29,.12,.43,light,19,.185,6)
+    taper(x,2.58,.29,.246,.21,iron,18,.046,6)
+    taper(x,2.08,.29,.155,.078,iron,18,.15,6)
+    for(const s of [-1,1])box(x+s*.092,2.14,.418,.025,.46,.032)
+    box(0,2.88,side*1.24,3.83,.12,.13)
+    for(let j=0;j<13;j++){
+     const px=(j-6)*.28
+     taper(px,2.74,side*1.24,.015,.15,iron,18,.122,5)
+    }
+    for(let j=0;j<4;j++)box(x,1.31+j*.38,0,.236,.053,.29,iron)
+    for(let j=0;j<4;j++){
+     const a=j*.34,b=a+.33
+     const edge=(t,r)=>[side*(1.16-.74*Math.sin(t)),2.1+r*Math.cos(t),0]
+     face(18,iron,edge(a,.71),edge(b,.71),edge(b,.63),edge(a,.63))
+    }
    }
+   box(0,4,0,3.87,.13,.14)
+   for(let j=-4;j<=4;j++)taper(j*.44,4.12,0,.095,j===0?.68:.27)
    box(0,2.68,0,3.31,.16,.17,oak)
+   for(let j=-3;j<=3;j++)box(j*.071,2.56,0,.058,.24,.24,rock,3)
+   for(const y of [1.32,1.65])taper(0,y,0,y===1.32?.26:.34,.043,iron,18,y===1.32?.27:.35,12)
    box(0,1.74,0,.038,1,.038,oak)
    taper(0,1.28,0,.24,.48,oak,18,.34)
   })
@@ -229,14 +254,10 @@ window.Orchard={
   put('arbour',0,-14.46)
   put('arbour',0,12.41,0,180)
   put('willow',-12.65,-17.85,0,12)
-  put('willow',9.17,2,0,84)
-  put('willow',-15,18,0,151)
   if(globalThis.Reliquary?.ready){
    put('fallen',-10.17,-16.77,0,-13)
    put('stones',2.68,-21.22,0,-35)
-   put('stones',-14.27,3,0,73)
    put('lamp',-8.52,-16.24,.19)
-   put('saint',-8.61,2.45,0,35)
   }
   for(let i=0;i<24;i++){
    const t=i*.61
@@ -245,27 +266,22 @@ window.Orchard={
   }
   put('glasshouse',6.9,-19)
   put('workshop',-10,26.8)
-  put('elder',-.26,23.5)
   for(const side of [-1,1]){
    for(let j=0;j<12;j++){
     const y=j*4-22
-    put(j%3?'cypress':'ash',side*(18.4+Math.sin(j)*1.3),y,.46,j*36)
-    put('briar',side*16.8,y,.14,j*71)
+    put(j===6?'willow':j===1||j===9?'elder':'ash',side*(19.8+Math.sin(j)*.57),y,.46,j*36)
+    put('briar',side*18.1,y,.14,j*71)
    }
-   for(let j=0;j<9;j++)put(j%4?'cypress':'ash',side*(1+j*2.6),27+Math.sin(j)*1.6,.1,j*72)
-   for(let j=0;j<5;j++)put('palisade',side*(4.4+j*2.66),3.7)
+   for(let j=0;j<9;j++)put(j%3?'ash':'elder',side*(1+j*2.6),29+Math.sin(j)*.68,.1,j*72)
    for(const y of [-15,2.6,21])if(y!==-15)put('gaslight',side*2.45,y)
    put('seat',side*5,1.8,0,side*12)
-   put(side===1?'elder':'willow',side*13.9,1.4,0,side*33)
-   put('elder',side*16,-16,0,side*80)
    put('briar',side*12,-15.6)
    put('thicket',side*10,-15.73)
    put('seat',side*5,-15.57,0,side*16)
-   put('briar',side*9,2)
   }
   for(const [i,p] of L.plots.entries()){
    const v=state.plots[p.id]
-   if(v.state==='locked')put(i%6===1?'thicket':i%9===2?'briar':'bank'+(i*7+Math.floor(i/8))%4,p.x+.54*Math.sin(i*37),p.y+.55*Math.cos(i*13),.015,i*73)
+   if(v.state==='locked'&&!globalThis.buildMode)put(i%6===1?'thicket':i%9===2?'briar':'bank'+(i*7+Math.floor(i/8))%4,p.x+.54*Math.sin(i*37),p.y+.55*Math.cos(i*13),.015,i*73)
    if(['growing','ready'].includes(v.state)){
     const crop=['moon','shade'].includes(v.crop)?v.crop:'turnip'
     const stage=v.state==='ready'?3:v.until-Date.now()<({turnip:9,moon:16.5,shade:27.5}[crop]*1000)?2:1

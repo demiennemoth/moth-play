@@ -27,7 +27,7 @@ with sync_playwright() as pw:
  p.wait_for_function('!!window.nextFrame && window.Reliquary?.ready')
  p.evaluate("""async()=>{
   document.querySelector('#mh-cover').close()
-  await Promise.all(['damask','relief'].map(name=>{const img=new Image();img.src='engraving/'+name+'.webp';return img.decode()}))
+  await Promise.all(['damask','relief','livery'].map(name=>{const img=new Image();img.src='engraving/'+name+'.webp';return img.decode()}))
   document.querySelector('#focus').click()
   nextFrame(performance.now())
  }""")

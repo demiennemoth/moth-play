@@ -41,3 +41,9 @@ assert.equal(grouped.size,1)
 assert.equal(grouped.get('oak').length,8)
 assert.deepEqual([...grouped.get('oak').slice(0,3)],[1,3,-2])
 assert.ok(Math.abs(grouped.get('oak')[3]-Math.PI/2)<1e-5)
+const forest=[]
+Orchard.populate(forest,L,{plots})
+for(const tree of forest.filter(item=>/-(elder|ash|willow|fir|cypress)$/.test(item.asset))){
+ for(const bed of L.plots)assert(Math.abs(tree.x-bed.x)>2.7||Math.abs(tree.y-bed.y)>2.65,bed.id+' under '+tree.asset)
+}
+assert(!forest.some(p=>p.asset==='hollow-saint'))

@@ -40,6 +40,13 @@ async function run(){
  get('gi-help').onclick();get('gi-guide').onclick({target:{closest:()=>({dataset:{guide:'next'}})}});assert.equal(m.tutorial.skipped,true);assert.equal(m.tutorial.step,2);
  get('gi-guide').onclick({target:{closest:()=>({dataset:{guide:'skip'}})}});assert.equal(m.tutorial.done,true);
  assert.ok(output.includes('gothic.css'));assert.ok(output.includes('selectPlot:id=>'));
+ window.midnightTest.open('quests')
+ state.harvest=1;m.crops.moon=1;m.crops.shade=1
+ const original=state.coins
+ click('offering:2');assert.equal(state.coins,original)
+ for(let i=0;i<3;i++){click('offering:'+i);click('offering:'+i)}
+ assert.equal(state.coins,original+68);assert.equal(m.offering,3)
+ assert.equal(state.harvest+m.crops.shade+m.crops.moon,0)
  console.log('PASS: original engine patch and syntax, purchase, plant, water, harvest, sale, pet cooldown, quest reward/idempotency, decor, save hook, tutorial progress, one-time reward and skip.');
 }
 run().catch(e=>{console.error(e);process.exit(1)});

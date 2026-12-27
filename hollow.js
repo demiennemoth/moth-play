@@ -71,7 +71,6 @@ window.Hollow=function(g,m,nav,dialog){
  const centers={}
  grid.forEach((row,r)=>row.forEach((id,c)=>centers[id]=[(c-1)*18,(1-r)*16]))
  const districts=grid.flat()
- const landmarks=[null,null,'A05','A11','A02','A14','P03','B01','D09','A12','B03','B02','A08','A04']
  const locked=id=>id>=7&&id<=9&&!h.visits[id]
  const region=(x,y)=>grid[1-Math.round(y/16)]?.[1+Math.round(x/18)]
  const verses=['Мельник прятал свет под жерновом.','На дне колодца зажглась вторая луна.','Часы на площади отбили тринадцать.','Страж уступил дорогу рассвету.']
@@ -85,6 +84,8 @@ window.Hollow=function(g,m,nav,dialog){
   paths.push([id,x,y,rotation])
   if(window.Village){
    const rec=paths[paths.length-1]
+   if(id==='B02')rec[0]='spring'
+   if(id==='B01')rec[0]='glasshouse'
    if(id==='Дом'){rec[0]='inn';rec[3]=x<0?22:-18}
    if(id==='Вереск'||id==='P08'&&y<0&&y>-8){rec[0]='heath';if(Math.abs(x)<4&&y>-5&&y<0)rec[1]=Math.sign(x)*5.35}
    if(id==='Алтарь')rec[0]='post'
@@ -403,10 +404,6 @@ window.Hollow=function(g,m,nav,dialog){
   for(const id of districts){
    const [x,z]=centers[id]
    if(!inView(x,z))continue
-   if(cache.saint&&[2,5,8,11].includes(id)){
-    const [side,forward]=spin(x-1.42-px,z+4.3-py)
-    if(forward>0||Math.abs(side)>1.65)show('saint',x-1.42,z+4.3,0,26)
-   }
    if(h.lights[id])show('glow',x+3.45,z-3.15,2.16)
    if(h.found[id]!==day()){
     show('Искра',x+3.45,z-3.15,2.24+.16*Math.sin(t/350))
@@ -536,7 +533,6 @@ window.Hollow=function(g,m,nav,dialog){
    const tableX=place%2?2.54:-2.76,tableY=place===2?-2.25:-1.51
    show('tea',tableX,tableY,0,12)
    show(relic,tableX,tableY,.85,19)
-   if([5,10].includes(place))show('saint',-4.1,3.55,0,23)
    if(place===9)show('canopy',-4,2.4,0,15)
    if(place===7||place===10){
     show('stones',4.2,3.31)
@@ -631,7 +627,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(tab>=7)body=menu(b)
  else if(tab===-1)body=''
  else if(edit)body='Коснитесь пола для установки · '+lookup[edit.id].name+' '+b('spin','↻ '+edit.rot+'°')+b('cancel','Отмена')+stands(scene,edit.id,edit.index).map(j=>b('onto'+j,'На стол · '+lookup[scene[j].id].name)).join('')
- else if(tab===0)body='<div class="atlas">'+districts.map(j=>b('go'+j,'<img alt="" src="icons/'+landmarks[j]+'.webp">'+places[j]+(locked(j)?' · '+(j-6)+' ✧':h.found[j]===day()?' ✓':'')+'<small>'+(j>=10?(h.lights[j]?'✦ Горит':'◇ Алтарь'):'' )+homes.map((v,i)=>v===j?at(6,i).name:'').filter(Boolean).join(' · ')+'</small>',false,j===place)).join('')+'</div><small>Зажгите четыре южных алтаря · '+Object.keys(h.lights).length+'/4 · Награда — Небесный компас. <br>Касание или WASD — идти · Нажмите на жителя для встречи.</small>'
+ else if(tab===0)body='<div class="atlas">'+districts.map(j=>b('go'+j,'<img alt="" src="engraving/atlas-'+j+'.webp">'+places[j]+(locked(j)?' · '+(j-6)+' ✧':h.found[j]===day()?' ✓':'')+'<small>'+(j>=10?(h.lights[j]?'✦ Горит':'◇ Алтарь'):'' )+homes.map((v,i)=>v===j?at(6,i).name:'').filter(Boolean).join(' · ')+'</small>',false,j===place)).join('')+'</div><small>Зажгите четыре южных алтаря · '+Object.keys(h.lights).length+'/4 · Награда — Небесный компас. <br>Касание или WASD — идти · Нажмите на жителя для встречи.</small>'
  else if(tab===1){
   const guestId=homeVisitor()
   body='<div class="room-tabs">'+h.rooms.map((_,j)=>b('room'+j,titleRoom(j),false,j===room)).join('')+b('expand','＋ '+titleRoom(h.rooms.length)+' · '+h.rooms.length*100+' ☽')+'</div>'
@@ -677,7 +673,7 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Мой дом','Лунный сад','','Лавка древностей','Альбом редкостей','Оракул','','','',''][tab]
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income'):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('wing')+'<span>Приют</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
  const search=ui.querySelector('.seek input')
@@ -755,7 +751,8 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='undo')reverseEdit(undone,redone,true)
  if(k==='redo')reverseEdit(redone,undone,false)
  if((tab===8||k==='snap')&&settings(k))return
- if(k==='farmroute'){action('exit');nav.querySelector('[data-nav=yard]').click();return}
+ if(k==='income'){action('exit');nav.querySelector('[data-nav=quests]').click();return}
+ if(k==='farmroute'){action('exit');if(g.where())nav.querySelector('[data-nav=yard]').click();else g.focus();return}
  if(k==='exit'){Living.ambience(false);keys.clear();active=false;window.hollowMotion=null;document.body.classList.remove('roaming');ui.hidden=true;window.hollowFrame=null;g.invalidate();edit=pick=null;return}
  if(k==='back'){keys.clear();goal=target=edit=pick=null;meeting=-1;if(place<2)navigate(journey);else tab=-1}
 
