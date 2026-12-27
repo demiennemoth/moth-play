@@ -17,6 +17,7 @@ function inspect(group,id,parts){
  }
 }
 for(const v of Atelier.items.filter(v=>v.k))inspect(Atelier.groups[v.k]||v.k,v.id,Atelier.model(v.k,v.i))
+for(let i=0;i<5;i++)inspect('Arcade',i,Atelier.model(10,i))
 const shell=Atelier.model(9,0)
 inspect('Interior','casework',shell)
 for(const part of shell)for(let i=0;i<part.pos.length;i+=3){

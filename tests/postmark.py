@@ -8,6 +8,8 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport=dict(width=390,height=844),device_scale_factor=.8,has_touch=True,is_mobile=True,ignore_https_errors=True)
  errors=[]
+ furniture=set()
+ p.on('request',lambda r:furniture.add(r.url.split('/')[-1]) if '/gothic/G' in r.url else None)
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response', lambda r:errors.append(r.url) if r.status>=400 else None)
  p.set_default_timeout(120000)
@@ -31,6 +33,7 @@ with sync_playwright() as pw:
  frame('desktop')
  p.set_viewport_size(dict(width=390,height=844))
  p.evaluate('nextFrame(performance.now())')
+ print('Furniture before door',sorted(furniture),flush=True)
  p.locator('[data-h=deliver]').tap(timeout=10000)
  p.evaluate("""()=>{
   const noop=()=>{}
@@ -48,7 +51,19 @@ with sync_playwright() as pw:
   }
   nextFrame(performance.now())
  }""")
- p.wait_for_timeout(1200)
+ # Inspect the first pass with the console present, even on a slow cold load.
+ p.evaluate("""async()=>{
+  for(let i=0;i<120;i++){
+   const drawn=[],noop=()=>{}
+   hollowFrame(id=>drawn.push(id),noop,10,7,performance.now(),noop,noop)
+   if(drawn.includes('hollow-G10')){
+    if(!drawn.includes('hollow-D10'))throw Error('Console visible without the inkstand')
+    return
+   }
+   await new Promise(resolve=>setTimeout(resolve,100))
+  }
+  throw Error('Post office console did not load')
+ }""")
  frame('post')
  assert p.evaluate('''()=>{
   const {gl,program,loc}=window.checkVigil

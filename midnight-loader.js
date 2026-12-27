@@ -17,7 +17,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Сад сумерек</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=97"><link rel="stylesheet" href="renaissance.css?v=97"><link rel="stylesheet" href="hollow.css?v=97"><script src="reliquary.js?v=97"><\/script><script src="atelier.js?v=97"><\/script><script src="model-cards.js?v=97"><\/script><link rel="stylesheet" href="living.css?v=97"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=97"><\/script><script src="living.js?v=97"><\/script><link rel="stylesheet" href="grimoire.css?v=97"><link rel="stylesheet" href="theatre.css?v=97"><link rel="stylesheet" href="ossuary.css?v=97"><link rel="stylesheet" href="woodcut.css?v=97"><script src="orchard.js?v=97"><\/script><script src="village.js?v=97"><\/script><script src="woodcut.js?v=97"><\/script><script src="demienne.js?v=97"><\/script><script src="hollow.js?v=97"><\/script><script src="estate-models.js?v=97"><\/script><script src="midnight.js?v=97"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=98"><link rel="stylesheet" href="renaissance.css?v=98"><link rel="stylesheet" href="hollow.css?v=98"><script src="reliquary.js?v=98"><\/script><script src="atelier.js?v=98"><\/script><script src="model-cards.js?v=98"><\/script><link rel="stylesheet" href="living.css?v=98"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=98"><\/script><script src="living.js?v=98"><\/script><link rel="stylesheet" href="grimoire.css?v=98"><link rel="stylesheet" href="theatre.css?v=98"><link rel="stylesheet" href="ossuary.css?v=98"><link rel="stylesheet" href="woodcut.css?v=98"><script src="orchard.js?v=98"><\/script><script src="village.js?v=98"><\/script><script src="woodcut.js?v=98"><\/script><script src="demienne.js?v=98"><\/script><script src="hollow.js?v=98"><\/script><script src="estate-models.js?v=98"><\/script><script src="midnight.js?v=98"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -447,6 +447,10 @@
       copyLayer(0,1,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       composite=true;
     },stage=>{
+      // Fit the cornice and front rail even on wide screens.
+      const halfH=Math.max(5.77,7.15*c.height/c.width);
+      gl.uniform2f(u.uHalf,halfH*c.width/c.height,halfH);
+      gl.uniform2f(u.uCenter,0,1.83);
       gl.uniform4fv(vigil,stage.light);
       gl.uniform2fv(u.feet??=gl.getUniformLocation(prog,'feet[0]'),stage.contacts);
     });

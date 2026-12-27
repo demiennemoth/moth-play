@@ -130,6 +130,78 @@ if(k===9){
   })
  })
 }
+// Wall inserts use local +Z towards the player. Keep their fronts clear of the desk.
+if(k===10){
+ const timber=8,iron=5,brass=1
+ const beam=(x,y,X,Y,w=.1,c=iron,z=0)=>rod(x,y,X,Y,c,w,z)
+ b(0,3.72,12.86,.19,timber,0,0,.28)
+ b(0,3.59,12.84,.045,brass,0,.124,.06)
+ if(i===0){ // Tudor hammer beams and carved corbels
+  for(const x of [-4.5,-1.5,1.5,4.5]){
+   b(x,2.85,.29,1.49,timber,0,.12,.33)
+   pair(t=>{
+    beam(x,2.37,x+t*1.23,3.67,.17,timber,.13)
+    beam(x,2.98,x+t*.72,3.68,.051,brass,.21)
+    b(x+t*.33,3.21,.091,.77,timber,0,.14)
+   })
+   o(x,2.17,.12,.39,.18,.39,brass,3)
+   o(x,2.42,.321,.18,.18,.087,brass,0)
+  }
+ }else if(i===1){ // Rail terminus and clock tower
+  pair(t=>{
+   beam(t*.92,2.91,t*6.37,2.91,.12,iron)
+   loop(8,j=>{
+    const x=t*(.96+j*.675)
+    beam(x,2.91,x+t*.34,3.66,.064,brass)
+    beam(x+t*.34,3.66,x+t*.675,2.91,.064,iron)
+   })
+  })
+  o(0,2.73,.11,2.1,2.1,.24,iron)
+  ring(0,2.73,1.02,brass,.22);ring(0,2.73,.86,6,.24)
+  loop(12,(j,a)=>beam(.69*sin(a),2.73+.69*cos(a),.83*sin(a),2.73+.83*cos(a),j%3?.055:.096,4,.28))
+  beam(0,2.73,-.47,3.08,.087,brass,.32)
+  beam(0,2.73,.32,3.38,.054,4,.33)
+  orb(0,2.73,.17,brass,.39)
+ }else if(i===2){ // Ribbed glasshouse, branching ironwork
+  for(const x of [-6,-3,0,3,6]){
+   b(x,2.09,.075,3.15,iron)
+   pair(t=>{
+    if(Math.abs(x+t)>6)return
+    loop(7,j=>{
+     const knot=v=>[x+t*1.38*(1-cos(v*PI/14)),1.44+2.18*sin(v*PI/14)]
+     beam(...knot(j),...knot(j+1),.093,iron,.06)
+     if(j%2)o(x+t*(.24+j*.122),1.75+.27*j,.14,.12,.46,.085,3,2,-t*.77)
+    })
+   })
+  }
+  for(const x of [-4.5,-1.5,1.5,4.5])ring(x,3.08,.285,brass,.08)
+ }else if(i===3){ // Scalloped theatre swags
+  pair(t=>{
+   loop(9,j=>{
+    const x=t*(4.88+.147*j),h=1.94+j*.14
+    o(x,3.69-h*.5,.073*cos(j*2.7),.29,h,.245,j%3?2:0,3)
+    orb(x,3.69-h,.102,brass,.16)
+   })
+   loop(18,j=>{
+    const x=t*(j+.5)*.274,h=.25+.83*sin((j+.5)*PI/18)
+    shape(x,3.65-h*.5,.04*cos(j*2.8),.328,h,.27,j%3?2:0,3)
+    b(x,3.65-h,.322,.063,brass,0,.11,.08)
+   })
+  })
+ }else{ // Lancet arcade
+  for(const x of [-4.5,-1.5,1.5,4.5]){
+   b(x,1.52,.29,2.89,6,0,.06,.33)
+   b(x,2.39,.51,.19,brass,0,.06,.39)
+   pair(t=>{
+    if(Math.abs(x+t*2)>6.6)return
+    loop(6,j=>{
+     const knot=v=>[x+t*1.5*(1-cos(v*PI/12)),2.42+1.23*sin(v*PI/12)]
+     beam(...knot(j),...knot(j+1),.19,6,.09)
+    })
+   })
+  }
+ }
+}
 if(k===8){
  if(i<3){
   loop(5,j=>rod(.12*sin(j*2),j*.74,.12*sin((j+1)*2),(j+1)*.74,8,.45-j*.073))

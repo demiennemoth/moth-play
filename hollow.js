@@ -276,13 +276,22 @@ window.Hollow=function(g,m,nav,dialog){
   ['G20',-4.88,-1.13,'G08',4.48,-1,'C03',-21,'G01',4.9,.56,3,-.46],
   ['G22',4.92,-1.51,'G04',-4.7,-1.12,'D14',12,'G16',-5.19,.28,-3,.52]
  ]
+ const accents=['G16','G01','D15','A14','P04','P20','D19','D20','T08','T10','G26','G05']
  const staging=scenes.map((scene,i)=>{
-  const [lamp,x,z,base,bx,bz,,,extra,ex,ez,windowX,slope]=scene
+  const [lamp,x,z,base,bx,bz,prop,,extra,ex,ez,windowX,slope]=scene
   const [,desk,left,right]=layouts[i]
-  return {ids:[lamp,base,extra,...visits[i][2].split(' ')],
+  const arch=[0,0,1,4,2,2,4,3,0,2,3,1][i]
+  const furniture=visits[i][2].split(' ')
+  const ids=[...new Set([lamp,base,prop,extra,accents[i],...furniture,...(i===7?['G23']:i===11?['G16']:[])])]
+  return {ids,sill:[2.08,1.68,.51,.63,.07][arch],arch,furniture,supports:[base,furniture[1]],insert:'arcade'+arch,
    light:new Float32Array([x,-z,windowX,slope]),
    contacts:new Float32Array([[bx,bz],desk,left,right,[ex,ez],[x,z]].flatMap(([x,y])=>[x,-y]))}
  })
+ function prepareVenue(stage){
+  for(const id of stage.ids)if(!cache[id]&&!pending[id])ensure(id)
+  if(!cache.casework)install('casework',model(9,0))
+  if(!cache[stage.insert])install(stage.insert,model(10,stage.arch))
+ }
  const area=()=>insideVenue?venue()[0]:places[place]
  const chapter=()=>Living.chapters[life.chapter]
  const spin=(x,y,r=bearing)=>[x*Math.cos(r)+y*Math.sin(r),y*Math.cos(r)-x*Math.sin(r)]
@@ -439,10 +448,7 @@ window.Hollow=function(g,m,nav,dialog){
   route=keys.size?[dest]:Living.route(px,py,...dest,obstacles,lockedTile)
   target=route.shift()||null
   if(!target){goal=null;msg='Здесь проход закрыт';return}
-  if(intent?.door&&venue()){
-   const ids=staging[place-2].ids
-   for(const id of ids)ensure(id)
-  }
+  if(intent?.door&&venue())prepareVenue(staging[place-2])
   goal=intent
   turn=Math.atan2(target[0]-px,py-target[1])*180/Math.PI
  }
@@ -643,16 +649,18 @@ window.Hollow=function(g,m,nav,dialog){
  else{px+=(x-px)*step/d;py+=(z-py)*step/d}
  }
  previous=t
- function show(id,x,z,up=0,r=0){if(!cache[id]){ensure(id);return}draw('hollow-'+id,x,z,up,r)}
+ function show(id,x,z,up=0,r=0){if(!cache[id]&&!pending[id])ensure(id);if(cache[id])draw('hollow-'+id,x,z,up,r)}
  if(pick&&!edit){if(cache[pick]){focus(Math.max(...bounds[pick]),bounds[pick][1]);show(pick,0,0,0,angle+t/52)}else ensure(pick);return}
  if(here()){street(show,actor,t,focus,w,y,backdrop);return}
  if(insideVenue){
-  if(!cache.casework)install('casework',model(9,0))
+  const stage=staging[place-2]
+  if(!cache[stage.insert])prepareVenue(stage)
   const [back,desk,left,right]=layouts[place-2]
   const [lamp,lx,lz,base,bx,bz,object,angleY,extra,ex,ez]=scenes[place-2]
   illuminate(staging[place-2])
   show('floorSet'+(place-2),0,0,-.17);show('wallSet'+(place-2),0,5)
   show('casework',0,0)
+  show(stage.insert,0,4.48,stage.sill)
   if(place===2)for(const side of [-1,1])show('pigeonholes',side*2.68,4.14)
   if(place===2)show('mailcart',-2.34,.68,0,18)
   if(cache.cabinet){
@@ -678,7 +686,7 @@ window.Hollow=function(g,m,nav,dialog){
   show(base,bx,bz,0,angleY)
   if(cache[base])show(object,bx,bz,bounds[base][1],angleY)
   show(extra,ex,ez,0,-angleY)
-  const furniture=venue()[2].split(' ')
+  const furniture=stage.furniture
   const surface=bounds[furniture[1]]?.[1]||.92
   ;[back,desk,desk,left,right].forEach(([x,z,r=0],j)=>{
    if(j!==2||cache[furniture[1]])show(furniture[j],x,z,j===2?surface:0,r)
@@ -690,9 +698,8 @@ window.Hollow=function(g,m,nav,dialog){
   if([3,5,9,13].includes(place))show('D02',place===3?-2.25:2.35,.2)
   if([4,5,9].includes(place))for(const side of [-1,1])show('D04',side*3.1,4.6,1.05)
   if([4,5,6,9,11].includes(place))show('D01',0,-1.75)
-  const accents=['G16','G01','D15','A14','P04','P20','D19','D20','T08','T10','G26','G05']
-   show(accents[place-2],place===8?4.95:place%2?-4:4,place===8?-2.32:-3.39,0,-24)
-  if([2,4,5,7,9,13].includes(place))show('D05',0,4.5,1.2)
+  show(accents[place-2],place===8?4.95:place%2?-4:4,place===8?-2.32:-3.39,0,-24)
+  if([2,5,7,9].includes(place))show('D05',0,4.5,1.2)
   const host=homes.indexOf(place)
   if(host>=0)show(at(6,host).id,2.3,.4,.13+.07*Math.sin(t/370))
   if(place===8)life.exhibits.forEach((v,j)=>show('C'+String(j+1).padStart(2,'0'),j-4,-3.5))
@@ -844,7 +851,10 @@ window.Hollow=function(g,m,nav,dialog){
  insideVenue=false;catchAt=0;route=[];preview=null;query=""
  if(locked(j)){if(m.dust<j-6){msg='Нужно '+(j-6)+' ✧';return}m.dust-=j-6;h.visits[j]=1}
  keys.clear();goal=target=null;meeting=-1;place=j;px=0;py=-2;tab=j===0?1:j===1?2:-1
- if(j>=2){journey=j;[px,py]=centers[j];py-=2}
+ if(j>=2){
+  for(const id of staging[j-2].supports)if(id.startsWith('G')&&!cache[id]&&!pending[id])ensure(id)
+  journey=j;[px,py]=centers[j];py-=2
+ }
  }
  function award(a){
  if(a.k===3){h.built[a.id]=true;h.seen[a.id]=1}

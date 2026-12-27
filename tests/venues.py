@@ -48,7 +48,8 @@ with sync_playwright() as pw:
    let rig
    hollowFrame(noop,noop,10,7,performance.now(),noop,noop,data=>rig=data)
    if(!rig||rig.contacts.length!==12||!rig.light[3])throw Error('Missing lighting '+n)
-   const expected=[...rig.ids,"casework"].map(id=>'hollow-'+id)
+   const expected=[...rig.ids,"casework",rig.insert].map(id=>'hollow-'+id)
+   if(n===2&&!expected.includes('hollow-D10'))throw Error('Missing inkstand preload')
    for(let i=0;i<100;i++){
     const ids=[]
     hollowFrame(id=>ids.push(id),noop,10,7,performance.now(),noop,noop)
