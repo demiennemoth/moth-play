@@ -93,6 +93,43 @@ function lathe(x,y,z,profile,c,r=0,n=20,finish=3,yaw=0,flat=1){
   }
  })
 }
+// Cutaway dollhouse shell. Batch the rails, column shafts and inlay by finish.
+if(k===9){
+ pair(side=>{
+  const x=6.38*side
+  b(x,.08,.28,.16,5,0,0,10)
+  b(x,.69,.19,.09,8,0,0,9.96)
+  b(x,.747,.12,.028,1,0,0,9.96)
+  loop(24,j=>{
+   const z=j*.4-4.6
+   shape(x,.4,z,.062,.5,.068,5,1)
+   if(j%2)shape(x,.42,z,.115,.126,.115,1,2)
+  })
+  for(const z of [-4.86,-1.7,1.7,4.86]){
+   const h=z< -4?3.43:z< -1?1.64:1
+   lathe(x,0,z,[[0,.228],[.23,.228],[.32,.154],[h-.13,.128],[h,.188],[h+.07,.188],[h+.1,0]],5,0,8,54)
+   for(const y of [.23,h])lathe(x,y,z,[[0,.16],[0,.21],[.043,.21],[.045,.16]],1,0,8)
+   o(x,h+.24,z,.24,.37,.24,6,2)
+   orb(x,h+.43,.082,1,z)
+  }
+  // Recessed panelling and narrow brass fillets behind the rail.
+  for(const z of [-2.28,-3.44,-4.48]){
+   b(x,1.06,.12,1.96,8,0,z,1.09)
+   b(x,2.1,.19,.13,5,0,z,1.14)
+   b(x,2.18,.16,.033,1,0,z,1.14)
+  }
+  for(const z of [-4.89,4.89]){
+   b(side*3.94,.035,4.75,.12,5,0,z,.21)
+   b(side*3.94,.112,4.75,.035,1,0,z,.047)
+  }
+  pair(sign=>{
+   const x=side*3+sign*1.41
+   o(x,1.74,-4.73,.19,3.48,.19,8,3)
+   b(x,3.42,.34,.23,5,0,-4.73,.32)
+   b(x,.28,.34,.56,5,0,-4.73,.34)
+  })
+ })
+}
 if(k===8){
  if(i<3){
   loop(5,j=>rod(.12*sin(j*2),j*.74,.12*sin((j+1)*2),(j+1)*.74,8,.45-j*.073))

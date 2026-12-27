@@ -37,9 +37,23 @@ with sync_playwright() as pw:
   for(let i=1;i<=35&&!document.querySelector('[data-h=work]');i++)
    hollowFrame(noop,noop,10,7,performance.now()+i*165,noop,noop)
  }""")
- p.evaluate('nextFrame(performance.now())')
+ p.evaluate("""()=>{
+  const gl=document.querySelector('#canvas').getContext('webgl2')
+  const upload=gl.uniform4fv.bind(gl)
+  gl.uniform4fv=(loc,values,...args)=>{
+   if(values.length===4 && values[0]===Math.fround(-5.2)){
+    window.checkVigil={gl,loc,program:gl.getParameter(gl.CURRENT_PROGRAM)}
+   }
+   upload(loc,values,...args)
+  }
+  nextFrame(performance.now())
+ }""")
  p.wait_for_timeout(1200)
  frame('post')
+ assert p.evaluate('''()=>{
+  const {gl,program,loc}=window.checkVigil
+  return gl.getUniform(program,loc).every(x=>x===0)
+ }'''), 'Lighting leaked outside the room pass'
  def tap(key):
   p.locator('[data-h="'+key+'"]').first.tap(timeout=10000)
  tap('work')

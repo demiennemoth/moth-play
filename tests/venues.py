@@ -13,6 +13,10 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
+ p.add_init_script('''{
+  const raf=requestAnimationFrame.bind(window)
+  window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
+ }''')
  p.goto(os.getenv('HOLLOW_URL','http://localhost:8765/midnight.html'))
  p.wait_for_selector('#living-start')
  p.evaluate("""() => {
@@ -25,8 +29,6 @@ with sync_playwright() as pw:
  p.reload()
  p.wait_for_selector('#portal7',state='attached')
  p.evaluate("""()=>{
-  const raf=requestAnimationFrame.bind(window)
-  window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
   document.getElementById('portal7').click()
  }""")
  p.wait_for_function('!!window.nextFrame && window.Reliquary?.ready')
@@ -43,7 +45,10 @@ with sync_playwright() as pw:
      hollowFrame(noop,noop,10,7,performance.now()+i*165,noop,noop)
    if(!document.querySelector('[data-h=work]'))throw Error('entry '+n)
    nextFrame(performance.now())
-   const expected=['G04','G23',...Living.venues[n-2][2].split(' ')].map(id=>'hollow-'+id)
+   let rig
+   hollowFrame(noop,noop,10,7,performance.now(),noop,noop,data=>rig=data)
+   if(!rig||rig.contacts.length!==12||!rig.light[3])throw Error('Missing lighting '+n)
+   const expected=[...rig.ids,"casework"].map(id=>'hollow-'+id)
    for(let i=0;i<100;i++){
     const ids=[]
     hollowFrame(id=>ids.push(id),noop,10,7,performance.now(),noop,noop)

@@ -246,6 +246,43 @@ window.Hollow=function(g,m,nav,dialog){
  let insideVenue=false,catchAt=0,rolls=[],query='',photo=false,route=[],bearing=0,desired=0,preview=null
  const undone=[],redone=[]
  const venue=()=>visits[place-2]
+  // Backdrop, work surface, two free-standing pieces. Keep the entrance clear.
+  const layouts=[
+   [[-5,3,14],[.1,1.65], [3.8,2.1,-15],[1.55,3.2,-19]],
+   [[4.8,3,-18],[-1.95,1.64,17],[-2.2,.28,17],[.8,3.7]],
+   [[-3.1,3.4,18],[0,2.54],[-2,.51],[3.1,3.4,-18]],
+   [[0,3.76],[-1.97,1.18,26],[2.5,2.34,-18],[-3.65,3.2]],
+   [[-4.45,3.36,20],[-1.6,2.05,12],[.72,3.19],[2.19,2.55]],
+   [[-4.49,3.34],[-.98,.96,12],[-2.96,2.1],[.89,3.49]],
+   [[-4.69,3.44,14],[.1,2.35],[-2.53,1.45,22],[2.49,2.35]],
+   [[-1.6,3.61,26],[0,2.46],[1.6,3.61,-26],[0,.78]],
+   [[-4.1,3.27],[-.91,1.38,-21],[-2.56,.52],[1.7,2.33]],
+   [[4.62,3.61,-18],[1.33,2.17,-14],[-1.49,1.11],[-2.16,3.54]],
+   [[-4.65,3.41,18],[-1.89,1.38,24],[.14,3.58],[2.62,2.63,-23]],
+   [[-.54,3.86],[2.85,2.17,-22],[-4.34,2.88,19],[4.66,3.42]]
+  ]
+ // Lamp, work stand, its prop, freestanding accent, moon window and slope.
+ const scenes=[
+  ['G20',-5.2,-1.7,'G10',4.55,-1,'D10',-12,'G16',-4.9,.65,3,-.48],
+  ['G23',4.9,-1.15,'G08',-4.65,-1.4,'D24',16,'G01',-4.5,.15,-3,.55],
+  ['G20',-4.8,-1.35,'G04',4.4,-1.1,'C05',-19,'G27',-5.1,1.63,0,.42],
+  ['G23',-4.2,-1.65,'G04',4.45,-1,'D06',22,'A14',5.04,1.24,0,-.35],
+  ['G20',4.92,-1.26,'G10',-4.48,-1.12,'D17',-12,'P04',-4.65,.63,-3,.57],
+  ['G22',-4.36,-1.83,'G08',4.48,-1.07,'P06',15,'P17',-5.12,.54,3,-.65],
+  ['G20',-5.25,-1.36,'G04',4.56,-.68,'C03',-14,'G26',-4.52,1.1,0,.23],
+  ['G23',4.69,-1.2,'G04',-4.59,-1.62,'D09',24,'G01',-4.77,.04,0,-.18],
+  ['G22',-4.86,-1.68,'G04',4.36,-.9,'T08',-12,'P14',4.88,.8,3,-.47],
+  ['G23',4.66,-1.42,'G10',-4.55,-1,'T10',14,'P11',-4.58,.72,-3,.34],
+  ['G20',-4.88,-1.13,'G08',4.48,-1,'C03',-21,'G01',4.9,.56,3,-.46],
+  ['G22',4.92,-1.51,'G04',-4.7,-1.12,'D14',12,'G16',-5.19,.28,-3,.52]
+ ]
+ const staging=scenes.map((scene,i)=>{
+  const [lamp,x,z,base,bx,bz,,,extra,ex,ez,windowX,slope]=scene
+  const [,desk,left,right]=layouts[i]
+  return {ids:[lamp,base,extra,...visits[i][2].split(' ')],
+   light:new Float32Array([x,-z,windowX,slope]),
+   contacts:new Float32Array([[bx,bz],desk,left,right,[ex,ez],[x,z]].flatMap(([x,y])=>[x,-y]))}
+ })
  const area=()=>insideVenue?venue()[0]:places[place]
  const chapter=()=>Living.chapters[life.chapter]
  const spin=(x,y,r=bearing)=>[x*Math.cos(r)+y*Math.sin(r),y*Math.cos(r)-x*Math.sin(r)]
@@ -403,7 +440,7 @@ window.Hollow=function(g,m,nav,dialog){
   target=route.shift()||null
   if(!target){goal=null;msg='Здесь проход закрыт';return}
   if(intent?.door&&venue()){
-   const ids=new Set(['G04','G23',place===7?'P17':'G20',...venue()[2].split(' ')])
+   const ids=staging[place-2].ids
    for(const id of ids)ensure(id)
   }
   goal=intent
@@ -590,7 +627,7 @@ window.Hollow=function(g,m,nav,dialog){
   window.addEventListener('keyup',e=>keys.delete(e.code))
   window.addEventListener('blur',()=>{keys.clear();Living.ambience(false)})
  }
- function frame(draw,actor,w,y,t,focus,backdrop=(_,paint)=>paint()){
+ function frame(draw,actor,w,y,t,focus,backdrop=(_,paint)=>paint(),illuminate=()=>{}){
  W=w;H=y
  if(!target&&t-(frame.idle||0)>24000&&now()>gesture.end){
   frame.idle=t
@@ -610,8 +647,12 @@ window.Hollow=function(g,m,nav,dialog){
  if(pick&&!edit){if(cache[pick]){focus(Math.max(...bounds[pick]),bounds[pick][1]);show(pick,0,0,0,angle+t/52)}else ensure(pick);return}
  if(here()){street(show,actor,t,focus,w,y,backdrop);return}
  if(insideVenue){
+  if(!cache.casework)install('casework',model(9,0))
+  const [back,desk,left,right]=layouts[place-2]
+  const [lamp,lx,lz,base,bx,bz,object,angleY,extra,ex,ez]=scenes[place-2]
+  illuminate(staging[place-2])
   show('floorSet'+(place-2),0,0,-.17);show('wallSet'+(place-2),0,5)
-  for(let i=-6;i<=6;i+=2)show('trim',i,4.81)
+  show('casework',0,0)
   if(place===2)for(const side of [-1,1])show('pigeonholes',side*2.68,4.14)
   if(place===2)show('mailcart',-2.34,.68,0,18)
   if(cache.cabinet){
@@ -619,8 +660,13 @@ window.Hollow=function(g,m,nav,dialog){
    if([3,6,8,11,12].includes(place))show('cabinet',place%2?-4.87:4.87,3.8,0,place%2?17:-17)
    if([2,3,4,8,9,12,13].includes(place))show('pendant',place%2?2.45:-2.45,3.36,2.38)
    const tableX=place%2?2.54:-2.76,tableY=place===2?-2.25:-1.51
-   show('tea',tableX,tableY,0,12)
-   show(relic,tableX,tableY,.85,19)
+   if([2,3,6,11,12].includes(place)){
+    show('tea',tableX,tableY,0,12)
+    show(relic,tableX,tableY,.85,19)
+   }else{
+    const feature={4:'D25',5:'D19',7:'P14',8:'A14',9:'D20',10:'P06',13:'T15'}[place]
+    show(feature,tableX,tableY,0,place===9?-32:14)
+   }
    if(place===9)show('canopy',-4,2.4,0,15)
    if(place===7||place===10){
     show('stones',4.2,3.31)
@@ -628,25 +674,12 @@ window.Hollow=function(g,m,nav,dialog){
    }
    if(place===13)show('mailcart',-2.37,1.08,0,-20)
   }
-  const props=['D10 D22','D24 T10','D15 C05','C02 D06','P01 D08','P06 P07','C03 C01','C13 D04','T08 P10','D07 T10','T11 C03','D15 D22'][place-2].split(' ')
-  props.forEach((v,i)=>{const x=i?4.65:-4.65;show('G04',x,-.85);if(cache.G04)show(v,x,-.85,bounds.G04[1])})
+  show(lamp,lx,lz)
+  show(base,bx,bz,0,angleY)
+  if(cache[base])show(object,bx,bz,bounds[base][1],angleY)
+  show(extra,ex,ez,0,-angleY)
   const furniture=venue()[2].split(' ')
   const surface=bounds[furniture[1]]?.[1]||.92
-  // Backdrop, work surface, two free-standing pieces. Keep the entrance clear.
-  const [back,desk,left,right]=[
-   [[-5,3,14],[.1,1.65], [3.8,2.1,-15],[1.55,3.2,-19]],
-   [[4.8,3,-18],[-1.95,1.64,17],[-2.2,.28,17],[.8,3.7]],
-   [[-3.1,3.4,18],[0,2.54],[-2,.51],[3.1,3.4,-18]],
-   [[0,3.76],[-1.97,1.18,26],[2.5,2.34,-18],[-3.65,3.2]],
-   [[-4.45,3.36,20],[-1.6,2.05,12],[.72,3.19],[2.19,2.55]],
-   [[-4.49,3.34],[-.98,.96,12],[-2.96,2.1],[.89,3.49]],
-   [[-4.69,3.44,14],[.1,2.35],[-2.53,1.45,22],[2.49,2.35]],
-   [[-1.6,3.61,26],[0,2.46],[1.6,3.61,-26],[0,.78]],
-   [[-4.1,3.27],[-.91,1.38,-21],[-2.56,.52],[1.7,2.33]],
-   [[4.62,3.61,-18],[1.33,2.17,-14],[-1.49,1.11],[-2.16,3.54]],
-   [[-4.65,3.41,18],[-1.89,1.38,24],[.14,3.58],[2.62,2.63,-23]],
-   [[-.54,3.86],[2.85,2.17,-22],[-4.34,2.88,19],[4.66,3.42]]
-  ][place-2]
   ;[back,desk,desk,left,right].forEach(([x,z,r=0],j)=>{
    if(j!==2||cache[furniture[1]])show(furniture[j],x,z,j===2?surface:0,r)
   })
@@ -654,12 +687,8 @@ window.Hollow=function(g,m,nav,dialog){
   if(place===7)for(const [id,x,z] of [['P14',-3.13,3.56],['P11',-1.81,3.63],['P18',2.45,3.8],['P06',1.45,1.7]])show(id,x,z)
   if(place===9)for(const x of [-1.25,1.25])show('G23',x,1.47)
   if(place===13)show('G16',-3.92,1.1,0,18)
-  for(let side of [-1,1]){
-   show('G23',side*5.7,-3.8)
-   show('D04',side*3.1,4.6,1.05)
-   if([3,5,9,13].includes(place))show('D02',side*2.35,.2)
-   show(place===7?'P17':'G20',side*5.4,-.36)
-  }
+  if([3,5,9,13].includes(place))show('D02',place===3?-2.25:2.35,.2)
+  if([4,5,9].includes(place))for(const side of [-1,1])show('D04',side*3.1,4.6,1.05)
   if([4,5,6,9,11].includes(place))show('D01',0,-1.75)
   const accents=['G16','G01','D15','A14','P04','P20','D19','D20','T08','T10','G26','G05']
    show(accents[place-2],place===8?4.95:place%2?-4:4,place===8?-2.32:-3.39,0,-24)

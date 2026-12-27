@@ -17,6 +17,12 @@ function inspect(group,id,parts){
  }
 }
 for(const v of Atelier.items.filter(v=>v.k))inspect(Atelier.groups[v.k]||v.k,v.id,Atelier.model(v.k,v.i))
+const shell=Atelier.model(9,0)
+inspect('Interior','casework',shell)
+for(const part of shell)for(let i=0;i<part.pos.length;i+=3){
+ const [x,y,z]=part.pos.subarray(i,i+3)
+ if(z>0&&Math.abs(x)<6)assert(y<.3,'Front rail blocks the player')
+}
 Village((id,p)=>inspect('Village',id,p))
 for(const [id] of EstateModels.catalog)inspect('Estate',id,EstateModels.mesh(id))
 const batches=EstateModels.catalog.flatMap(([id])=>EstateModels.mesh(id)).length
