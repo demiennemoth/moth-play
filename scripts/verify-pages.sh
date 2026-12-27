@@ -12,7 +12,7 @@ for attempt in {1..30}; do
   if [[ $status == "errored $rev" ]]; then exit 1; fi
   if [[ $status == "built $rev" ]]; then
     match=yes
-    for file in estate-models.js model-cards.js demienne.js engraving/livery.webp engraving/keyplate.webp engraving/atlas-{2..13}.webp midnight.html midnight-loader.js reliquary.js engraving/repousse.webp engraving/collection.bin engraving/damask.webp engraving/relief.webp woodcut.js woodcut.css hollow.js village.js orchard.js intaglio.js atelier.js living.js midnight.js engraving/meadow.jpg midnight-worker.js engraving/leaf-{0..5}.webp; do
+    for file in core.bin life04/room.bin estate-models.js model-cards.js demienne.js engraving/livery.webp engraving/keyplate.webp engraving/atlas-{2..13}.webp midnight.html midnight-loader.js reliquary.js engraving/repousse.webp engraving/collection.bin engraving/damask.webp engraving/relief.webp woodcut.js woodcut.css hollow.js village.js orchard.js intaglio.js atelier.js living.js midnight.js engraving/meadow.jpg midnight-worker.js engraving/leaf-{0..5}.webp; do
       git show "$rev:$file" > "$dir/local"
       if ! curl --max-time 25 -fsSL "$base/$file?v=${rev:0:8}" -o "$dir/remote" || ! cmp -s "$dir/local" "$dir/remote"; then
         echo "Unexpected or unavailable $file"

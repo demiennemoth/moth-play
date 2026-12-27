@@ -1,9 +1,36 @@
 // Keeps the original embedded 3D assets and engine intact; extends a pinned compatible build.
 (async()=>{
  try{
-  const response=await fetch('index.html');
-  if(!response.ok)throw Error('Не удалось загрузить исходную сцену');
-  let html=await response.text();
+  // scripts/pack-scenes.py preserves the original GLBs without Base64 strings.
+  async function unpack(path){
+   const response=await fetch(path)
+   if(!response.ok)throw Error(path)
+   const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
+   const raw=await new Response(stream).arrayBuffer()
+   const n=new DataView(raw).getUint32(0,true)
+   const [template,lengths]=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,n)))
+   const meshes=Object.create(null)
+   let offset=4+n
+   for(const [id,length] of Object.entries(lengths)){
+    const header=new DataView(raw,offset,length)
+    if(header.getUint32(0,true)!==0x46546c67||header.getUint32(8,true)!==length)throw Error(id)
+    // loadGLB expects each file to begin at byte zero.
+    meshes[id]=new Uint8Array(raw.slice(offset,offset+length))
+    offset+=length
+   }
+   if(offset!==raw.byteLength)throw Error(path)
+   return {template,meshes}
+  }
+  let bundle,html
+  if(typeof DecompressionStream==='function'&&typeof WebGL2RenderingContext!=='undefined'&&!new URLSearchParams(location.search).has('cpu')){
+   try{bundle=await unpack('core.bin')}catch(e){console.warn('Loading original scene',e)}
+  }
+  if(bundle)html=bundle.template
+  else{
+   const response=await fetch('index.html')
+   if(!response.ok)throw Error('Не удалось загрузить исходную сцену')
+   html=await response.text()
+  }
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace("state:p.initial,until:p.initial==='growing'?Date.now()+8000:0","state:p.id==='P03'?'empty':'locked',until:0")
   replace("function updateUI(){let open=",`function updateUI(){
@@ -17,7 +44,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=99"><link rel="stylesheet" href="renaissance.css?v=99"><link rel="stylesheet" href="hollow.css?v=99"><script src="reliquary.js?v=99"><\/script><script src="atelier.js?v=99"><\/script><script src="model-cards.js?v=99"><\/script><link rel="stylesheet" href="living.css?v=99"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=99"><\/script><script src="living.js?v=99"><\/script><link rel="stylesheet" href="grimoire.css?v=99"><link rel="stylesheet" href="theatre.css?v=99"><link rel="stylesheet" href="ossuary.css?v=99"><link rel="stylesheet" href="woodcut.css?v=99"><script src="orchard.js?v=99"><\/script><script src="village.js?v=99"><\/script><script src="woodcut.js?v=99"><\/script><script src="demienne.js?v=99"><\/script><script src="hollow.js?v=99"><\/script><script src="estate-models.js?v=99"><\/script><script src="midnight.js?v=99"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=100"><link rel="stylesheet" href="renaissance.css?v=100"><link rel="stylesheet" href="hollow.css?v=100"><script src="reliquary.js?v=100"><\/script><script src="atelier.js?v=100"><\/script><script src="model-cards.js?v=100"><\/script><link rel="stylesheet" href="living.css?v=100"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=100"><\/script><script src="living.js?v=100"><\/script><link rel="stylesheet" href="grimoire.css?v=100"><link rel="stylesheet" href="theatre.css?v=100"><link rel="stylesheet" href="ossuary.css?v=100"><link rel="stylesheet" href="woodcut.css?v=100"><script src="orchard.js?v=100"><\/script><script src="village.js?v=100"><\/script><script src="woodcut.js?v=100"><\/script><script src="demienne.js?v=100"><\/script><script src="hollow.js?v=100"><\/script><script src="estate-models.js?v=100"><\/script><script src="midnight.js?v=100"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -526,6 +553,24 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
     scene=[]
   }
   if(!cached){if(gl&&!inside)gl.clear(gl.DEPTH_BUFFER_BIT);scene.push(avatar)}`)
-  document.open();document.write(html);document.close();
+  if(bundle){
+   // A GPU can reject context creation even when the WebGL API is present.
+   replace('try{initGL()}catch(e){', `try{initGL()}catch(e){
+    const url=new URL(location.href);url.searchParams.set('cpu','1')
+    location.replace(url.href);return;`)
+   replace("fetch('life04/'+(room?'home.json':id+'.glb'))",
+    "(room?window.midnightRoom():fetch('life04/'+id+'.glb'))")
+  }
+  document.open()
+  if(bundle){
+   window.midnightMeshes=bundle.meshes
+   window.midnightRoom=async()=>{
+    try{
+     const {meshes}=await unpack('life04/room.bin')
+     return {ok:true,json:()=>meshes}
+    }catch(e){return fetch('life04/home.json')}
+   }
+  }
+  document.write(html);document.close();
  }catch(e){document.body.textContent='Ошибка запуска: '+e.message;}
 })();

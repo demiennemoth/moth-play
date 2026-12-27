@@ -40,6 +40,7 @@ assert copy.stat().st_size>1000
 act('back')
 act('tab6')
 act('wish')
+act('back')
 assert page.evaluate("JSON.parse(localStorage['moth-midnight-v1']).coins")==10
 act('tab8')
 page.on('dialog',lambda dialog:dialog.accept())

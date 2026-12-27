@@ -2,6 +2,7 @@
 import ast,collections,hashlib,json,struct,subprocess,xml.etree.ElementTree as ET
 from pathlib import Path
 from PIL import Image,ImageFont
+subprocess.run(["python3","scripts/pack-scenes.py","--check"],check=True)
 groups=collections.defaultdict(list)
 types=collections.Counter()
 for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0')[:-1]:
