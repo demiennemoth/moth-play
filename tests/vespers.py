@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     assert not page.locator('[data-h=unseal]').count()
     page.evaluate('sessionStorage.shift=9*3600000')
     page.reload()
-    page.locator('#portal7').evaluate('(e)=>e.click()')
+    page.click('#living-start')
     act('tab7')
     page.screenshot(path='/tmp/vigil.jpg')
     dust = state()['dust']

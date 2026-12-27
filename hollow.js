@@ -408,7 +408,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(tab===7)return vigilPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter)
   if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
-    b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До импорта')+b('offline','Скачать для офлайн-игры')+'</div><small>Q / R — камера · WASD — идти · E — взаимодействие · Esc — назад. Импорт и восстановление создают резервную копию.</small>'
+    b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
   if(tab===9){
    const [label,desc,,verb]=venue()
    let detail={
@@ -504,7 +504,7 @@ window.Hollow=function(g,m,nav,dialog){
   const key='moth-slot-'+slot
   try{
    if(k==='offline'){msg='Загружаем файлы для игры без сети…';offline()}
-   if(k==='recover'){let raw=localStorage.getItem('moth-before-import');if(raw){restore(raw);return true}else msg='Нет резервной копии'}
+   if(k==='recover'||k==='beforeNew'){let raw=localStorage.getItem(k==='recover'?'moth-before-import':'moth-before-new');if(raw){restore(raw);return true}else msg='Нет резервной копии'}
    if(k==='slot'){if(localStorage.getItem(key)&&!confirm('Заменить копию в слоте '+slot+'?'))return true;localStorage.setItem(key,JSON.stringify(s));msg='Копия записана в слот '+slot}
    if(k==='slots')slot=slot%3+1
    if(k==='restore'){let raw=localStorage.getItem(key);if(raw){restore(raw);return true}else msg='Пустой слот'}
@@ -534,8 +534,9 @@ window.Hollow=function(g,m,nav,dialog){
   return [x+side*(2.25+.84*Math.cos(phase)),y+[.16,.5,-.44,-.15][schedule()]+1.08*Math.sin(phase*1.24),.12+(i===4||i===9?.82:0)+.07*Math.sin(t/205+i)]
  }
  function walkTo(x,y,intent=null){
+  stopManual()
   const dest=[clamp(x,-26,44),clamp(y,-23,23)]
-  route=keys.size?[dest]:Living.route(px,py,...dest,obstacles,lockedTile)
+  route=Living.route(px,py,...dest,obstacles,lockedTile)
   target=route.shift()||null
   if(!target){goal=null;msg='Здесь проход закрыт';return}
   if(intent?.door&&venue())prepareVenue(staging[place-2])
@@ -549,13 +550,61 @@ window.Hollow=function(g,m,nav,dialog){
   walkTo(x+(x<px?1.42:-1.42),y-.44,{i})
   msg='Идём к '+['Эдгару','Агате','Мортису','Арахне','Весперу','Корвину','Флоре','Пипу','Ирис','Люмену'][i]
  }
+ let steering=null,manual=false
+ function releaseStick(){
+  steering?.pad?.remove()
+  steering=null
+ }
+ function stopManual(){
+  if(manual){target=goal=null;route=[];manual=false}
+ }
+ function steer(e){
+  if(e.type==='pointerdown'){
+   if(e.isPrimary===false||e.button!==0||steering)return
+   steering={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}
+   canvas.setPointerCapture?.(e.pointerId)
+   return
+  }
+  if(!steering||e.pointerId!==steering.id)return
+  const p=steering
+  if(e.type==='pointerup'){
+   releaseStick()
+   if(p.pad){stopManual();return}
+   return true
+  }
+  if(e.type!=='pointermove')return
+  const dx=e.clientX-p.x,dy=p.y-e.clientY,d=Math.hypot(dx,dy)
+  if(!p.pad){
+   if(d<9)return
+   p.pad=document.createElement('div')
+   p.pad.className='moth-stick'
+   p.pad.style.left=p.x+'px';p.pad.style.top=p.y+'px'
+   p.pad.setAttribute('aria-hidden','true')
+   document.body.append(p.pad)
+   target=goal=null;route=[]
+  }
+  const scale=Math.min(1,36/Math.max(1,d))
+  p.dx=dx*scale;p.dy=dy*scale
+  p.pad.style.setProperty('--dx',p.dx+'px')
+  p.pad.style.setProperty('--dy',-p.dy+'px')
+ }
+ for(const type of ['lostpointercapture','pointercancel'])canvas.addEventListener(type,e=>{
+  if(steering?.id===e.pointerId){releaseStick();stopManual()}
+ })
  function explore(t,dt){
   const dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))
   const dy=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'))
-  if(dx||dy){const [a,b]=spin(dx,dy,-bearing);walkTo(px+a,py+b)}
+  const drag=steering?.pad&&Math.hypot(steering.dx,steering.dy)>6
+  if(dx||dy||drag){
+   const [u,v]=drag?[steering.dx,steering.dy]:[dx,dy]
+   const len=Math.hypot(u,v)
+   const [a,b]=spin(u/len,v/len,-bearing)
+   manual=true;goal=null;route=[];target=[px+a,py+b]
+   turn=Math.atan2(a,-b)*180/Math.PI
+  }else stopManual()
 
   if(!target)return
-  let [x,y]=target,d=Math.hypot(x-px,y-py),step=Math.min(.76,dt*.0068)
+  let [x,y]=target,d=Math.hypot(x-px,y-py),step=Math.min(.76,Math.max(0,dt)*.0068)*(drag?Math.min(1,Math.hypot(steering.dx,steering.dy)/36):1)
   const k=d?Math.min(1,step/d):0
   let a=px+(x-px)*k,b=py+(y-py)*k
   for(const [u,v,r] of obstacles){
@@ -721,7 +770,7 @@ window.Hollow=function(g,m,nav,dialog){
    }
   })
   window.addEventListener('keyup',e=>keys.delete(e.code))
-  window.addEventListener('blur',()=>{keys.clear();Living.ambience(false)})
+  window.addEventListener('blur',()=>{keys.clear();releaseStick();stopManual();Living.ambience(false)})
  }
  function frame(draw,actor,w,y,t,focus,backdrop=(_,paint)=>paint(),illuminate=()=>{}){
  W=w;H=y
@@ -910,7 +959,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(!h.lessons||tab===8||edit||pick||tab===10)return
   if(!life.letter){
    if(place===2&&tab===9)return [2,'Проверьте почту. В письме лежат ключ к первой главе и 12 монет.','work']
-   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Найдите письмо из будущего. Нажмите «К Эдгару за письмом» внизу — Моль сама дойдёт до почты.','deliver']
+   if(place===2&&tab===-1)return [1,goal?.door?'Моль идёт на почту. Дождитесь входа.':'Тяните палец или нажмите на землю, чтобы идти. Кнопка внизу приведёт Моль на почту.','deliver']
    return [1,'Вернитесь в Поселение за первым письмом.','returnpost']
   }
   if(!life.chapter){
@@ -955,7 +1004,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(tab>=7)body=menu(b)
  else if(tab===-1)body=''
  else if(edit)body='Коснитесь пола для установки · '+lookup[edit.id].name+' '+b('spin','↻ '+edit.rot+'°')+b('cancel','Отмена')+stands(scene,edit.id,edit.index).map(j=>b('onto'+j,'На стол · '+lookup[scene[j].id].name)).join('')
- else if(tab===0)body='<div class="atlas">'+districts.map(j=>b('go'+j,'<img alt="" src="engraving/atlas-'+j+'.webp">'+places[j]+(locked(j)?' · '+(j-6)+' ✧':h.found[j]===day()?' ✓':'')+'<small>'+(j>=10?(h.lights[j]?'✦ Горит':'◇ Алтарь'):'' )+homes.map((v,i)=>v===j?at(6,i).name:'').filter(Boolean).join(' · ')+'</small>',false,j===place)).join('')+'</div><small>Зажгите четыре южных алтаря · '+Object.keys(h.lights).length+'/4 · Награда — Небесный компас. <br>Касание или WASD — идти · Нажмите на жителя для встречи.</small>'
+ else if(tab===0)body='<div class="atlas">'+districts.map(j=>b('go'+j,'<img alt="" src="engraving/atlas-'+j+'.webp">'+places[j]+(locked(j)?' · '+(j-6)+' ✧':h.found[j]===day()?' ✓':'')+'<small>'+(j>=10?(h.lights[j]?'✦ Горит':'◇ Алтарь'):'' )+homes.map((v,i)=>v===j?at(6,i).name:'').filter(Boolean).join(' · ')+'</small>',false,j===place)).join('')+'</div><small>Зажгите четыре южных алтаря · '+Object.keys(h.lights).length+'/4 · Награда — Небесный компас. <br>Нажмите на землю или тяните палец · WASD или стрелки — идти · Нажмите на жителя для встречи.</small>'
  else if(tab===1){
   const guestId=homeVisitor()
   body='<div class="room-tabs">'+h.rooms.map((_,j)=>b('room'+j,titleRoom(j),false,j===room)).join('')+b('expand','＋ '+titleRoom(h.rooms.length)+' · '+h.rooms.length*100+' ☽')+'</div>'
@@ -1067,6 +1116,7 @@ window.Hollow=function(g,m,nav,dialog){
  pick=id;ensure(id).then(()=>{if(active&&pick===id)render()})
  }
  function action(v){
+ releaseStick();stopManual()
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
  if(k!=='audio')Living.play(life)
@@ -1303,8 +1353,10 @@ window.Hollow=function(g,m,nav,dialog){
  if(!active)return
  e.preventDefault();e.stopImmediatePropagation()
  if(!W||pick)return
+ const outdoor=here()&&tab===-1&&!edit
+ if(outdoor&&!steer(e))return
  if(edit&&e.type==='pointerdown'){canvas.setPointerCapture?.(e.pointerId)}
- if(edit?!['pointerdown','pointermove','pointerup'].includes(e.type):e.type!=='pointerdown')return
+ if(edit?!['pointerdown','pointermove','pointerup'].includes(e.type):!outdoor&&e.type!=='pointerdown')return
  let r=canvas.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*2-1)*W,y=(1-(e.clientY-r.top)/r.height*2)*H/.72+1.3
  if(edit){
  let scene=h.rooms[room],id=edit.id,L=layer(id)

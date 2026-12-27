@@ -252,15 +252,32 @@ window.Midnight={install(g){
  visit.onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(k)view(k)};
  const night=document.createElement('button');night.innerHTML=icon('gear')+'<span>Стройка</span>';night.onclick=()=>window.buildMode?endBuild():view(g.where()?'estate':'build');visit.append(night);
  $('bag').innerHTML=icon('bag');$('bag').setAttribute('aria-label','Коллекция');$('bag').onclick=()=>view('collection');
- const cover=document.createElement('dialog');cover.id='mh-cover';cover.innerHTML='<div class="playbill"><small>✦　 MOTH STUDIO　 ✦</small><h2 aria-label="Midnight Hollow · Moth Demienne">Midnight Hollow</h2><div class="cameo"><svg viewBox="60 155 360 480" role="img" aria-label="Moth Demienne"><defs><clipPath id="silhouette"><path d="M194 280Q205 266 220 260Q193 211 175 184Q204 204 224 259Q243 251 262 260Q307 208 333 193Q281 237 266 261Q305 277 296 341Q348 396 370 493Q386 575 310 493Q292 529 271 544L277 599H252L268 588L263 546Q236 557 209 546L212 597H187L202 584V540Q144 487 161 405L120 485L107 481L117 470L139 422L176 368L184 332Q155 296 194 280Z"/></clipPath></defs><image href="midnight-cover.jpg" width="540" height="720" clip-path="url(#silhouette)"/></svg></div><p>ПОЛУНОЧНЫЙ ПРИЮТ</p><button id="living-start">В мир</button><button id="mh-start">'+(g.where()?'Дом Моли':'Ферма Моли')+'</button><button id="mh-lore">Записки Моли</button></div><div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';document.body.append(cover);
+ const cover=document.createElement('dialog');cover.id='mh-cover';cover.innerHTML='<div class="playbill"><small>✦　 MOTH STUDIO　 ✦</small><h2 aria-label="Midnight Hollow · Moth Demienne">Midnight Hollow</h2><div class="cameo"><svg viewBox="60 155 360 480" role="img" aria-label="Moth Demienne"><defs><clipPath id="silhouette"><path d="M194 280Q205 266 220 260Q193 211 175 184Q204 204 224 259Q243 251 262 260Q307 208 333 193Q281 237 266 261Q305 277 296 341Q348 396 370 493Q386 575 310 493Q292 529 271 544L277 599H252L268 588L263 546Q236 557 209 546L212 597H187L202 584V540Q144 487 161 405L120 485L107 481L117 470L139 422L176 368L184 332Q155 296 194 280Z"/></clipPath></defs><image href="midnight-cover.jpg" width="540" height="720" clip-path="url(#silhouette)"/></svg></div><p>ПОЛУНОЧНЫЙ ПРИЮТ</p><div id="mh-profile"></div><button id="living-start">В мир</button><button id="mh-start">'+(g.where()?'Дом Моли':'Ферма Моли')+'</button><button id="mh-new" hidden>Новая игра</button><button id="mh-lore">Записки Моли</button></div><div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';document.body.append(cover);
  function showCover(){
+  const continuing=m.seen||s.importedFarm||s.harvest>0||m.hollow?.guided
   $('mh-start').textContent=g.where()?'Дом Моли':'Ферма Моли'
+  $('living-start').textContent=continuing?'Продолжить · Поселение':'Начать игру'
+  $('mh-new').hidden=!continuing
+  $('mh-profile').textContent=continuing?
+   (s.importedFarm&&!m.seen?'Перенесена старая ферма':'Автосохранение в этом браузере')+' · '+s.coins+' ☽ · Главы '+(m.hollow?.life?.chapter||0)+'/5':
+   'Новая история · в начале 30 ☽ и 3 ✧'
   cover.showModal()
+ }
+ $('mh-new').onclick=()=>{
+  const backup='moth-before-new'
+  try{
+   const warning=localStorage.getItem(backup)?' Прежняя копия «До новой игры» будет заменена.':''
+   if(!confirm('Начать заново? Текущий прогресс останется в настройках под именем «До новой игры». Три ручных слота сохранятся.'+warning))return
+   localStorage.setItem(backup,JSON.stringify(s))
+   localStorage.setItem('moth-midnight-v1',JSON.stringify(g.fresh()))
+   window.restoringHollow=true
+   location.reload()
+  }catch{alert('Не удалось начать заново. Проверьте свободное место в браузере.')}
  }
  const begin=$('living-start')
  if(begin)begin.onclick=()=>{cover.close();m.seen=true;m.livingIntro=true;save();$('portal7').click()}
  $('mh-start').onclick=()=>{m.seen=true;m.livingIntro=true;cover.close();save();g.focus();say('Добро пожаловать в Полуночную лощину');if(!tutorial.done)startTutorial()};$('mh-lore').onclick=()=>{cover.close();view('demienne')};
- if(!m.seen||(!m.livingIntro&&g.gl)){showCover();}
+ showCover();
  const coverButton=document.createElement('button');coverButton.id='gi-cover-button';coverButton.innerHTML=icon('sleep');coverButton.setAttribute('aria-label','Главный экран');coverButton.onclick=()=>showCover();$('bag').before(coverButton);
  // Give the native plot footer relevant crop information without changing its 3D geometry.
  setInterval(()=>{refresh();if(pendingCare&&g.where()&&!g.busy()){const k=pendingCare;pendingCare=null;care(k)}markGuide();const id=g.selected(),p=id&&s.plots[id];if(!g.where()&&p){const k=crops[p.crop]?p.crop:'turnip';const small=$('detail').querySelector('small');if(small&&!g.busy()){if(p.state==='empty')small.textContent='Семена: '+crops[m.seed].name+' × '+m.seeds[m.seed];if(p.state==='locked')small.textContent='Новая грядка · 12 ☽';if(p.state==='growing'&&p.watered)$('action').disabled=true;if(p.state==='ready')small.textContent=crops[k].name+' · собрать урожай'}}},250);

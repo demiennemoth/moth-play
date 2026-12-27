@@ -310,3 +310,10 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
  #hollow.walking .lesson{left:50%;bottom:84px;max-height:34vh;overflow:auto;width:64%;font-size:14px}
 }
 #hollow:is(.garden,.interior) output:not(:empty){background:#050505;color:#f7ecd7;opacity:1;border:1px solid #827356;min-width:0;width:max-content;max-width:90%;box-sizing:border-box;animation:none;pointer-events:none}
+
+#mh-cover[open] #mh-profile{max-width:90%;font:15px/1.35 Georgia,serif;color:#ddc697;margin:6px auto;text-align:center}
+#mh-cover[open] #mh-new{margin:0;border-radius:0;font:17px Georgia,serif;color:#e3ddcf;background:none;border:0;min-height:40px;cursor:pointer}
+#mh-cover[open] #mh-new[hidden]{display:none}
+#mh-cover[open]:has(#mh-new:not([hidden])) .cameo{height:28%;top:37%}
+.moth-stick{position:fixed;z-index:3010;pointer-events:none;width:92px;height:92px;transform:translate(-50%,-50%);border:1px solid #efdaaaab;border-radius:50%;background:#07080bb0;box-shadow:inset 0 0 0 5px #0008,inset 0 0 0 6px #ead5a951}
+.moth-stick:after{content:"";position:absolute;inset:30px;border-radius:50%;transform:translate(var(--dx),var(--dy));border:1px solid #f4e1bc;background:#8b7247 url(engraving/moth.png) center/contain no-repeat;box-shadow:0 2px 6px #000}
