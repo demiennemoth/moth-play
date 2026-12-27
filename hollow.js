@@ -41,6 +41,7 @@ function readSave(raw,L,lookup){
  const l=saved.life
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
+  if(l.breakfast!=null)requireValue(typeof l.breakfast==='string'&&/^[12]{0,6}$/.test(l.breakfast)&&l.breakfast.length<=l.chapter+1)
   if(l.trace!=null)requireValue(l.trace===1||l.trace===2)
   requireValue(list(l.favorites,item))
   for(const key of ['finds','exhibits','memories'])requireValue(list(l[key]??[],v=>typeof v==='string'))
@@ -511,12 +512,84 @@ window.Hollow=function(g,m,nav,dialog){
   return '<article class="questline"><img alt="" src="engraving/leaf-'+life.chapter+'.webp"><div><small>'+
    (task?'Глава '+(life.chapter+1)+' из 5':'Эпилог')+(d.count?'　◆　'+d.count:'')+'</small><h2>'+title+'</h2><p>'+note+'</p>'+link+'</div></article>'
  }
+ // Each digit records a gesture at breakfast. Older saves start at the first morning.
+ let morning=0,fromCafe=false,roll=0
+ const served=()=>life.breakfast||''
+ const available=()=>Math.min(life.chapter,served().length)
+ function invitation(b){
+  const n=served().length
+  return b('breakfast',n===6?'Три чашки · перечитать':n<=life.chapter?'Остывает чай · сесть за стол':'До следующего утра · '+n+'/6')
+ }
+ function breakfastNote(){
+  const r=served()
+  if(!r)return ''
+  if(r.length===6)return ({2:'Впервые за много лет в ящике нет писем с завтрашним числом.',3:r[5]==='1'?'Вера сидит на моём стуле.':'Вера сидит у печки.',13:'В расписании появилось утро.'})[place]||''
+  return ({
+   2:r[1]?(r[1]==='1'?'На марках я встаю из-за стола. На последней марке стул ещё занят.':'Эдгар взвесил конверт и попросил меня сойти с весов.'):'',
+   3:r[0]==='1'?'Снаружи к окну прилипло блюдце.':'Под дверью белеет краешек блюдца.',
+   4:r[2]?'На циферблате одиннадцать цифр. На месте двенадцатой — дырочка от иглы.':'',
+   8:r[2]?(r[2]==='1'?'Под стеклом лежит закрытая книга. Кто-то терпеливо водит пальцем по стеклу изнутри.':'Под номером двенадцать выставлена моя чашка. Надпись на табличке — «Здесь».'):'',
+   9:r[4]?(r[4]==='1'?'В первом ряду кукла репетирует улыбку. На коленях лежит тетрадь.':'Из первого ряда доносится тихий хруст сухарика.'):'',
+   12:r[3]?(r[3]==='1'?'Стоит открыть коробку с молочными зубами, и все ложки в чайной начинают звенеть.':'На выкройке варежки шесть пальцев. Один обведён дважды.'):''
+  })[place]||''
+ }
+ function breakfast(b){
+  const record=served(),choice=Number(record[morning]),windowSeat=record[0]==='1'
+  const seat=windowSeat?'у окна':'у двери'
+  const scenes=[
+   ['Место для маленькой','В столовой два стула. Если сесть на маленький, лапки до пола не достают. На блюдце записка моим почерком. «Поставь её чашку туда, где она любила сидеть».',
+    'У окна','У двери',
+    'Я поставила чашку на подоконник. На запотевшем стекле проступил кружок. Кто-то поставил свою с той стороны.',
+    'Я поставила чашку у двери. Под дверью медленно показался край блюдца. Я пододвинула своё. Блюдца тихонько соприкоснулись.'],
+   ['Правила за столом','Утром я нашла в почтовом ящике вчерашний завтрак. Чай ещё горячий. На марке — я за столом '+seat+'. Под маркой мелко написано «Не садитесь на своё место, пока вы его занимаете».',
+    'Сесть напротив','Остаться стоять',
+    'У меня за спиной скрипнул стул. Я встала. Скрип повторился. На этот раз я ещё сидела.',
+    'Я простояла до обеда. Когда я подняла скатерть, под столом стояли две пары туфелек. Обе на цыпочках.'],
+   ['Проверка присутствующих','На скатерти вышито одиннадцать имён. Дежурная велела считать только тех, кто отзовётся. В столовой пусто.',
+    'Закрыть книгу','Позвать двенадцатую',
+    'Из-под обложки донеслось очень вежливое «А можно мне сегодня тоже быть здесь?»',
+    'Я не смогла вспомнить, как её зовут. Сказала «Двенадцатая». В моей чашке дрогнул чай. «Это номер кровати», — поправила я сама себя детским голосом.'],
+   ['Сахарница','Плата за чай — одно воспоминание. В сахарнице два кусочка. На одном видны следы маленьких зубов, на другом — узор с её варежки. Какой опустить в чай?',
+    'Надкушенный','С узором',
+    'Сахар растаял. Я помню, как она смеялась без переднего зуба. Только теперь, сколько ни пытаюсь, слышу звон ложки.',
+    'На дне осталась красная шерстинка. Помню, как вязала варежки. Помню, что одну пришлось перевязать. На какой руке у неё было шесть пальцев?'],
+   ['Софья','За столом '+seat+' сидит кукла с фарфоровой щекой. На коленях у неё тетрадь. Каждая строчка начинается одинаково. «Когда Моль скажет Соня, я должна…» Дальше много раз стёрто резинкой.',
+    'Сказать «Соня»','Подождать',
+    'Кукла улыбнулась, как полагалось. Потом перелистнула страницу. «А если я всё сделаю правильно, вы когда-нибудь позовёте меня?»',
+    'Она ждала вместе со мной. Наконец спросила шёпотом «А если вы сегодня её не позовёте, я могу поесть?»'],
+   ['Три чашки','Вера пришла к завтраку со своей чашкой. Семьдесят с лишним лет я ставила вторую '+seat+'. Сегодня Вера спросила, куда ей сесть.',
+    'Предложить свой стул','Дать ей выбрать',
+    'Я уступила Вере свой стул. Сама села на маленький. Ноги у меня болтались. Вот отчего Соня так любила это место.',
+    'Вера оттащила стул к печке. Мы с Соней всегда мёрзли за завтраком. Я никогда не думала, что стул можно передвинуть.']
+  ]
+  const [title,intro,left,right,a,c]=scenes[morning]
+  const last=morning===5
+  const cup=(name,style)=>'<span class="porcelain '+style+'"><i></i>'+name+'</span>'
+  const table=cup('Моль','')+cup(morning>=4?'Софья':'…',last?'empty':choice?'cold':'')+(last?cup('Вера',''):'')
+  const counting=morning===2&&!choice
+  const rows=counting?[4,4,3].map((size,i)=>{
+   const checked=roll&(1<<i)
+   return b('count'+i, 'Ряд '+(i+1)+'　'+'♙ '.repeat(size)+(checked?' · Здесь':''),!!checked)
+  }).join(''):''
+  const total=(roll&1?4:0)+(roll&2?4:0)+(roll&4?3:0)
+  const register=rows?'<div class="roll">'+rows+'<p role="status">'+(roll===7?'Ответили все одиннадцать. Пока я считала, внизу появилась ещё одна строчка. Почерк мой. «12. Моль Демьенн».':'Отметьте каждый ряд. Ответили · '+total)+'</p></div>':''
+  const reply=choice?'<p class="reply">'+(choice===1?a:c)+'</p>':''
+  const end=last&&choice?'<p>Я вымыла две чашки. На третьей изнутри детским почерком было выведено «Можно, я завтра не приду?»</p><p>Я написала на блюдце «Можно».</p>':''
+  return '<article class="breakfast"><small>Столовая приюта · Утро '+(morning+1)+' из 6</small><h2 tabindex="-1">'+title+'</h2>'+
+   '<div class="places" aria-hidden="true">'+table+'</div><p>'+intro+'</p>'+register+
+   (morning===2&&choice?'<p>Одиннадцать раз мне ответили «здесь». Внизу появилась строчка «12. Моль Демьенн».</p>':'')+
+   (choice?'<small>✦ '+(choice===1?left:right)+'</small>':counting&&roll!==7?'':b('pour1',left)+b('pour2',right))+reply+end+
+   (morning?b('morning'+(morning-1),'‹ Раньше'):'')+
+   (morning<available()?b('morning'+(morning+1),'Следующее утро ›'):choice&&!last?'<small>Новое утро откроется после следующей главы.</small>':'')+
+   b('rise',fromCafe?'В чайную':'В дневник')+'</article>'
+ }
  function menu(b){
+  if(tab===12)return breakfast(b)
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
   if(tab===11)return mirror(b)
-  if(tab===7)return questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
+  if(tab===7)return questPanel(b)+invitation(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
   if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
@@ -536,11 +609,12 @@ window.Hollow=function(g,m,nav,dialog){
     12:'Две нити → наряд · Шёлк × '+life.silk,
     13:'Проезд по лощине бесплатный.'
    }[place]
-   return heading('moon',label)+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
+   const note=breakfastNote()
+   return heading('moon',label)+(note?'<p class="verse">'+note+'</p>':'')+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
    (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
    (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
    ([2,4,5].includes(place)?b('mirror','За стеклом · '+h.seals+'/3'):'')+
-   (place===3?b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','На улицу')
+   (place===3?invitation(b)+b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','На улицу')
   }
  }
  function venueAction(k){
@@ -1078,7 +1152,7 @@ window.Hollow=function(g,m,nav,dialog){
  function lesson(){
   if(gardenHelp)return gardenStep()
   if(tab===2||tab===4||tab===3||tab===6)return
-  if(!h.lessons||tab===11||tab===8||edit||pick||tab===10)return
+  if(!h.lessons||tab===12||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
    if(place===2&&tab===7)return [1,'Письмо хранится у Эдгара. Откройте дверь почты, чтобы забрать его.','postroute']
    if(place===2&&tab===9)return [2,'На конверте знакомый почерк. Кто мог отправить письмо после пожара?','work']
@@ -1290,6 +1364,28 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='followstory'&&stars.won&&life.chapter){h.lessons=false;save();lead();return}
  if(k==='trace'&&tab===7&&!life.chapter&&life.letter&&(n===1||n===2)){
   life.trace=n;Living.effect(life,n===1?'hinge':'knock');save();render();return
+ }
+ if(k==='breakfast'&&(tab===7||tab===9&&place===3)){
+  roll=0;fromCafe=tab===9;morning=available();tab=12
+ }else if(tab===12&&k==='morning'&&Number.isInteger(n)&&n>=0&&n<=available())morning=n
+ else if(tab===12&&k==='count'&&morning===2&&served().length===2&&[0,1,2].includes(n)){
+  roll|=1<<n
+  render()
+  ui.querySelector('.roll button:enabled, [data-h=pour1]')?.focus()
+  return
+ }
+ else if(tab===12&&k==='pour'&&(morning!==2||roll===7)&&morning===served().length&&(n===1||n===2)){
+  life.breakfast=served()+n
+  save()
+ }else if(tab===12&&k==='rise'){
+  tab=fromCafe?9:7;render()
+  ui.querySelector('[data-h=breakfast]')?.focus()
+  return
+ }
+ if(tab===12&&['breakfast','morning','pour'].includes(k)){
+  render()
+  ui.querySelector('.breakfast h2')?.focus()
+  return
  }
  if(k==='lead'){lead();return}
  if(k==='deliver'&&place===2&&tab===-1)k='door'

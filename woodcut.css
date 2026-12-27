@@ -443,3 +443,19 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 #hollow .first-letter [data-h=read]{width:100%;margin-bottom:8px}
 #hollow .first-letter p[role=status]{min-height:4em;font-size:15px;color:#cbb998}
 #hollow .questline button[data-h] img.gi-icon{width:24px;height:24px;vertical-align:middle;margin-right:6px;display:inline-block}
+
+/* The orphanage breakfast service */
+#hollow .breakfast{max-width:34rem;margin:10px auto;padding:clamp(10px,3vw,24px);border:3px double #877451;background:radial-gradient(ellipse at top,#201f1b,#080808 65%);color:#e6dfce;text-align:center}
+#hollow .breakfast h2{color:#e4c99c;font:normal clamp(23px,5vw,32px) Georgia,serif;margin:12px auto}
+#hollow .breakfast p{font:17px/1.53 Georgia,serif;text-align:left;margin:1em 0}
+#hollow .breakfast .reply{padding-left:12px;border-left:1px solid #aa9269;color:#eed5aa}
+#hollow .breakfast small{display:block;color:#cebfaa;font:15px/1.4 Georgia,serif;margin:8px auto}
+#hollow .breakfast button[data-h],#hollow button[data-h=breakfast]{min-height:44px;height:auto;white-space:normal;color:#ecd3a5;border:1px solid #8e7855;background:#0d0d0c;padding:9px 13px;font:16px Georgia,serif;margin:4px}
+#hollow .places{display:flex;justify-content:space-evenly;max-width:320px;margin:auto;padding:12px 0;border-block:1px solid #63563e}
+#hollow .porcelain{font:italic 15px Georgia,serif;color:#d4c7ad}
+#hollow .porcelain i{position:relative;display:block;margin:4px auto 10px;width:54px;height:54px;border:3px double #bca47a;border-radius:50%;background:radial-gradient(circle,#281508 29%,#85512d 39%,#efe2c8 41%,#b5a580 48%,#544834 50%,#c9bb9e 58%,#695c49 66%);box-shadow:2px 6px 10px #000}
+#hollow .porcelain i:after{content:'';position:absolute;top:43%;left:86%;width:11px;height:5px;border:3px solid #d5c4a4;border-left:0;border-radius:0 50% 50% 0}
+#hollow .porcelain.cold i{transform:rotate(180deg);filter:grayscale(.85)}
+#hollow .porcelain.empty i{background:radial-gradient(circle,#e5dbc6 31%,#877960 44%,#dfd4bb 58%,#675748 65%)}
+#hollow .breakfast .roll button[data-h]{display:block;margin:6px auto;width:96%}
+#hollow .breakfast .roll button:disabled{opacity:1;color:#c5bdac;border-style:dotted}
