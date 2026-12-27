@@ -321,6 +321,11 @@ window.Orchard={
   })
   // The narrow stone troughs fit the gaps between the path and the beds.
   mesh('parterre',()=>{
+   for(let j=0;j<138;j++){
+    const t=j*2.39996,r=Math.sqrt((j+.5)/138),x=1.8*r*Math.cos(t),z=0.29*r*Math.sin(t)
+    const y=0.357,h=.09+.26*Math.sin(j*13)**2,lean=.127*Math.sin(j*21)
+    face(28,j%4?[.024,.062,.047]:[.078,.119,.081],[x-.021,y,z],[x+.021,y,z+.016],[x+lean*.49,y+h*.68,z+.038],[x+lean,y+h,z+.067])
+   }
    box(0,0,0,3.8,.24,.68,rock,26)
    box(0,.24,0,3.94,.09,.78,rock,26)
    box(0,.33,0,3.72,.035,.61,oak,60)

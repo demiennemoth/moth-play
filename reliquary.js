@@ -33,13 +33,15 @@ window.Reliquary={
   const {sin,cos,PI}=Math
   for(const [bone,y,r,h,depth,count] of [['head',1.795,.373,.353,.36,1650],['body',1.41,.462,.346,.465,1320]]){
    const tuft=piece(bone,bone==='head'?[.68,.56,.45]:[.34,.277,.228])
+   const cap=bone==='head'?piece(bone,[.68,.56,.45]):null
+   if(cap)parts[parts.length-1].cap=true
    for(let i=0;i<count;i++){
     const a=rand()*6.283,v=rand()*1.93-.96,u=Math.sqrt(1-v*v),x=u*sin(a),z=u*cos(a)
     if(bone==='head'&&z>.25&&v<.52)continue
     const l=.044+rand()*.082,w=.012+rand()*.02
     const p=(s,d,t)=>[x*(r+d)+s*cos(a),y+v*(h+d)+t,z*(depth+d)-s*sin(a)]
     const n=[x,v,z]
-    tuft(p(-w,-.017,0),p(w,-.017,0),p(w*.6,l,-l*.79),n)
+    ;(cap&&v>.54?cap:tuft)(p(-w,-.017,0),p(w,-.017,0),p(w*.6,l,-l*.79),n)
    }
   }
   for(const side of [-1,1]){

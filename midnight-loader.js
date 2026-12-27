@@ -34,6 +34,11 @@
   function replace(from,to){if(!html.includes(from))throw Error('Несовместимая версия основы: '+from.slice(0,55));html=html.replace(from,()=>to)}
   replace("state:p.initial,until:p.initial==='growing'?Date.now()+8000:0","state:p.id==='P03'?'empty':'locked',until:0")
   replace("function updateUI(){let open=",`function updateUI(){
+   if(window.homeEdit){
+    $('action').disabled=true;$('action').textContent='Интерьер'
+    $('detail').textContent=(window.homeDraft?.name||'Расстановка')+' · '+window.homeHint
+    return
+   }
    if(window.buildMode){
     $('action').disabled=true;$('action').textContent='Стройка'
     $('detail').innerHTML='<b>'+window.bedHint+'</b><small>Проведите по саду, чтобы сдвинуть камеру.</small>'
@@ -44,7 +49,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=110"><link rel="stylesheet" href="renaissance.css?v=110"><link rel="stylesheet" href="hollow.css?v=110"><script src="reliquary.js?v=110"><\/script><script src="atelier.js?v=110"><\/script><script src="model-cards.js?v=110"><\/script><link rel="stylesheet" href="living.css?v=110"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=110"><\/script><script src="living.js?v=110"><\/script><link rel="stylesheet" href="grimoire.css?v=110"><link rel="stylesheet" href="theatre.css?v=110"><link rel="stylesheet" href="ossuary.css?v=110"><link rel="stylesheet" href="woodcut.css?v=110"><script src="orchard.js?v=110"><\/script><script src="village.js?v=110"><\/script><script src="woodcut.js?v=110"><\/script><script src="demienne.js?v=110"><\/script><script src="hollow.js?v=110"><\/script><script src="estate-models.js?v=110"><\/script><script src="midnight.js?v=110"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=111"><link rel="stylesheet" href="renaissance.css?v=111"><link rel="stylesheet" href="hollow.css?v=111"><script src="reliquary.js?v=111"><\/script><script src="atelier.js?v=111"><\/script><script src="model-cards.js?v=111"><\/script><link rel="stylesheet" href="living.css?v=111"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=111"><\/script><script src="living.js?v=111"><\/script><link rel="stylesheet" href="grimoire.css?v=111"><link rel="stylesheet" href="theatre.css?v=111"><link rel="stylesheet" href="ossuary.css?v=111"><link rel="stylesheet" href="woodcut.css?v=111"><script src="orchard.js?v=111"><\/script><script src="village.js?v=111"><\/script><script src="woodcut.js?v=111"><\/script><script src="demienne.js?v=111"><\/script><script src="hollow.js?v=111"><\/script><script src="estate-models.js?v=111"><\/script><script src="midnight.js?v=111"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -351,7 +356,19 @@
   // out of the texture footprint. Use derivatives before fract to avoid seams at repeats.
   replace('uniform sampler2D town;', 'uniform vec4 vigil;uniform vec2 feet[6];uniform sampler2D livery;uniform sampler2D clothAtlas;uniform sampler2D detailAtlas;uniform sampler2D town;')
   replace('outColor=vec4(pow(max(color',`int tileId=-1;
-  vec2 st=vec2(local.x+.63*local.z,local.y+.35*local.z);
+  vec3 faceNormal=abs(cross(dFdx(local),dFdy(local)));
+  vec2 st=faceNormal.y>max(faceNormal.x,faceNormal.z)?local.xz:faceNormal.x>faceNormal.z?local.zy:local.xy;
+  if(weave>0.&&surface!=3&&surface!=9){
+    vec2 loom=vec2(atan(local.z,local.x)*1.27324,local.y*2.7);
+    vec2 swatch=vec2(mod(weave,4.),mod(floor(weave*.25),4.));
+    vec3 silk=textureLod(livery,(swatch+.018+.964*fract(loom))*.25,1.6).rgb;
+    float scallop=abs(fract(loom.y+.085*cos(loom.x*6.283))-.5);
+    vec2 unit=abs(fract(loom*vec2(1.5,1.))-.5);
+    float kind=mod(weave,4.);
+    float pattern=kind<1.?scallop:kind<2.?abs(unit.x+unit.y-.31):kind<3.?abs(unit.x-.156):abs(length(unit*vec2(1.,.72))-.185);
+    float seam=(1.-smoothstep(.013,.029+fwidth(pattern),pattern))*(1.-smoothstep(.06,.22,fwidth(pattern)));
+    color=color*(.52+silk*1.14)+seam*vec3(.32,.204,.098)+vec3(.056,.067,.088)*rim;
+  }
   if(surface==14||surface==15||surface==26){
     tileId=0;st=vec2(local.x+local.z,local.y)*.31;
   }else if(surface==16||surface==17||surface==38){
@@ -370,7 +387,7 @@
     vec2 cell=vec2(float(motif%4),float(motif/4));
     float ml=clamp(log2(max(length(dFdx(uv)),length(dFdy(uv)))*256.),0.,3.);
     vec3 thread=textureLod(livery,(cell+.018+.964*fract(uv))*.25,ml).rgb;
-    color*=.15+1.87*thread;
+    color*=.38+1.25*thread;
     if(motif<10)color+=.084*smoothstep(.57,.87,thread.r)*thread;
     if(surface>=40&&surface<=55){
      float sheen=pow(max(0.,dot(N,normalize(vec3(-.38,.79,.51)))),8.);
@@ -381,8 +398,8 @@
   if(surface==61)color=vec3(.012,.029,.049);
   if(surface==62)color=vec3(.15,.55,.73)*(.72+.24*sin(local.y*17.+local.x*9.+twilight*1.3));
   if(surface==39&&room!=0.)color=vec3(.017,.041,.059)+.078*smoothstep(.76,1.,sin(length(local.xz)*21.-twilight*1.35));
-  if(surface==51){
-   vec2 courses=vec2(local.x+local.z,local.y)*vec2(2.35,5.);
+  if(surface==51&&faceNormal.y<max(faceNormal.x,faceNormal.z)){
+   vec2 courses=st*vec2(2.35,5.);
    courses.x+=.5*mod(floor(courses.y),2.);
    vec2 border=abs(fract(courses)-.5);
    color=(color+.024)*(.97-.56*smoothstep(.39,.5,max(border.x,border.y)));
@@ -440,6 +457,16 @@
     if(tileId==7)color*=.19+1.89*fibre;
     if(tileId==8)color=color*(.45+1.89*fibre)+dye*dye*diffuse*.39;
     color=color*(1.+relief)+lustre*(tileId==3?.29:.054);
+  }
+  if(room>0.&&world.y<.001&&surface!=1)color*=.12;
+  if(room>0.&&world.y<.14&&surface==2){
+    vec2 knot=world.xz-vec2(.971,.56);
+    float r=length(knot),a=atan(knot.y,knot.x);
+    float braid=abs(r-1.339-.071*sin(a*22.));
+    float lace=min(abs(r-1.48),min(abs(r-1.19),braid));
+    float petal=abs(r-.67-.345*cos(8.*a));
+    float gold=1.-smoothstep(.012,.042,min(lace,min(petal,abs(r-.224))));
+    color=color*vec3(.48,.39,.62)+vec3(.25,.164,.073)*gold;
   }
   if(vigil.w!=0.){
     // Local amber pool and projected leaded window. World Z faces the viewer.
@@ -561,7 +588,30 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   replace('if(gl)gl.uniform1f(u.room,inside?1:0);','if(gl){gl.uniform1f(u.room,inside?1:0);gl.uniform1f(u.twilight??=gl.getUniformLocation(prog,"twilight"),ts/1000)}')
   replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&p.asset!=="F13_Tree"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
   replace("if(selected)outline(L.plots.find", "if(window.buildMode&&window.bedPreview)outline(L.plots.find(p=>p.id===window.bedPreview),[1,.74,.28,1],.66);else if(selected)outline(L.plots.find")
-  replace('function tap(x,y){','function tap(x,y){if(window.buildMode&&!inside){const cell=L.plots.find(p=>Math.abs(p.x-x)<1.76&&Math.abs(p.y-y)<1.57);selected=null;window.bedEdit(cell?.id);return}if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
+  replace('gl.clearColor(.26,.24,.31,1)','gl.clearColor(.078,.078,.078,1)')
+  replace('uniform vec2 actor,bed,wardrobe;', 'uniform vec2 actor,bed,wardrobe,chair,bath,table;')
+  replace("'actor','bed','wardrobe'", "'actor','bed','wardrobe','chair','bath','table'")
+  replace('shadow(vec2(3.58,2.37),','shadow(chair,')
+  replace('shadow(vec2(-2.65,2.92),','shadow(bath,')
+  replace('shadow(vec2(.65,-3.55),','shadow(table,')
+  replace('if(!inside||now<nextAuto','if(window.homeEdit||!inside||now<nextAuto')
+  replace('scene=furniture();','scene=furniture().map(q=>q.id===window.homeDraft?.id?window.homeDraft:q);')
+  replace('models[id]=loadGLB(source);',`models[id]=loadGLB(source);
+   if(/^C[0-9]/.test(id))for(const p of models[id]){
+    const n=p.weave=Number(id.slice(1))
+    for(let i=0;i<p.pos.length;i+=3){
+     if(n<=6)p.pos[i+1]+=.058
+     else if(n<=26){p.pos[i]*=1.045;p.pos[i+2]*=1.056}
+     else p.pos[i+2]+=.055
+    }
+   }`)
+  replace("const m=pose[id==='Moth'?",`if(id==='Moth'&&part.surface===31){
+    const worn=fitting?trial:state.worn
+    if(part.bone==='body'&&(worn.body||worn.neck))return
+    if(part.cap&&worn.head)return
+   }
+   const m=pose[id==='Moth'?`)
+  replace('function tap(x,y){','function tap(x,y){if(inside&&window.homeEdit)return window.moveHome(x,y);if(window.buildMode&&!inside){const cell=L.plots.find(p=>Math.abs(p.x-x)<1.76&&Math.abs(p.y-y)<1.57);selected=null;window.bedEdit(cell?.id);return}if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
   replace('window.Midnight.install({canvas:c','const touchGPU=navigator.maxTouchPoints>0; if(gl) Orchard.layout(L);window.Midnight.install({canvas:c')
   replace('scene=L.placements.slice(1).map','scene=L.placements.slice(1).filter(p=>p.asset!=="F10_Path"&&(!gl||p.asset!=="F01_Cottage")).map(p=>gl&&p.asset==="F04_Fence"?{...p,asset:"hollow-wicket"}:p).map')
   replace('draw(L.placements[0].asset,0,0,0,0);',`if(gl){

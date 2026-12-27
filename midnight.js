@@ -79,11 +79,66 @@ window.Midnight={install(g){
  guide.onclick=e=>{const a=e.target.closest('[data-guide]')?.dataset.guide;if(a==='skip'){activeTutorial=false;tutorial.done=true;guide.hidden=true;lastTarget?.classList.remove('gi-target');lastTarget=null;save()}else if(a==='next'){tutorial.skipped=true;tutorial.step++;save();showGuide()}};
  helpButton.onclick=()=>{if(dialog.open)dialog.close();startTutorial(true)};
  function choosePlot(){if(g.where()){travel();return}if(g.busy())return;const t=activeTutorial?steps[tutorial.step]?.event:null;const preference=t==='plant'?['empty','locked']:t==='water'?['growing','empty']:t==='harvest'?['ready','growing']:['ready','empty','growing','locked'];const entry=preference.map(type=>Object.entries(s.plots).find(([,p])=>p.state===type&&!(t==='water'&&p.watered))).find(Boolean);if(entry&&entry[1].state==='locked')view('build');else if(entry)g.selectPlot?.(entry[0]);else say('Нет подходящей грядки')};
+ // Only the renderer sees the draft. Navigation, export and autosave see committed coordinates.
+ function extent(p){
+  const a=p.rot*Math.PI/180,c=Math.abs(Math.cos(a)),d=Math.abs(Math.sin(a))
+  return [(c*p.size[0]+d*p.size[1])/2,(d*p.size[0]+c*p.size[1])/2]
+ }
+ function roomFits(p){
+  const [w,h]=extent(p),{x,y}=p,{bounds:[l,r,b,t],exit}=L.home
+  const actor=window.farmTest?.moth()
+  if(actor&&Math.abs(x-actor.x)<w+.52&&Math.abs(y-actor.y)<h+.52)return false
+  if(x<l||x>r||y<b||y>t||Math.abs(x)+w>5.23||Math.abs(y)+h>5.1)return false
+  if(Math.abs(x-exit.x)<w+.6&&Math.abs(y-exit.y)<h+.6)return false
+  return !furniture().some(q=>{
+   const [u,v]=extent(q)
+   return p.id!==q.id&&Math.abs(x-q.x)<w+u&&Math.abs(y-q.y)<h+v
+  })
+ }
+ function roomTools(p=null){
+  window.homeDraft=p
+  const valid=p&&roomFits(p)
+  window.homeHint=p?(valid?'Коснитесь пола или сохраните':'Место занято · выберите другое'):'Коснитесь мебели для переноса'
+  const tool=(key,img,label,off=false)=>'<button data-room="'+key+'" '+(off?'disabled':'')+'>'+icon(img)+'<span>'+label+'</span></button>'
+  quick.innerHTML=p?tool('turn','gear','Поворот')+tool('save','home','Поставить',!valid)+tool('cancel','wing','Отмена'):
+   tool('buy','case','Мебель')+tool('more','gear','Интерьер')+tool('done','wing','Готово')
+  g.invalidate();updateUI()
+ }
+ function toggleRoom(){
+  if(window.homeEdit){
+   window.homeEdit=false;window.homeDraft=null
+   quickLocation=null;quickRefresh();g.invalidate();updateUI()
+  }else if(!g.busy()){
+   stop();window.homeEdit=true;night.innerHTML=icon('wing')+'<span>Выйти</span>';roomTools()
+  }
+ }
+ window.moveHome=(x,y)=>{
+  const p=window.homeDraft
+  if(p)return roomTools({...p,x:Math.round(x*4)/4,y:Math.round(y*4)/4})
+  const hit=furniture().filter(q=>{
+   const [w,h]=extent(q)
+   return Math.abs(x-q.x)<=w+.12&&y>=q.y-h&&y<=q.y+h+.85
+  }).sort((a,b)=>a.y-b.y)[0]
+  if(hit)roomTools({...hit})
+ }
+ quick.addEventListener('click',e=>{
+  const k=e.target.closest('[data-room]')?.dataset.room,p=window.homeDraft
+  if(!k||!window.homeEdit)return
+  if(k==='buy'||k==='more'){toggleRoom();return view(k==='buy'?'furnitureshop':'estate')}
+  if(k==='done')return toggleRoom()
+  if(k==='turn'&&p)return roomTools({...p,rot:(p.rot+45)%360})
+  if(k==='save'&&p&&roomFits(p)){
+   const {id,x,y,rot}=p
+   Object.assign(s.furniture.find(q=>q.id===id),{x,y,rot})
+   save();say('На месте · '+p.name)
+  }
+  roomTools()
+ })
  let quickLocation=null;
- function quickRefresh(){if(window.buildMode)return;const home=g.where();if(quickLocation!==home){night.innerHTML=home?icon('home')+'<span>Интерьер</span>':icon('gear')+'<span>Стройка</span>';quickLocation=home;const buttons=home?[['pet','pet','Погладить'],['feed','feed','Кормить'],['sleep','sleep','Спать'],['dress','dress','Одежда']]:[['plot','plot','Грядка'],['pet','pet','Погладить'],['feed','feed','Кормить'],['draw','case','Сундук']];quick.innerHTML=buttons.map(([k,i,label])=>'<button data-quick="'+k+'">'+icon(i)+'<span>'+label+'</span></button>').join('')}
+ function quickRefresh(){if(window.buildMode||window.homeEdit)return;const home=g.where();if(quickLocation!==home){night.innerHTML=home?icon('home')+'<span>Интерьер</span>':icon('gear')+'<span>Стройка</span>';quickLocation=home;const buttons=home?[['pet','pet','Погладить'],['feed','feed','Кормить'],['sleep','sleep','Спать'],['dress','dress','Одежда']]:[['plot','plot','Грядка'],['pet','pet','Погладить'],['feed','feed','Кормить'],['draw','case','Сундук']];quick.innerHTML=buttons.map(([k,i,label])=>'<button data-quick="'+k+'">'+icon(i)+'<span>'+label+'</span></button>').join('')}
   const p=quick.querySelector('[data-quick="feed"]');if(p){p.title=s.harvest?'Репа: '+s.harvest:'Нужна репа с фермы';p.setAttribute('aria-label',p.title+' · кормить')};
  }
- quick.onclick=e=>{const k=e.target.closest('[data-quick]')?.dataset.quick;if(!k)return;if(window.buildMode)endBuild();if(k==='plot')choosePlot();else if(k==='draw')view('chest');else if(k==='feed'&&!s.harvest){view('shop');say('Репу можно купить здесь или вырастить на ферме')}else care(k)};
+ quick.onclick=e=>{const k=e.target.closest('[data-quick]')?.dataset.quick;if(!k)return;if(window.buildMode)endBuild();if(k==='dress'&&g.where()&&!g.busy()){stop();g.openCloset();return}if(k==='plot')choosePlot();else if(k==='draw')view('chest');else if(k==='feed'&&!s.harvest){view('shop');say('Репу можно купить здесь или вырастить на ферме')}else care(k)};
  function reward(t){toast.classList.remove('gi-reward');void toast.offsetWidth;toast.classList.add('gi-reward');}
  function say(t){$('mh-feedback').textContent=t;toast.textContent=t;toast.classList.add('show');if(/награда|новый уровень|новая вещь|\+\d|обучение завершено/i.test(t))reward(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2800)}
  function dayReset(){if(m.day!==date()){m.day=date();m.daily={};m.dailyClaimed={};save()}}
@@ -144,7 +199,7 @@ window.Midnight={install(g){
    (m.pairsDay===date()?'':btn('go:pairs','Ночная смена · заработать 10 ☽'))+
    '<details><summary>Шансы и повторы</summary>Обычные 55%, редкие 30%, эпические 12%, легендарные 3%. За повтор возвращается 5 ☽.</details>'
  }
- function view(name){if(panel!==name)$('mh-feedback').textContent='';panel=name;let body='',heading='';
+ function view(name){if(window.homeEdit)toggleRoom();if(panel!==name)$('mh-feedback').textContent='';panel=name;let body='',heading='';
   if(name==='build'){dialog.close();return tools('new')}
   if(window.buildMode)endBuild()
   if(name==='care'){heading='Моль';body='<small>Доверие '+Math.round(values.bond)+'% · Уход и игры укрепляют связь. Для мебели Моль сама подойдёт к предмету.</small>'+grid(Object.entries(names).map(([k,v])=>card(({pet:'♡',tickle:'✦',feed:'◉',sleep:'☾',wash:'♒',play:'♢',dress:'♛'})[k],v,({pet:'+ настроение и доверие',tickle:'+ настроение · немного энергии',feed:'−1 репа · +35 сытость',sleep:'Восстановление энергии в доме',wash:'Гигиена в ванной',play:'Игра восстанавливает настроение',dress:'30 вещей и сохранённые образы'})[k],btn('care:'+k,v,k==='feed'&&!s.harvest))))}
@@ -285,9 +340,9 @@ window.Midnight={install(g){
   save();refresh();if(dialog.open)view(panel);
  }
  dialog.addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(a)act(a)});
- nav.onclick=e=>{const k=e.target.closest('[data-nav]')?.dataset.nav;if(!k)return;if(window.buildMode)endBuild();if(k==='yard'||k==='home'){if(g.where()!==(k==='home'))travel();else if(k==='yard'){if(activeTutorial&&steps[tutorial.step]?.event==='yard')advance('yard');else view('farm')}else view('estate')}else view(k)};
+ nav.onclick=e=>{if(window.homeEdit)toggleRoom();const k=e.target.closest('[data-nav]')?.dataset.nav;if(!k)return;if(window.buildMode)endBuild();if(k==='yard'||k==='home'){if(g.where()!==(k==='home'))travel();else if(k==='yard'){if(activeTutorial&&steps[tutorial.step]?.event==='yard')advance('yard');else view('farm')}else view('estate')}else view(k)};
  visit.onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(k)view(k)};
- const night=document.createElement('button');night.innerHTML=icon('gear')+'<span>Стройка</span>';night.onclick=()=>window.buildMode?endBuild():view(g.where()?'estate':'build');visit.append(night);
+ const night=document.createElement('button');night.innerHTML=icon('gear')+'<span>Стройка</span>';night.onclick=()=>window.buildMode?endBuild():g.where()?toggleRoom():view('build');visit.append(night);
  $('bag').innerHTML=icon('bag');$('bag').setAttribute('aria-label','Коллекция');$('bag').onclick=()=>view('collection');
  const cover=document.createElement('dialog');cover.id='mh-cover';cover.innerHTML='<div class="playbill"><small>✦　 MOTH STUDIO　 ✦</small><h2 aria-label="Midnight Hollow · Moth Demienne">Midnight Hollow</h2><div class="cameo"><svg viewBox="60 155 360 480" role="img" aria-label="Moth Demienne"><defs><clipPath id="silhouette"><path d="M194 280Q205 266 220 260Q193 211 175 184Q204 204 224 259Q243 251 262 260Q307 208 333 193Q281 237 266 261Q305 277 296 341Q348 396 370 493Q386 575 310 493Q292 529 271 544L277 599H252L268 588L263 546Q236 557 209 546L212 597H187L202 584V540Q144 487 161 405L120 485L107 481L117 470L139 422L176 368L184 332Q155 296 194 280Z"/></clipPath></defs><image href="midnight-cover.jpg" width="540" height="720" clip-path="url(#silhouette)"/></svg></div><p>ПОЛУНОЧНЫЙ ПРИЮТ</p><div id="mh-profile"></div><button id="living-start">В мир</button><button id="mh-start">'+(g.where()?'Дом Моли':'Ферма Моли')+'</button><button id="mh-new" hidden>Новая игра</button><button id="mh-lore">Записки Моли</button><label class="sound-choice"><input id="mh-sound" type="checkbox">Звуки Лощины</label></div><div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';document.body.append(cover);
  $('mh-sound').onchange=()=>{
@@ -334,7 +389,7 @@ window.Midnight={install(g){
     ready:e.orders[id]!==date()&&amount(k)>=count,friendship:e.friendship[id]||0,
     deliver:()=>act('order:'+id)}
  }
- g.cancelBuild=()=>{if(window.buildMode)endBuild()}
+ g.cancelBuild=()=>{if(window.homeEdit)toggleRoom();if(window.buildMode)endBuild()}
  g.notice=say
  window.Hollow?.(g,m,nav,dialog);
  values.bond??=50;save();refresh();if(m.seen&&!tutorial.done)startTutorial();

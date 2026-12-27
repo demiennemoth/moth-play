@@ -354,6 +354,11 @@ window.Village = function(install) {
   taper(0,1.74,0,.139,.31,light,72,0,6)
  })
  mesh('heath',()=>{
+   for(let j=0;j<138;j++){
+    const t=j*2.39996,r=Math.sqrt((j+.5)/138),x=0.88*r*Math.cos(t),z=0.85*r*Math.sin(t)
+    const y=0,h=.09+.26*Math.sin(j*13)**2,lean=.127*Math.sin(j*21)
+    face(28,j%4?[.024,.062,.047]:[.078,.119,.081],[x-.021,y,z],[x+.021,y,z+.016],[x+lean*.49,y+h*.68,z+.038],[x+lean,y+h,z+.067])
+   }
   for(let j=0;j<11;j++){
    const a=j*2.4,h=.46+.23*Math.sin(j*13),r=.56*Math.sqrt(j/11)
    const x=r*Math.cos(a),z=r*Math.sin(a)

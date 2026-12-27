@@ -407,3 +407,26 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 #mh-panel[data-book=chest]:has(.treasure strong) #mh-feedback{display:none}
 #mh-panel .treasure strong{letter-spacing:.04em}
 #hollow .revealed img.oracle-prize{background:#000;filter:brightness(1.34);object-fit:contain}
+
+#stage:has([data-quick=sleep],[data-room]) #weather,
+#stage:has([data-room]) #gi-guide,
+#stage:has([data-room]) #mh-visit {display:none!important}
+#gi-quick:has([data-room]){grid-template-columns:repeat(3,1fr)!important}
+#gi-quick [data-room]:disabled{opacity:.42}
+#hollow.counter section .tray:not(:empty){max-height:none;overflow:visible}
+#app.fitting #closet :is(button,select){background:#000;color:var(--silver);border:1px solid #736956;border-radius:0;font:14px Georgia,serif;box-shadow:none}
+#app.fitting #rack{grid-auto-rows:max-content;align-content:start;scroll-padding:4px;padding:4px}
+#app.fitting #rack button{display:grid;grid-template-rows:74px minmax(32px,auto) auto;min-height:144px;height:auto;align-items:center;padding:5px;line-height:1.13;background:#000 url(engraving/rule.png) bottom/100% 5px no-repeat}
+#app.fitting #rack img{height:74px;background:#141414;border-radius:0}
+#app.fitting #rack button[aria-pressed=true]{border-color:#e4c89c;box-shadow:inset 0 0 0 2px #443526;color:#ffe1b3}
+#app.fitting #rack button[aria-pressed=true] img{background:#332d27}
+#app.fitting #closet button:disabled{opacity:.5}
+#app.fitting #closet .row>*{min-width:0}
+@media(max-width:480px){
+ #app.fitting #closet :is(button,select){font-size:12px;padding:4px}
+ #app.fitting #rack{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #hollow.walking .lesson{left:3%;transform:none;width:36%;max-height:calc(100dvh - var(--top) - var(--low) - 60px);padding:4px 10px;font-size:13px;overflow:auto}
+ #hollow.walking .lesson button[data-h]{min-height:34px;padding:3px 6px;font-size:13px}
+}

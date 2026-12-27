@@ -1,6 +1,6 @@
 // One WebGL surface for all visible cards. Inactive thumbnails retain their last frame.
 window.ModelCards = (() => {
-  const size = 180, meshes = new Map(), visible = new Set()
+  const size = 288, meshes = new Map(), visible = new Set()
   let gl, surface, program, view, motifLocation, finishLocation, tint, load, frame = 0, last = 0
   function init() {
     surface = document.createElement('canvas')
@@ -43,7 +43,13 @@ window.ModelCards = (() => {
         float grey=dot(tint,vec3(.27,.62,.11));
         vec3 base=mix(grey*vec3(.95,.91,1.08),tint,.73);
         vec2 cell=vec2(mod(motif,4.),floor(motif*.25));
-        vec3 thread=textureLod(plate,(cell+.018+.964*fract(uv))*.25,1.).rgb;
+        vec3 w=pow(abs(axis),vec3(6.));
+        w/=max(.0001,w.x+w.y+w.z);
+        vec3 p=local*1.1;
+        float lod=clamp(log2(256.*max(length(dFdx(p)),length(dFdy(p)))),0.,3.);
+        vec3 thread=w.x*textureLod(plate,(cell+.018+.964*fract(p.zy))*.25,lod).rgb+
+                    w.y*textureLod(plate,(cell+.018+.964*fract(p.xz))*.25,lod).rgb+
+                    w.z*textureLod(plate,(cell+.018+.964*fract(p.xy))*.25,lod).rgb;
         vec3 a=abs(axis);
         vec2 face=a.y>max(a.x,a.z)?local.xz:a.x>a.z?local.zy:local.xy;
         vec2 q=face*vec2(4.,8.);
@@ -52,7 +58,7 @@ window.ModelCards = (() => {
         float cracks=smoothstep(.39,.5,max(joint.x,joint.y));
         if(finish==51.)base=(base+.045)*(1.-.61*cracks);
         if(finish==1.||finish==53.)base*=.72+.38*pow(abs(sin(face.x*88.+3.*thread.r)),.33);
-        base*=.26+1.55*thread;
+        base*=.46+1.08*thread;
         vec3 light=base*(.35+1.07*key)*smoothstep(-1.68,-.08,local.y)+vec3(.13,.14,.18)*edge;
         light+=vec3(.09,.08,.07)*pow(max(0.,dot(N,normalize(vec3(-.32,.42,1.)))),28.);
         if(finish==3.||finish==52.)light+=vec3(.46,.35,.21)*pow(max(0.,dot(N,normalize(vec3(.23,.41,1.)))),12.);
@@ -110,7 +116,7 @@ window.ModelCards = (() => {
         gl.vertexAttribPointer(j,3,gl.FLOAT,false,0,0)
       })
       if(idx)buffer(gl.ELEMENT_ARRAY_BUFFER,idx)
-      return {vao,buffers,color,finish:surface||0,motif:surface>=40?surface-40:surface===3?12:surface===36||surface===2?14:13,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
+      return {vao,buffers,color,finish:surface||0,motif:surface>=40&&surface<=55?surface-40:surface===3?12:surface===36||surface===2?14:13,count:idx?idx.length:pos.length/3,type:idx?[0,gl.UNSIGNED_BYTE,gl.UNSIGNED_SHORT,0,gl.UNSIGNED_INT][idx.BYTES_PER_ELEMENT]:0}
     })
   }
   function paint(c) {
@@ -129,7 +135,7 @@ window.ModelCards = (() => {
     }
     const ctx=c.getContext('2d')
     ctx.clearRect(0,0,size,size)
-    ctx.drawImage(surface,0,0)
+    ctx.drawImage(surface,0,0,c.width,c.height)
     c.classList.add('rendered')
   }
   function animate(t){

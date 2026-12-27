@@ -45,7 +45,18 @@ function shape(x,y,z,w,h,d,c,style=0,r=0,finish=0){
  }
  return [x+X*cos(r)-Y*sin(r),y+X*sin(r)+Y*cos(r),z+Z]}
  function tri(a,b,c){let [u,v,w]=b.map((t,j)=>t-a[j]),[l,m,n]=c.map((t,j)=>t-a[j]),q=[v*n-w*m,w*l-u*n,u*m-v*l],s=Math.hypot(...q);if(s<1e-9)return
- p.pos.push(...a,...b,...c);for(let j=0;j<3;j++)p.norm.push(...q.map(t=>t/s))}
+ p.pos.push(...a,...b,...c)
+ // Inverse transpose of the ellipsoid scale, then the part rotation.
+ // Keep flat caps, carved edges and gemstone facets crisp.
+ if(style||Math.min(w,h,d)<=0){
+  for(let j=0;j<3;j++)p.norm.push(...q.map(t=>t/s))
+ }else for(const v of [a,b,c]){
+  const X=v[0]-x,Y=v[1]-y
+  const dx=(X*cos(r)+Y*sin(r))/(w*w),dy=(Y*cos(r)-X*sin(r))/(h*h),dz=(v[2]-z)/(d*d)
+  const len=Math.hypot(dx,dy,dz)||1
+  p.norm.push((dx*cos(r)-dy*sin(r))/len,(dy*cos(r)+dx*sin(r))/len,dz/len)
+ }
+ }
  for(let a=0;a<N;a++){for(let b=0;b<H;b++){let A=point(a,b),B=point(a,b+1),C=point(a+1,b+1),D=point(a+1,b);tri(A,B,C);tri(A,C,D)}
  if(style)for(let b of [0,1])tri([x+(0.5-b)*h*sin(r),y+(b-.5)*h*cos(r),z],point(a+b,b*H),point(a+1-b,b*H))}
 }
@@ -289,6 +300,21 @@ if(k===6){
  if(i===6){orb(s*.5,.31,.52,3);orb(s*.29,1.12,.31,3,.29)}
  orb(x+s*.157,y+.05,.17,4,.49);orb(x+s*.16,y+.045,.106,5,.56)
  })
+ // Enamel fasteners and individual silhouettes above the collar.
+ const brooch=[3,6,2,4,3,2,1,3,6,2][i]
+ orb(x,y-.265,.154,1,.541);orb(x,y-.265,.107,brooch,.587)
+ if([0,5,7].includes(i)){
+  o(x,y+.315,.134,.846,.057,.665,5,3)
+  o(x,y+.419,.134,.514,.237,.472,i===5?8:5,3)
+  o(x,y+.365,.134,.526,.063,.486,brooch,3)
+  pair(s=>o(x+.226,y+.478,.36,.078,.305,.068,s===1?4:1,0,s*.412))
+ }else if([1,4,9].includes(i)){
+  loop(7,(j,t)=>o(x-.24+.088*cos(t),y+.24+.088*sin(t),.405,.096,.149,.061,brooch,0,t-PI/2))
+  orb(x-.24,y+.24,.105,1,.444)
+ }else{
+  ring(x+.16,y+.052,.123,1,.619)
+  loop(5,j=>orb(x+.289,y+.04-j*.047,.029,1,.605))
+ }
  // Catchlights, lace collars and work accessories
  pair(s=>{
   // A soft lid and enamel iris leave the original catchlight clear.
@@ -405,7 +431,11 @@ if(k===2){
  let Y=h*(.18+.8*j/i),x=(j%2?1:-1)*(.33+.2*cos(j)),z=.38*sin(a*3)
  if(i>=10)Y=h*(.23+.72*j/i)
  rod(0,Y*.81,x,Y,8)
- o(x,Y,z*.4,i===11?.16:.36,i>12?.72:.46,.31,3,0,i===17?0:x*2)
+ // Fold each leaf along its midrib and open the two sides at the tip.
+ const tilt=x*1.76
+ pair(s=>o(x+s*.047*cos(tilt),Y+s*.047*sin(tilt),z*.4,.162,i>12?.58:.42,.124,3,0,tilt+s*.19))
+ o(x,Y,z*.4+.044,.026,i>12?.54:.38,.034,6,0,tilt)
+ if(i>=10&&j%3===0)pair(s=>orb(x+s*.052,Y-.115,.091,2,z*.4+.099))
  if(i===16||i===13||i===18)orb(x,Y-.2,.17,i===16?2:6,z*.4+.14)
  if(i===17)rod(x,Y,x,Y-.78,3)
  if(i===6)orb(x,Y-.1,.22,4,.15)
@@ -554,6 +584,47 @@ if(k===1||k===7||k===4){
  ()=>{disk(.07,.65,.14);disk(.22,.38,.16);disk(.37,.23,.16,5);ring(0,1.65,.18);b(0,.84,.09,1.6);b(0,1.44,1.86,.08);pair(s=>{pair(t=>rod(s*.74,1.42,s*.74+t*.276,.67,1,.025));o(s*.74,.64,0,.63,.17,.63,1);orb(s*.74,1.45,.13,6)})}]
  }
  recipes[k][i]()
+ if(k===1&&i===0){
+  loop(32,(j,t)=>{
+   o(.926*cos(t),.071,.926*sin(t),.076,.024,.076,j%4?1:4,3)
+   if(j%2===0)orb(.59*cos(t),.118,.055,1,.59*sin(t))
+  })
+  o(0,.154,0,.131,.026,.34,5)
+ }
+ if(k===1&&i===1)pair(s=>{
+  loop(19,j=>b((j-9)*.067,.044,.036,.034,j%3?4:1,0,s*1.55,.18))
+  loop(7,j=>o(0,.097,(j-3)*.36-.04,.116,.03,.18,4))
+ })
+ if(k===7&&i===5){
+  loop(7,j=>orb(.29+.423*cos(j*2.4),.96+.427*sin(j*2.4),j%2?.052:.091,4,.787))
+  ring(0,.83,.803,1,-.152)
+ }
+ if(k===7&&i===7){
+  disk(.31,.963,.061,5);disk(.497,.3,.083,1)
+  ring(0,.81,.234,1,.203);orb(0,.81,.19,3,.323)
+ }
+ if(k===7&&i===13){
+  loop(9,j=>orb((j-4)*.117,1.144-.023*(j-4)**2,.074,j%2?1:6,.203))
+  o(0,.642,.248,.126,.29,.097,1,2,PI)
+  pair(s=>loop(3,j=>orb(s*(.19+j*.088),.497+j*.073,.06,2,.232)))
+ }
+ if(k===7&&i===0){
+  loop(3,(_,t)=>ring(.174*sin(t),1.48+.174*cos(t),.147,1))
+  orb(0,1.48,.174,3,.091)
+  for(const y of [.056,.78,.924,1.09])disk(y,.236,.065,1)
+  pair(s=>o(.31,.26+s*.17,0,.086,.173,.16,1,1))
+ }
+ if(k===7&&i===1){
+  for(const h of [.09,.346])disk(h,1.247,.047,1)
+  loop(14,(j,t)=>{
+   o(.593*cos(t),.215,.593*sin(t),.117,.179,.117,j%2?3:2)
+   if(j%2)orb(.482*cos(t),.415,.482*.18,4,.482*sin(t))
+  })
+ }
+ if(k===7&&i===2){
+  pair(s=>pair(t=>b(s*.542,.291,.212,.53,1,0,t*.73,.174)))
+  loop(4,j=>b(0,.117+j*.063,1.199,.015,8,0,.783,.016))
+ }
 }
 if(k===5&&[1,2,3,11].includes(i)){
  pair(s=>{
@@ -675,10 +746,15 @@ if(k===3||k===5){
  ()=>{house(1.55,5);b(0,.16,2.6,.32,0,0,0,2.3)},
  ()=>{disk(1.91,1.67,3.82,0);cone(4.72,2.03,2,6);b(0,3,.37,.71,7,0,.83)},
  ()=>{disk(.21,2.6,.41,0);disk(.44,2.41,.07,6);lathe(0,0,0,[[.46,.38],[.58,.42],[.73,.19],[1.1,.147],[1.24,.47],[1.43,.731],[1.52,.738],[1.52,.646],[1.37,.46],[1.33,0]],6,0,20,51)
- disk(.485,2.213,.037,6)
+ o(0,.485,0,2.213,.037,2.213,3,3,0,62)
+ loop(16,(_,a)=>o(1.24*cos(a),.24,1.24*sin(a),.194,.263,.194,5,3))
  orb(0,1.694,.428,6);cone(2.011,.32,.49,1)
  loop(8,(_,a)=>{for(let j=0;j<4;j++)o(.677*cos(a),1.41-j*.239,.677*sin(a),.035,.242,.035,6,3)})},
- ()=>{posts(1.26);pair(s=>b(0,.61+s*.34,2,.19,8))},
+ ()=>{posts(1.26);pair(s=>b(0,.61+s*.34,2,.14,8))
+ loop(7,j=>{
+  const x=(j-3)*.226,h=1.19+.134*cos(j*3.14)
+  b(x,h/2,.041,h,5);o(x,h,0,.134,.264,.134,5,2);orb(x,.953,.084,1,.084)
+ })},
  ()=>{b(0,1,.28,2,0);b(0,1.43,1.3,.28,0);ring(0,1.43,.44)},
  ()=>{disk(.24,1.24,.48,5);cone(1.92,.98,3,0)},
  ()=>{disk(1.47,.15,2.94,5);orb(0,2.89,.71);cone(3.42,1,.64,5)},
