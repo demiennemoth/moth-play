@@ -595,6 +595,7 @@ window.Hollow=function(g,m,nav,dialog){
   try{
    const data=readSave(raw,g.L,lookup)
    if(!confirm('Сохранить текущую игру в резервной копии и открыть выбранную?'))return
+   if(!window.canReplaceSave())return
    localStorage.setItem('moth-before-import',JSON.stringify(s))
    localStorage.setItem('moth-midnight-v1',JSON.stringify(data));window.restoringHollow=true;location.reload()
   }catch{msg='Копия не подходит или хранилище заполнено';render()}

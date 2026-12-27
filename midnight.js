@@ -369,6 +369,7 @@ window.Midnight={install(g){
   try{
    const warning=localStorage.getItem(backup)?' Прежняя копия «До новой игры» будет заменена.':''
    if(!confirm('Начать заново? Текущий прогресс останется в настройках под именем «До новой игры». Три ручных слота сохранятся.'+warning))return
+   if(!window.canReplaceSave())return
    localStorage.setItem(backup,JSON.stringify(s))
    localStorage.setItem('moth-midnight-v1',JSON.stringify(g.fresh()))
    window.restoringHollow=true

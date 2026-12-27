@@ -52,7 +52,7 @@ with page.expect_navigation():
 page.wait_for_selector('#portal7')
 assert page.evaluate("JSON.parse(localStorage['moth-midnight-v1']).coins")==30
 assert page.evaluate("JSON.parse(localStorage['moth-before-import']).coins")==10
-page.locator('#portal7').click()
+page.locator('#living-start').click()
 act('tab8')
 with page.expect_navigation():
  act('recover')

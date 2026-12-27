@@ -49,10 +49,92 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=112"><link rel="stylesheet" href="renaissance.css?v=112"><link rel="stylesheet" href="hollow.css?v=112"><script src="reliquary.js?v=112"><\/script><script src="atelier.js?v=112"><\/script><script src="model-cards.js?v=112"><\/script><link rel="stylesheet" href="living.css?v=112"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=112"><\/script><script src="living.js?v=112"><\/script><link rel="stylesheet" href="grimoire.css?v=112"><link rel="stylesheet" href="theatre.css?v=112"><link rel="stylesheet" href="ossuary.css?v=112"><link rel="stylesheet" href="woodcut.css?v=112"><script src="orchard.js?v=112"><\/script><script src="village.js?v=112"><\/script><script src="woodcut.js?v=112"><\/script><script src="demienne.js?v=112"><\/script><script src="hollow.js?v=112"><\/script><script src="estate-models.js?v=112"><\/script><script src="midnight.js?v=112"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=113"><link rel="stylesheet" href="renaissance.css?v=113"><link rel="stylesheet" href="hollow.css?v=113"><script src="reliquary.js?v=113"><\/script><script src="atelier.js?v=113"><\/script><script src="model-cards.js?v=113"><\/script><link rel="stylesheet" href="living.css?v=113"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=113"><\/script><script src="living.js?v=113"><\/script><link rel="stylesheet" href="grimoire.css?v=113"><link rel="stylesheet" href="theatre.css?v=113"><link rel="stylesheet" href="ossuary.css?v=113"><link rel="stylesheet" href="woodcut.css?v=113"><script src="orchard.js?v=113"><\/script><script src="village.js?v=113"><\/script><script src="woodcut.js?v=113"><\/script><script src="demienne.js?v=113"><\/script><script src="hollow.js?v=113"><\/script><script src="estate-models.js?v=113"><\/script><script src="midnight.js?v=113"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
-  replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
-  replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
+  // Runs inside the embedded engine, with access to key, fresh and state.
+  function protectedStorage(){
+   let baseline, damaged=false, warned=false
+   function load(){
+    try{
+     baseline=localStorage.getItem(key)
+     const raw=baseline??localStorage.getItem('moth-farm-v2')
+     if(raw===null)return fresh()
+     const data=JSON.parse(raw)
+     if(!L.plots.every(p=>typeof data?.plots?.[p.id]?.state==='string'))throw Error('Invalid farm')
+     if(baseline===null)data.importedFarm=true
+     return data
+    }catch{
+     damaged=baseline!=null
+     return fresh()
+    }
+   }
+   function warn(reason){
+    if(warned)return
+    warned=true
+    setTimeout(()=>{
+     const box=document.createElement('dialog')
+     box.id='save-warning'
+     box.setAttribute('aria-label','Ошибка сохранения')
+     box.style.cssText='max-width:min(26rem,85vw);background:#101010;color:#f5ead1;border:1px solid #aa946a;padding:16px;line-height:1.5'
+     box.textContent=reason
+     const actions=document.createElement('div')
+     actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px'
+     function button(label,action){
+      const el=document.createElement('button')
+      el.textContent=label
+      el.style.cssText='height:auto;min-height:44px;padding:8px;color:inherit;background:#262421;border:1px solid #aa946a'
+      el.onclick=action
+      actions.append(el)
+     }
+     function download(raw,name){
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
+      link.download=name+'.json'
+      link.click()
+      setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+     }
+     button('Скачать прогресс',()=>download(JSON.stringify(state),'Midnight-Hollow'))
+     if(damaged)button('Скачать исходную запись',()=>download(baseline,'Midnight-original'))
+     button('Продолжить',()=>box.close())
+     box.onclose=()=>box.remove()
+     box.append(actions)
+     document.body.append(box)
+     box.showModal()
+    },0)
+   }
+   function unchanged(){
+    if(localStorage.getItem(key)!==baseline){
+     warn('Сохранение изменилось в другой вкладке. Автосохранение остановлено. Скачайте свой прогресс и обновите страницу.')
+     return false
+    }
+    return true
+   }
+   window.canReplaceSave=()=>{
+    if(!unchanged()){
+     alert('Запись изменилась. Обновите страницу перед заменой сохранения.')
+     return false
+    }
+    if(damaged)localStorage.setItem('moth-damaged-v1',baseline)
+    return true
+   }
+   function save(){
+    if(window.restoringHollow)return
+    if(damaged)return warn('Не удалось прочитать сохранение. Исходная запись защищена от автосохранения. В настройках можно загрузить резервную копию.')
+    try{
+     if(!unchanged())return
+     const next=JSON.stringify(state)
+     if(next!==baseline)localStorage.setItem(key,next)
+     baseline=next
+     warned=false
+    }catch{
+     warn('Прогресс не сохранён. Проверьте свободное место и разрешения браузера. До закрытия игры скачайте копию.')
+    }
+   }
+   return {load,save}
+  }
+  replace('let state;try{state=JSON.parse(localStorage.getItem(key))||fresh();if(!state.plots.P80)state=fresh()}catch{state=fresh()}',
+   'const storageGuard=('+protectedStorage.toString()+')();let state=storageGuard.load()')
+  replace('function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}','function save(){storageGuard.save()}')
   replace("mood:'Настроение'};","mood:'Настроение',bond:'Доверие'};");
   replace('mood:3};','mood:3,bond:0};');
   replace("$('title').textContent=inside?'Дом Моли':'Сад сумерек';","$('title').textContent='MIDNIGHT HOLLOW';");

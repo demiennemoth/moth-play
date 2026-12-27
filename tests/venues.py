@@ -29,9 +29,9 @@ with sync_playwright() as pw:
  p.reload()
  p.wait_for_selector('#portal7',state='attached')
  p.evaluate("""()=>{
-  document.getElementById('portal7').click()
+  document.getElementById('living-start').click()
  }""")
- p.wait_for_function('!!window.nextFrame && window.Reliquary?.ready')
+ p.wait_for_function('!!window.nextFrame')
  p.evaluate('nextFrame(performance.now())')
  p.wait_for_selector('[data-h=door]',state='attached')
  for n in range(2,14):
@@ -40,6 +40,8 @@ with sync_playwright() as pw:
    act('tab8');act('climate');act('back');act('tab0');act('go'+n)
    nextFrame(performance.now())
    act('door')
+   for(let i=0;i<200&&!window.Reliquary.ready;i++)await new Promise(resolve=>setTimeout(resolve,100))
+   if(!window.Reliquary.ready)throw Error('Interior collection failed to load')
    const noop=()=>{}
    for(let i=1;i<=35&&!document.querySelector('[data-h=work]');i++)
      hollowFrame(noop,noop,10,7,performance.now()+i*165,noop,noop)
