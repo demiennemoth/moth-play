@@ -262,3 +262,13 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
  background:#000 url(engraving/rule.png) bottom center/100% 6px no-repeat!important;
  max-width:100%;height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 3px #000,0 0 0 2px #4c4943
 }
+#hollow.speaking .conversation canvas.visitor{width:clamp(84px,24vw,136px);height:auto;float:left;margin:0 12px 8px 0;background:#000;touch-action:pan-y}
+#hollow.counter .tray button[data-h] canvas.model-card{width:min(100%,152px);height:auto;aspect-ratio:1}
+#hollow.counter .seek input{background:#000;color:#eee7d9}
+@media(max-width:550px){
+ #hollow.counter .tray{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #hollow.counter section:has(.tray) .tray button[data-h]{font:15px/1.26 Georgia,serif}
+}
+#hollow.reading section:has(.letterleaf){display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:start;gap:6px;overflow:hidden;padding:8px 10px 12px}
+#hollow.reading section .letterleaf{overflow:auto;max-height:100%;margin:0;overscroll-behavior:contain}
+#hollow.reading section .page-controls{position:static;background:#000;padding:0}

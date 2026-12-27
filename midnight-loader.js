@@ -17,7 +17,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Сад сумерек</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=93"><link rel="stylesheet" href="renaissance.css?v=93"><link rel="stylesheet" href="hollow.css?v=93"><script src="reliquary.js?v=93"><\/script><script src="atelier.js?v=93"><\/script><script src="model-cards.js?v=93"><\/script><link rel="stylesheet" href="living.css?v=93"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=93"><\/script><script src="living.js?v=93"><\/script><link rel="stylesheet" href="grimoire.css?v=93"><link rel="stylesheet" href="theatre.css?v=93"><link rel="stylesheet" href="ossuary.css?v=93"><link rel="stylesheet" href="woodcut.css?v=93"><script src="orchard.js?v=93"><\/script><script src="village.js?v=93"><\/script><script src="woodcut.js?v=93"><\/script><script src="demienne.js?v=93"><\/script><script src="hollow.js?v=93"><\/script><script src="estate-models.js?v=93"><\/script><script src="midnight.js?v=93"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=94"><link rel="stylesheet" href="renaissance.css?v=94"><link rel="stylesheet" href="hollow.css?v=94"><script src="reliquary.js?v=94"><\/script><script src="atelier.js?v=94"><\/script><script src="model-cards.js?v=94"><\/script><link rel="stylesheet" href="living.css?v=94"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=94"><\/script><script src="living.js?v=94"><\/script><link rel="stylesheet" href="grimoire.css?v=94"><link rel="stylesheet" href="theatre.css?v=94"><link rel="stylesheet" href="ossuary.css?v=94"><link rel="stylesheet" href="woodcut.css?v=94"><script src="orchard.js?v=94"><\/script><script src="village.js?v=94"><\/script><script src="woodcut.js?v=94"><\/script><script src="demienne.js?v=94"><\/script><script src="hollow.js?v=94"><\/script><script src="estate-models.js?v=94"><\/script><script src="midnight.js?v=94"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -176,10 +176,11 @@
       float dirt=noise(p*.57)*.32+grain*.2;
       float path=min(abs(p.x-.49*sin(p.y*.59)),abs(p.y+2.17+.28*sin(p.x*.62)));
       path=min(path,abs(p.y-17.35+.46*sin(.5*p.x)));
-      path=min(path,abs(length((p-vec2(-7.,18.7))*vec2(.64,1.21))-2.27)+.14);
-      path=min(path,abs(p.x+8.4+.66*sin(p.y*1.25))+max(0.,18.-p.y));
+      vec2 porch=p-vec2(-9.83,24.3);
+      path=min(path,length(p-vec2(clamp(p.x,-9.8,0.),24.68+.21*sin(p.x*1.7))));
       vec3 paving=texture(town,vec2(.004,.504)+fract(p*vec2(.137,.186))*.492).rgb;
       color=mix(pow(paving,vec3(2.2))*.77,grass*vec3(.063,.14,.132)*(.52+dirt),smoothstep(.77,1.67,path+dirt));
+      color+=vec3(.16,.061,.012)*exp(-dot(porch,porch)*.45);
       color*=1.-.65*smoothstep(14.,24.,abs(p.x));
       vec2 shrub=vec2(abs(p.x)-11.,p.y+2.2);
       color*=1.-.7*exp(-dot(shrub,shrub)*.14);
@@ -307,6 +308,25 @@
     if(motif<10)color+=.084*smoothstep(.57,.87,thread.r)*thread;
   }
   if(surface==39&&room!=0.)color=vec3(.017,.041,.059)+.078*smoothstep(.76,1.,sin(length(local.xz)*21.-twilight*1.35));
+  if(surface==51){
+   vec2 courses=vec2(local.x+local.z,local.y)*vec2(2.35,5.);
+   courses.x+=.5*mod(floor(courses.y),2.);
+   vec2 border=abs(fract(courses)-.5);
+   color=(color+.024)*(.97-.56*smoothstep(.39,.5,max(border.x,border.y)));
+  }
+  if(surface==4||surface==5||surface==6||surface==10){
+   vec2 cut=vec2(local.x+local.z*.54,local.y-local.z*.76);
+   float fleck=noise(cut*61.)-.5;
+   color*=1.+.27*fleck;
+   color+=vec3(.085,.096,.118)*pow(max(0.,dot(N,normalize(vec3(-.25,.62,.86)))+.1*fleck),12.);
+  }
+  if(surface==60){
+    float soil=.31+.44*noise(local.xz*4.)+.43*noise(local.xz*32.);
+    color=vec3(.118,.067,.042)*soil*(.37+.66*smoothstep(.22,.31,local.y));
+  }
+  if(surface==56){tileId=0;st=vec2(local.x+local.z,-local.y)*.43;}
+  if(surface==57){tileId=1;st=vec2(local.z+local.x*.28,-local.y)*.51;}
+  if(surface==59)color=vec3(1.34,.53,.105)*(.85+.16*noise(local.xy*17.)+.05*sin(twilight*3.));
   if(tileId>=0){
     vec2 cell=vec2(float(tileId%3),float(tileId/3));
     vec2 sampleAt=(cell*384.+8.+fract(st)*368.)/1152.;
@@ -319,7 +339,8 @@
     float relief=clamp(dot(detail.xy-.5,vec2(-.76,.94)),-.34,.34);
     float lustre=(1.-detail.z)*pow(clamp(dot(N,normalize(vec3(-.29,.62,.74)))+relief,0.,1.),9.);
     if(tileId==0){
-      if(surface==26)color=mix(color,dye*dye*diffuse*vec3(.55,.61,.8),.64);
+      if(surface==56)color=dye*dye*diffuse*vec3(.69,.75,.86)*(.56+.52*smoothstep(0.,2.,local.y));
+      else if(surface==26)color=mix(color,dye*dye*diffuse*vec3(.55,.61,.8),.64);
       else if(max(color.r,color.b)<.37)color*=.46+1.57*fibre;
     }
     if(tileId==1)color=dye*dye*vec3(.76,.87,1.14)*diffuse;
@@ -422,6 +443,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&p.asset!=="F13_Tree"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
   replace('function tap(x,y){','function tap(x,y){if(window.buildMode&&!inside){const cell=L.plots.find(p=>Math.abs(p.x-x)<1.76&&Math.abs(p.y-y)<1.57);selected=null;window.bedEdit(cell?.id);return}if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
   replace('window.Midnight.install({canvas:c','const touchGPU=navigator.maxTouchPoints>0; if(gl) Orchard.layout(L);window.Midnight.install({canvas:c')
+  replace('scene=L.placements.slice(1).map','scene=L.placements.slice(1).filter(p=>p.asset!=="F10_Path"&&(!gl||p.asset!=="F01_Cottage")).map(p=>gl&&p.asset==="F04_Fence"?{...p,asset:"hollow-wicket"}:p).map')
   replace('draw(L.placements[0].asset,0,0,0,0);',`if(gl){
     draw('hollow-turf',0,0,-.065);
     Orchard.populate(scene,L,state);
@@ -430,6 +452,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
       draw('hollow-Искра',Math.sin(i*37)*15+Math.cos(phase),Math.cos(i*13)*17+Math.sin(phase),.93+.47*Math.sin(phase*1.6));
     }
   }else draw(L.placements[0].asset,0,0,0,0);`)
+  replace("asset:L.bed_asset,", "asset:gl?'hollow-raised':L.bed_asset,")
   replace("if(v.state==='locked')outline(p,", "if(v.state==='locked'){if(!gl||window.buildMode)outline(p,")
   replace("[.18,.15,.10,1]);else{scene.push", "[.18,.15,.10,1])}else{scene.push")
   replace("if(v.state==='growing'||v.state==='ready')scene.push","if(!gl&&(v.state==='growing'||v.state==='ready'))scene.push")

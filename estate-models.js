@@ -9,8 +9,34 @@ const catalog=[
 ['E11','Кресло «Ворон»','chair',95,1.8,1.5],['E12','Кресло «Терновник»','chair',110,1.8,1.5],['E13','Стол «Часовня»','table',125,2.4,1.3],['E14','Стол «Оракул»','table',145,2.4,1.3],['E15','Шкаф «Реликвии»','wardrobe',170,2.1,1.7],['E16','Шкаф «Лунный архив»','wardrobe',190,2.1,1.7],['E17','Кровать «Аббатиса»','bed',210,3.2,4.6],['E18','Кровать «Затмение»','bed',240,3.2,4.6],['E19','Ванна «Серебряная чаша»','bath',155,3,2],['E20','Ванна «Мраморная ночь»','bath',175,3,2],
 ['E09','Ванна «Лунный фарфор»','bath',110,3,2],['E10','Ванна «Обсидиан»','bath',130,3,2]];
 function mesh(id){const item=catalog.find(v=>v[0]===id);if(!item)return [];const [, ,type,,w,d]=item,alt=Number(id.slice(1))%2===0,cloth=alt?blue:velvet,parts=[];
-function box(x,y,z,a,h,b,color){const pos=[],norm=[];const faces=[[[1,0,0],[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]],[[-1,0,0],[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]],[[0,1,0],[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]],[[0,-1,0],[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]],[[0,0,1],[1,-1,1],[1,1,1],[-1,1,1],[-1,-1,1]],[[0,0,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]];for(const [n,...v] of faces)for(const i of [0,1,2,0,2,3]){pos.push(x+v[i][0]*a/2,y+v[i][1]*h/2,z+v[i][2]*b/2);norm.push(...n)}parts.push({pos:new Float32Array(pos),norm:new Float32Array(norm),idx:null,color,weave:0,surface:color===wood?1:color===ivory?54:color===velvet||color===blue?36:3})}
-function legs(height){for(const x of [-w*.42,w*.42])for(const z of [-d*.42,d*.42]){box(x,height/2,z,.16,height,.16,wood);box(x,.08,z,.23,.16,.23,silver)}}
+function box(x,y,z,a,h,b,color){
+ // Six inset panels, twelve bevels and eight corner facets. Bounds stay unchanged.
+ const pos=[],norm=[],half=[a/2,h/2,b/2],cut=Math.min(.045,.31*Math.min(...half))
+ const vertex=(sign,axis)=>sign.map((s,i)=>s*(half[i]-(axis===i?0:cut)))
+ function patch(v,n){
+  const length=Math.hypot(...n),normal=n.map(t=>t/length)
+  const [u,w]=[1,2].map(j=>v[j].map((t,i)=>t-v[0][i]))
+  if(n.reduce((sum,t,i)=>sum+t*(u[(i+1)%3]*w[(i+2)%3]-u[(i+2)%3]*w[(i+1)%3]),0)<0)v.reverse()
+  for(let i=1;i<v.length-1;i++)for(const p of [v[0],v[i],v[i+1]]){
+   pos.push(x+p[0],y+p[1],z+p[2]);norm.push(...normal)
+  }
+ }
+ for(let i=0;i<3;i++){
+  const j=(i+1)%3,k=(i+2)%3
+  for(const s of [-1,1]){
+   const at=(u,v)=>{const q=[];q[i]=s;q[j]=u;q[k]=v;return q}
+   patch([[1,1],[-1,1],[-1,-1],[1,-1]].map(([u,v])=>vertex(at(u,v),i)),at(0,0))
+   for(const t of [-1,1]){
+    const l=at(t,-1),r=at(t,1)
+    patch([vertex(l,i),vertex(r,i),vertex(r,j),vertex(l,j)],at(t,0))
+    if(i===0)for(const corner of [l,r])patch([0,1,2].map(axis=>vertex(corner,axis)),corner)
+   }
+  }
+ }
+ parts.push({pos:new Float32Array(pos),norm:new Float32Array(norm),idx:null,color,weave:0,surface:color===wood?1:color===ivory?54:color===velvet||color===blue?36:3})
+}
+function legs(height){for(const x of [-w*.42,w*.42])for(const z of [-d*.42,d*.42]){box(x,height/2,z,.16,height,.16,wood);box(x,.08,z,.23,.16,.23,silver)
+ if(height>.4)for(const t of [.4,.74,.85])box(x,height*t,z,.208,.039,.208,t===.74?wood:silver)}}
 function arch(z,y,width,height){for(let i=0;i<9;i++){const t=i/8,x=(t-.5)*width,hh=height*(1-Math.abs(t-.5)*1.3);box(x,y+hh/2,z,width/9+.025,hh,.13,wood);box(x,y+hh,z,width/9+.025,.07,.17,silver)}}
 if(type==='chair'){legs(.65);box(0,.7,0,w,.19,d,wood);box(0,.84,0,w*.84,.18,d*.8,cloth);arch(-d*.42,.85,w,1.55);box(0,1.38,-d*.35,w*.65,.8,.15,cloth);for(const x of [-w*.43,w*.43]){box(x,1.13,0,.15,.15,d,wood);box(x,.98,d*.35,.12,.4,.12,silver)}}
 if(type==='table'){legs(1.05);box(0,1.1,0,w,.18,d,wood);box(0,1.21,0,w*.9,.05,d*.88,alt?silver:wood);box(0,.92,0,w*.9,.22,d*.8,wood);for(let i=0;i<7;i++)box((i-3)*w/8,.92,d*.42,.07,.13,.04,silver)}
@@ -22,6 +48,18 @@ if(type==='table'){for(const x of [-w*.42,w*.42])for(const z of [-d*.42,d*.42])b
 if(type==='wardrobe'){for(const x of [-w*.43,w*.43]){box(x,1.7,d*.56,.13,2.8,.13,silver);box(x,3.2,d*.56,.22,.25,.22,gold)}for(let i=0;i<3;i++)box(0,.7+i*.8,d*.61,.18,.18,.08,gold)}
 if(type==='bed'){for(const x of [-w*.48,w*.48])for(const z of [-d*.48,d*.48]){box(x,1.65,z,.14,3.3,.14,silver);box(x,3.35,z,.25,.2,.25,gold)}box(0,3.35,0,w,.12,d,wood);box(0,3.23,0,w*.95,.08,d*.95,cloth)}
 if(type==='bath'){for(const x of [-w*.48,w*.48])box(x,.99,0,.13,.12,d,silver);for(const z of [-d*.48,d*.48])box(0,.99,z,w,.12,.13,gold)}}
+if(type==='chair'){
+ for(let j=-2;j<=2;j++)for(let row=0;row<3;row++)
+  box(j*.208,1.14+row*.236,-d*.35+.078,.049,.049,.039,silver)
+}
+if(type==='wardrobe'){
+ for(const side of [-1,1])for(const offset of [-1,1]){
+  box(w*(.24*side+.168*offset),1.69,d*.55,.039,2.18,.075,silver)
+  box(w*.24*side,1.69+offset*1.07,d*.55,.74,.05,.076,silver)
+ }
+}
+if(type==='bed')for(let j=-5;j<=5;j++)box(j*w*.08,1.005,d*.296,.055,.018,d*.395,j%2?ivory:silver)
+if(type==='bath')for(const s of [-1,1])for(const y of [.51,.91])box(0,y,s*d*.51,w*.96,.045,.06,silver)
 return parts}
 return {catalog,mesh};
 })();

@@ -189,6 +189,124 @@ window.Orchard={
    for(let i=-2;i<=2;i++)box(i*.27,.2,2.26,.029,2.1,.04)
    for(let i=0;i<3;i++)box(0,0,2.41+i*.24,1.9,.38-.12*i,.28,rock,26)
   })
+  // Preserve the original yard doorway at x=-9.825, y=-24.85.
+  mesh('seamstress',()=>{
+   const slate=[.068,.076,.094],lime=[.31,.29,.26]
+   const stone=(x,y,z,w,h,d)=>box(x,y,z,w,h,d,lime,56)
+   function bar(x,y,X,Y,z,r,c=iron){
+    const l=Math.hypot(X-x,Y-y),u=(y-Y)*r/l,v=(X-x)*r/l
+    const p=(a,b,t)=>[x+(X-x)*a+b*u,y+(Y-y)*a+b*v,z+t*r]
+    for(const s of [-1,1]){
+     face(18,c,p(0,s,-1),p(1,s,-1),p(1,s,1),p(0,s,1))
+     face(18,c,p(0,-1,s),p(1,-1,s),p(1,1,s),p(0,1,s))
+    }
+   }
+   stone(0,0,0,5,3.28,3.68)
+   for(const s of [-1,1]){
+    face(56,lime,[-2.5,3.28,s*1.84],[2.5,3.28,s*1.84],[0,5.98,s*1.84])
+    // Overlapping slate courses with a raised drip edge.
+    for(let n=0;n<12;n++){
+     const at=(k,z,h)=>[s*(2.85-.24*k),2.99+.258*k+h,z]
+     face(57,slate,at(n,-2.14,0),at(n,2.14,0),at(n+1,2.14,-.024),at(n+1,-2.14,-.024))
+     face(18,iron,at(n,-2.14,0),at(n,2.14,0),at(n,2.14,-.06),at(n,-2.14,-.06))
+    }
+    bar(0,6.12,s*2.9,2.96,2.17,.094,oak)
+    bar(0,5.78,s*2.53,3.08,1.91,.083,oak)
+    bar(s*.48,3.2,s*1.26,4.27,1.9,.065,oak)
+    for(let j=1;j<=6;j++)bar(s*.42*j,6.03-.455*j,s*.42*j,5.77-.455*j,2.18,.026)
+    const x=2.39*s
+    taper(x,0,1.61,.48,3.43,rock,56,.39,12)
+    for(const h of [.12,.42,2.91,3.19])taper(x,h,1.61,.49,.115,iron,18,.48,12)
+    taper(x,3.38,1.61,.63,1.76,slate,57,.036,12)
+    taper(x,5.13,1.61,.058,.48,iron,18,0,8)
+    box(0,3.03,s*1.87,5.15,.18,.16,oak)
+    for(let j=0;j<3;j++)stone(s*1.18,.17*j,2.31-.16*j,1.74,.17,1.03-.24*j)
+   }
+   box(0,5.99,0,.24,.18,4.49)
+   stone(-1.64,4,-.78,.57,1.82,.64)
+   for(const y of [5.45,5.76])box(-1.64,y,-.78,.73,.11,.82)
+   for(let j=0;j<9;j++)box((j-4)*.57,0,1.846,.55,.42,.13,rock,56)
+   for(const x of [-1.17,1.175]){
+    const door=x>0
+    box(x,.43,1.902,1.46,1.57,.097,door?oak:light,door?1:59)
+    for(const s of [-1,1]){
+     bar(x+.76*s,.4,x+.76*s,2.02,2,.079,oak)
+     bar(x+.76*s,2,x,2.84,2,.08,oak)
+     face(door?1:59,door?oak:light,[x,2.78,1.955],[x,1.99,1.955],[x+.71*s,1.99,1.955])
+    }
+    for(let j=-2;j<=2;j++)bar(x+j*.24,.44,x+j*.24,2.76-.26*Math.abs(j),1.978,.021,door?oak:iron)
+    for(const h of [.79,1.63])bar(x-.71,h,x+.71,h,2,.033)
+    if(door){
+     for(const h of [.79,1.63])for(let j=0;j<6;j++)box(x-.59+j*.23,h-.023,2.041,.046,.046,.044,rock,3)
+     box(x+.43,1.21,2.06,.105,.17,.105,rock,3)
+    }
+   }
+   function rose(x,y,r,z){
+    for(let j=0;j<24;j++){
+     const a=j*Math.PI/12,t=a+Math.PI/12
+     face(59,light,[x,y,z],[x+r*Math.cos(a),y+r*Math.sin(a),z],[x+r*Math.cos(t),y+r*Math.sin(t),z])
+     bar(x+r*Math.cos(a),y+r*Math.sin(a),x+r*Math.cos(t),y+r*Math.sin(t),z+.04,.05)
+     if(j%3===0)bar(x,y,x+r*Math.cos(a),y+r*Math.sin(a),z+.035,.023)
+    }
+   }
+   rose(0,4.19,.67,2.02)
+   for(let j=0;j<8;j++){
+    const a=j*Math.PI/4+.3927
+    for(let k=0;k<8;k++){
+     const petal=t=>{
+      const r=.39+.221*Math.cos(t),w=.117*Math.sin(t)
+      return [r*Math.cos(a)-w*Math.sin(a),4.19+r*Math.sin(a)+w*Math.cos(a)]
+     }
+     bar(...petal(k*.785398),...petal((k+1)*.785398),2.092,.019)
+    }
+   }
+   for(const s of [-1,1]){
+    for(let j=0;j<4;j++){
+     const t=.53+j*.337
+     bar(-1.83,t,-.51,t+s*.63,2.05,.014)
+    }
+    for(let j=0;j<8;j++){
+     const r=j/8
+     bar(1.175+s*.84*(1-r),2+r*.91,1.175+s*.84*(.885-r),2.1+r*.91,2.05,.071,rock)
+    }
+   }
+   box(0,.1,1.91,.23,3,.18,oak)
+   taper(0,1.54,2.17,.121,.4,light,59,.157,6)
+   taper(0,1.94,2.17,.24,.31)
+   taper(0,1.4,2.17,.06,.14,iron,18,.17,6)
+  })
+  mesh('raised',()=>{
+   // Deep soil furrows stop short of the mitred oak frame.
+   box(0,.01,0,2.98,.22,2.38,oak,60)
+   for(let n=-3;n<=3;n++){
+    const x=n*.406
+    for(const s of [-1,1])face(60,oak,[x,.317,-1.16],[x+s*.203,.227,-1.16],[x+s*.203,.227,1.16],[x,.317,1.16])
+   }
+   for(const s of [-1,1]){
+    box(s*1.5,0,0,.17,.365,2.6,oak,1)
+    box(0,0,s*1.22,2.88,.367,.16,oak,1)
+    for(const t of [-1,1]){
+     box(s*1.49,0,t*1.2,.23,.414,.238,iron,3)
+     taper(s*1.49,.414,t*1.2,.058,.068,rock,3,.035,6)
+    }
+   }
+  })
+  mesh('wicket',()=>{
+   for(const y of [.23,.83])box(0,y,0,3,.063,.071)
+   for(let j=-3;j<=3;j++){
+    const x=j*.42,h=1.14+.09*Math.cos(j*2.09)
+    box(x,0,0,.047,h,.049)
+    taper(x,h,0,.105,.26,iron,18,0,4)
+    taper(x,h-.087,0,.066,.059,rock,3,.068,5)
+    if(j<3)for(const s of [-1,1]){
+     const p=(u,v)=>[x+u,.83+s*v,.028]
+     face(18,iron,p(0,0),p(.21,.158),p(.21,.196),p(0,.04))
+     face(18,iron,p(.21,.158),p(.42,0),p(.42,.04),p(.21,.196))
+    }
+   }
+   box(1.47,0,0,.126,1.42,.126)
+   taper(1.47,1.42,0,.134,.31,rock,3,0,4)
+  })
   mesh('spring',()=>{
    const at=(i,r,y)=>[Math.cos(i*Math.PI/8)*r,y,Math.sin(i*Math.PI/8)*r]
    for(let j=0;j<4;j++)for(let i=0;i<16;i++){
@@ -250,6 +368,7 @@ window.Orchard={
  },
  populate(scene,L,state){
   const put=(name,x,y,z=0,rot=0)=>scene.push({asset:'hollow-'+name,x,y,z,rot})
+  put('seamstress',-11,-22)
   put('spring',12,-21)
   put('arbour',0,-14.46)
   put('arbour',0,12.41,0,180)

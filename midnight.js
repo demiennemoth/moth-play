@@ -118,7 +118,7 @@ window.Midnight={install(g){
  ]
  function offeringCard(){
   const index=m.offering||0,task=offerings[index]
-  if(!task)return title('У окна · три письма доставлены')+'<p>В пустой миске растаял лёд. На дне проступили пять букв. «Соня».</p>'
+  if(!task)return title('У окна · три письма доставлены')+'<p>В пустой миске растаял лёд. На дне проступили пять букв. «Софья».</p>'
   const [name,crop,count,pay,text]=task
   return title('У окна · '+(index+1)+' / 3')+card(crops[crop].icon,name,text+' '+crops[crop].name+' · '+amount(crop)+' / '+count,btn('offering:'+index,'Передать · +'+pay+' ☽',amount(crop)<count)+btn('sow:'+crop,'К грядке'))
  }
@@ -140,7 +140,7 @@ window.Midnight={install(g){
   if(name==='quests'){heading='Поручения и награды';body=offeringCard()+btn('go:shop','Лавка · продать урожай')+btn('go:neighbors','Выйти к соседям')+'<small>Новый уровень каждые 100 XP · '+m.xp%100+'/100 до следующего.</small><div class="mh-progress"><i style="width:'+m.xp%100+'%"></i></div>'+title('История фонаря')+story.map(q=>quest(q)).join('')+title('Ежедневные · '+m.day)+daily.map(q=>quest(q,true)).join('')+title('Тайны и достижения')+secret.map(q=>quest(q)).join('')}
   if(name==='collection'){heading='Альбом находок';body=title('Мебель · '+e.models.length+'/'+models.catalog.length)+grid(models.catalog.map(([id,n])=>card('♜',e.models.includes(id)?n:'Неизвестный предмет',e.models.includes(id)?'В коллекции':'Не открыто')))+'<small>Одежда '+owned.length+'/30 · растения '+m.discovered.length+'/3</small>'+title('Растения')+grid(Object.entries(crops).map(([k,v])=>card(v.icon,m.discovered.includes(k)?v.name:'Неизвестный вид',m.discovered.includes(k)?'Найдено · в запасе '+amount(k):'Вырасти и собери растение')))+title('Одежда')+grid(L.collection.map(i=>card('✧',i.name,i.rarity+' · '+(owned.includes(i.id)?'В коллекции':'Не открыто'),'',i.image)))+btn('care:dress','Открыть гардероб')}
   if(name==='demienne'){heading='Moth Demienne';body=Demienne.page(0)+btn('titlepage','К началу')}
-  if(name==='night'){heading='Фонарь у ворот';body=card('☾','Ночные находки','Раз в две минуты фонарь приносит случайный подарок из лощины.',btn('event','Осмотреть фонарь',Date.now()-m.eventAt<120000))+title('Легенда')+'<p>На окраине забытого городка, где солнце почти никогда не восходит, Моль унаследовала старый дом и сад. Фонарь у ворот хранит память о тех, кто когда-то здесь жил. Восстанови сад, собери коллекцию и открой историю лощины.</p>'}
+  if(name==='night'){heading='Фонарь у ворот';body=card('☾','Ночные находки','Раз в две минуты фонарь приносит случайный подарок из лощины.',btn('event','Осмотреть фонарь',Date.now()-m.eventAt<120000))+title('Легенда')+'<p>В ночь пожара во дворе приюта пересчитали детей. Одной девочки не хватало. С тех пор Моль оставляет у окна горячий чай. На почте её ждёт письмо, датированное завтрашним числом.</p>'}
   dialog.setAttribute('data-book',name);$('mh-heading').textContent=heading;$('mh-content').innerHTML=body;
   window.ModelCards?.mount(dialog);if(!dialog.open){$('mh-feedback').textContent='';dialog.showModal();}markGuide();
  }

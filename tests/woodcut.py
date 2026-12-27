@@ -12,7 +12,18 @@ with sync_playwright() as pw:
     page.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
     page.set_default_timeout(120000)
     page.goto(os.environ.get('HOLLOW_URL','http://localhost:8765/midnight.html'))
-    page.click('#living-start')
+    manual=os.getenv('STEP_GL')=='1'
+    if manual:
+        page.wait_for_selector('#living-start')
+        page.evaluate('''()=>{
+            const raf=requestAnimationFrame.bind(window)
+            window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
+            document.querySelector('#living-start').click()
+        }''')
+        page.wait_for_function('!!window.nextFrame')
+        page.evaluate('nextFrame(performance.now())')
+    else:
+        page.click('#living-start')
     page.wait_for_selector('[data-h=door]')
     assert page.locator('.plates button').count()==7
     assert page.evaluate('Array.from(document.querySelectorAll(".plates img")).every(x=>x.naturalWidth)')
@@ -21,6 +32,7 @@ with sync_playwright() as pw:
         print(k,flush=True)
     act('right')
     page.wait_for_timeout(1300)
+    if manual:page.evaluate('nextFrame(performance.now())')
     page.screenshot(path=str(out/'turn.jpg'))
     act('left')
     act('closer')
@@ -32,6 +44,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('#hollow.walking')
     act('exit')
     page.wait_for_selector('#mh-nav')
+    if manual:page.evaluate('nextFrame(performance.now())')
     page.screenshot(path=str(out/'shelter.jpg'))
     assert page.evaluate("!!localStorage.getItem('moth-midnight-v1')")
     assert not errors,errors
