@@ -253,8 +253,8 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 }
 #mh-panel button[data-act^=bed],#mh-panel button[data-act^=go]{min-height:46px}
 #app #gi-quick button:active,#mh-panel button[data-act]:enabled:active{filter:brightness(1.45)}
-#app #gi-quick[data-build],#app #stage:has(#gi-quick[data-build]) #mh-visit [data-go=farm]{display:none!important}
-#app #stage:has(#gi-quick[data-build]) #mh-visit{bottom:6%}
+#app #stage:has(#gi-quick[data-build]) #mh-visit [data-go=farm]{display:none!important}
+#app #stage:has(#gi-quick[data-build]) #mh-visit{display:none!important}
 #mh-panel[open] #mh-content small{font:15px/1.36 Georgia,serif;color:#ded6c9}
 #mh-panel[open] #mh-content button[data-act]{font:600 15px/1.2 Georgia,serif}
 #mh-panel[open] #mh-content button[data-act^=offering]:enabled{color:#ffdc91!important;box-shadow:0 0 10px #d0a15163}
@@ -272,3 +272,6 @@ body.roaming:has(.venue) #app #stage canvas{height:100%!important}
 #hollow.reading section:has(.letterleaf){display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:start;gap:6px;overflow:hidden;padding:8px 10px 12px}
 #hollow.reading section .letterleaf{overflow:auto;max-height:100%;margin:0;overscroll-behavior:contain}
 #hollow.reading section .page-controls{position:static;background:#000;padding:0}
+#app #gi-quick[data-build]{display:flex!important;justify-content:center}
+#app #gi-quick[data-build] button[data-tool]{flex:1;min-width:0;width:auto;min-height:44px;font-size:clamp(11px,3.18vw,16px);padding:2px}
+#app #gi-quick[data-build] button:is([aria-pressed=true],[data-tool=confirm]){background:#17140f url(engraving/keyplate.webp) center/100% 100% !important;color:#ffdfa1!important}

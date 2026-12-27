@@ -36,7 +36,7 @@
   replace("function updateUI(){let open=",`function updateUI(){
    if(window.buildMode){
     $('action').disabled=true;$('action').textContent='Стройка'
-    $('detail').innerHTML='<b>'+(window.buildMode==='move'?'Коснитесь своей грядки':'Выберите свободную ячейку')+'</b><small>Проведите по саду, чтобы сдвинуть камеру.</small>'
+    $('detail').innerHTML='<b>'+window.bedHint+'</b><small>Проведите по саду, чтобы сдвинуть камеру.</small>'
     return
    }
    let open=`)
@@ -44,7 +44,7 @@
   replace("Выбери участок</b><small>Моль готова к работе.","Ферма Моли</b><small>Грядка — посев и сбор. Стройка — покупка и перенос.")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=100"><link rel="stylesheet" href="renaissance.css?v=100"><link rel="stylesheet" href="hollow.css?v=100"><script src="reliquary.js?v=100"><\/script><script src="atelier.js?v=100"><\/script><script src="model-cards.js?v=100"><\/script><link rel="stylesheet" href="living.css?v=100"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=100"><\/script><script src="living.js?v=100"><\/script><link rel="stylesheet" href="grimoire.css?v=100"><link rel="stylesheet" href="theatre.css?v=100"><link rel="stylesheet" href="ossuary.css?v=100"><link rel="stylesheet" href="woodcut.css?v=100"><script src="orchard.js?v=100"><\/script><script src="village.js?v=100"><\/script><script src="woodcut.js?v=100"><\/script><script src="demienne.js?v=100"><\/script><script src="hollow.js?v=100"><\/script><script src="estate-models.js?v=100"><\/script><script src="midnight.js?v=100"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=101"><link rel="stylesheet" href="renaissance.css?v=101"><link rel="stylesheet" href="hollow.css?v=101"><script src="reliquary.js?v=101"><\/script><script src="atelier.js?v=101"><\/script><script src="model-cards.js?v=101"><\/script><link rel="stylesheet" href="living.css?v=101"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=101"><\/script><script src="living.js?v=101"><\/script><link rel="stylesheet" href="grimoire.css?v=101"><link rel="stylesheet" href="theatre.css?v=101"><link rel="stylesheet" href="ossuary.css?v=101"><link rel="stylesheet" href="woodcut.css?v=101"><script src="orchard.js?v=101"><\/script><script src="village.js?v=101"><\/script><script src="woodcut.js?v=101"><\/script><script src="demienne.js?v=101"><\/script><script src="hollow.js?v=101"><\/script><script src="estate-models.js?v=101"><\/script><script src="midnight.js?v=101"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key)||localStorage.getItem("moth-farm-v2"))||fresh()');
@@ -214,17 +214,21 @@
       vec2 beds=vec2(mod(abs(p.x)-1.35,3.76)-1.88,mod(-p.y+14.74-step(0.,-p.y)*3.7,3.48)-1.74);
       if(abs(p.x)<16.38 && abs(p.x)>1.38 && p.y<14.48 && p.y> -22.6 && abs(p.y+2.5)>1.8)
         color*=.67+.33*smoothstep(1.1,1.8,length(beds));
-      vec2 roots=p-vec2(-12.6,17.8);color*=1.-.86*exp(-dot(roots,roots)*.09);
+      vec2 roots=p-vec2(-15.4,19.45);color*=1.-.86*exp(-dot(roots,roots)*.09);
       float stream=abs(p.x-1.85*sin(p.y*.51)-5.8)-1.21+.45*noise(p*1.9);
-      float basin=length((p-vec2(4.3,23.2))*vec2(.72,1.))-.33*noise(p*1.7);
-      float water=min(stream+max(0.,21.9-p.y),basin-2.61);
-      color=mix(vec3(.019,.065,.09)+vec3(.31,.41,.48)*pow(abs(sin(p.y*19.+noise(p*1.6)*8.+twilight)),11.)*noise(p*.56),color,smoothstep(-.18,.1,water));
+      float basin=length((p-vec2(3.8,23.92))*vec2(.72,1.))-.33*noise(p*1.7);
+      float water=min(stream+max(0.,23.9-p.y),basin-1.94);
+      color=mix(vec3(.019,.065,.09)+vec3(.13,.21,.23)*pow(abs(sin(p.y*12.+noise(p*1.6)*18.+twilight)),11.)*noise(p*.56),color,smoothstep(-.18,.1,water));
       color+=vec3(.41,.19,.044)*exp(-length(vec2(abs(p.x)-1.96,p.y-14.46))*1.12);
+      float apron=length(p-vec2(clamp(p.x,-10.,0.),-23.4));
+      color=mix(pow(paving,vec3(2.2))*.78,color,smoothstep(.55,1.3,apron+dirt*.45));
+      float shade=min(length((p-vec2(6.9,19.))*vec2(.72,1.)),length((p-vec2(-10.,-26.8))*vec2(.72,1.)));
+      color*=.28+.72*smoothstep(2.05,3.55,shade);
       float shore=abs(p.x)-23.+sin(p.y*.59)+1.2*noise(p*.6);
       float ripples=sin(p.y*17.+3.*noise(p*1.6)+twilight*1.72);
       color=mix(color,vec3(.008,.024,.044)+vec3(.086,.126,.143)*smoothstep(.76,1.,ripples)*noise(p*.5),smoothstep(.0,.84,shore));
       color*=1.-.88*smoothstep(26.,44.,max(abs(p.x),abs(p.y)*.86));
-      vec2 toLamp=vec2(abs(p.x)-2.45,min(abs(p.y-15.),min(abs(p.y+2.6),abs(p.y+21.))));
+      vec2 toLamp=vec2(abs(p.x)-1.72,min(abs(p.y-15.),min(abs(p.y+2.6),abs(p.y+21.))));
       color+=vec3(.46,.19,.045)*exp(-dot(toLamp,toLamp)*.48);
     }
     if(surface==39){
@@ -232,9 +236,20 @@
       color=vec3(.012,.036,.048)+vec3(.056,.104,.126)*smoothstep(.72,1.,wave);
     }
     if(surface==29){
-      vec2 bars=abs(fract(local.xy+local.z*vec2(0.,.85))-.5);
-      color=vec3(.045,.127,.148)*(.72+noise(local.xz*4.))*(1.-.87*smoothstep(.435,.49,max(bars.x,bars.y)));
-      color+=vec3(.26,.17,.04)*exp(-abs(local.y-1.38)*1.75);
+      vec2 uv=vec2(local.x,local.y+abs(local.z)*.18);
+      vec2 lattice=abs(fract(vec2(uv.x*2.+uv.y*1.45,uv.x*2.-uv.y*1.45))-.5);
+      float lead=1.-smoothstep(.017,.048,min(lattice.x,lattice.y));
+      float bloom=noise(uv*5.)*.41+noise(uv*29.)*.26;
+      color=mix(vec3(.016,.047,.058),vec3(.16,.27,.32),bloom);
+      color+=vec3(.42,.19,.042)*exp(-abs(local.y-1.32)*1.7)*(.4+bloom);
+      color*=1.-.75*lead;
+    }
+    if(surface==38){
+      vec2 sh=vec2(local.x*2.15,abs(local.z)*3.25);
+      sh.x+=.5*mod(floor(sh.y),2.);
+      vec2 f=fract(sh);
+      float lip=smoothstep(.02,.16,f.y)*smoothstep(.0,.08,f.x);
+      color=vec3(.064,.061,.084)*(.52+noise(floor(sh))*.68)*(.32+.68*lip)*(.67+.53*f.y);
     }
     if(surface==28)color=uColor.rgb*(.43+.52*abs(dot(N,L))+.33*noise(local.xz*12.));
     if(surface==26)color=pow(texture(town,vec2(.504)+fract((local.xy+local.z)*.36)*.492).rgb,vec3(2.2))*.78;
@@ -370,7 +385,7 @@
       else if(surface==26)color=mix(color,dye*dye*diffuse*vec3(.55,.61,.8),.64);
       else if(max(color.r,color.b)<.37)color*=.46+1.57*fibre;
     }
-    if(tileId==1)color=dye*dye*vec3(.76,.87,1.14)*diffuse;
+    if(tileId==1)color=dye*dye*vec3(.76,.87,1.14)*diffuse*(surface==38?.42+color*7.:vec3(1.));
     if(tileId==2)color*=mix(vec3(1.),.24+2.55*dye,surface==30?.24:.84);
     if(tileId==3)color=mix(color,dye*dye*diffuse,.49);
     if(tileId==4){
@@ -507,6 +522,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   replace('const cached=gl&&!drag','const cached=gl&&!touchGPU&&inside&&!drag')
   replace('if(gl)gl.uniform1f(u.room,inside?1:0);','if(gl){gl.uniform1f(u.room,inside?1:0);gl.uniform1f(u.twilight??=gl.getUniformLocation(prog,"twilight"),ts/1000)}')
   replace('if(!cached)scene.push(avatar);','if(gl&&!inside)scene=scene.filter(p=>p.asset!=="F06_Well"&&p.asset!=="F13_Tree"&&Math.abs(p.x-center.x)<halfX+5&&Math.abs((p.y-center.y)*sin)<halfY+7);if(!cached)scene.push(avatar);')
+  replace("if(selected)outline(L.plots.find", "if(window.buildMode&&window.bedPreview)outline(L.plots.find(p=>p.id===window.bedPreview),[1,.74,.28,1],.66);else if(selected)outline(L.plots.find")
   replace('function tap(x,y){','function tap(x,y){if(window.buildMode&&!inside){const cell=L.plots.find(p=>Math.abs(p.x-x)<1.76&&Math.abs(p.y-y)<1.57);selected=null;window.bedEdit(cell?.id);return}if(gl&&!inside&&Orchard.interact(x,y,state)){save();updateUI();return}')
   replace('window.Midnight.install({canvas:c','const touchGPU=navigator.maxTouchPoints>0; if(gl) Orchard.layout(L);window.Midnight.install({canvas:c')
   replace('scene=L.placements.slice(1).map','scene=L.placements.slice(1).filter(p=>p.asset!=="F10_Path"&&(!gl||p.asset!=="F01_Cottage")).map(p=>gl&&p.asset==="F04_Fence"?{...p,asset:"hollow-wicket"}:p).map')
@@ -520,7 +536,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
   }else draw(L.placements[0].asset,0,0,0,0);`)
   replace("asset:L.bed_asset,", "asset:gl?'hollow-raised':L.bed_asset,")
   replace("if(v.state==='locked')outline(p,", "if(v.state==='locked'){if(!gl||window.buildMode)outline(p,")
-  replace("[.18,.15,.10,1]);else{scene.push", "[.18,.15,.10,1])}else{scene.push")
+  replace("[.18,.15,.10,1]);else{scene.push", "(window.bedPreview===p.id?[1,.77,.25,1]:[.53,.47,.32,1]))}else{scene.push")
   replace("if(v.state==='growing'||v.state==='ready')scene.push","if(!gl&&(v.state==='growing'||v.state==='ready'))scene.push")
   replace("vec3 p=vec3(c*aPos.x", "if(surface==28)aPos.x+=.085*aPos.y*sin(twilight*1.8+uPos.x+rawPos.z*2.);vec3 p=vec3(c*aPos.x")
   replace("uniform mat4 joint;", "uniform mediump int surface;uniform float twilight;uniform mat4 joint;")

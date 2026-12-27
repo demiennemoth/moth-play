@@ -47,3 +47,27 @@ for(const tree of forest.filter(item=>/-(elder|ash|willow|fir|cypress)$/.test(it
  for(const bed of L.plots)assert(Math.abs(tree.x-bed.x)>2.7||Math.abs(tree.y-bed.y)>2.65,bed.id+' under '+tree.asset)
 }
 assert(!forest.some(p=>p.asset==='hollow-saint'))
+// Fixed flowerbeds must clear even the plots that are still for sale.
+// Bound rotating plants by their full sweep, fixed troughs by their footprint.
+require('../village.js')
+const footprints={}
+Village((id,parts)=>{
+ if(!/^(bank\d|briar|thicket|parterre)$/.test(id))return
+ let radius=0,x=0,y=0
+ for(const {pos} of parts)for(let i=0;i<pos.length;i+=3){
+  x=Math.max(x,Math.abs(pos[i]))
+  y=Math.max(y,Math.abs(pos[i+2]))
+  radius=Math.max(radius,Math.hypot(pos[i],pos[i+2]))
+ }
+ footprints['hollow-'+id]={x,y,radius}
+})
+assert.equal(Object.keys(footprints).length,7)
+for(const obj of forest){
+ const f=footprints[obj.asset]
+ if(!f)continue
+ for(const bed of L.plots){
+  const u=Math.abs(obj.x-bed.x)-1.61,v=Math.abs(obj.y-bed.y)-1.34
+  assert(obj.rot?Math.hypot(Math.max(0,u),Math.max(0,v))>f.radius:u>f.x||v>f.y,bed.id+' under '+obj.asset)
+ }
+}
+console.log('PASS planting clearance')

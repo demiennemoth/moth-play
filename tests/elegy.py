@@ -37,9 +37,12 @@ with sync_playwright() as pw:
 
  def state():return p.evaluate('farmTest.state()')
  def build(mode):
-  p.locator('#mh-visit button').last.tap(timeout=5000)
+  if not p.evaluate('window.buildMode'):p.locator('#mh-visit button').last.tap()
+  assert not p.locator('#mh-panel').is_visible()
   if mode=='new':frame('build')
-  p.locator('[data-act="bed:'+mode+'"]').tap(timeout=5000)
+  p.locator('[data-tool="'+mode+'"]').tap(timeout=5000)
+ def confirm():
+  p.locator('[data-tool=confirm]').tap(timeout=5000)
  def tap(key):
   point=p.evaluate('k=>farmTest.point(k)',key)
   print(key,point,flush=True)
@@ -51,18 +54,25 @@ with sync_playwright() as pw:
  build('new')
  frame('placing')
  tap('P04')
+ assert state()['coins']==old['coins']
+ frame('preview')
+ confirm()
  print(state()['plots']['P04'],errors)
  assert state()['coins']==old['coins']-12
  build('move')
  tap('P04')
  tap('P12')
+ confirm()
  assert state()['plots']['P04']['state']=='locked' and state()['plots']['P12']['state']=='empty'
  frame('moved')
  build('store')
+ p.locator('[data-tool=all]').tap()
+ confirm()
  assert state()['midnight']['storedBeds']==2
- p.locator('#mh-close').tap()
+ p.locator('[data-tool=done]').tap()
  build('new')
  tap('P04')
+ confirm()
  assert state()['coins']==old['coins']-12 and state()['midnight']['storedBeds']==1
  # Load an occupied legacy garden without changing the engine save key.
  p.evaluate("""()=>{
@@ -86,6 +96,7 @@ with sync_playwright() as pw:
  build('move')
  tap('P04')
  tap('P12')
+ confirm()
  assert state()['plots']['P12']==crop
  p.locator('[data-nav=quests]').tap()
  frame('quests')

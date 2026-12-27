@@ -80,7 +80,7 @@ window.Midnight={install(g){
  helpButton.onclick=()=>{if(dialog.open)dialog.close();startTutorial(true)};
  function choosePlot(){if(g.where()){travel();return}if(g.busy())return;const t=activeTutorial?steps[tutorial.step]?.event:null;const preference=t==='plant'?['empty','locked']:t==='water'?['growing','empty']:t==='harvest'?['ready','growing']:['ready','empty','growing','locked'];const entry=preference.map(type=>Object.entries(s.plots).find(([,p])=>p.state===type&&!(t==='water'&&p.watered))).find(Boolean);if(entry&&entry[1].state==='locked')view('build');else if(entry)g.selectPlot?.(entry[0]);else say('Нет подходящей грядки')};
  let quickLocation=null;
- function quickRefresh(){const home=g.where();if(quickLocation!==home){night.innerHTML=home?icon('home')+'<span>Интерьер</span>':icon('gear')+'<span>Стройка</span>';quickLocation=home;const buttons=home?[['pet','pet','Погладить'],['feed','feed','Кормить'],['sleep','sleep','Спать'],['dress','dress','Одежда']]:[['plot','plot','Грядка'],['pet','pet','Погладить'],['feed','feed','Кормить'],['draw','case','Сундук']];quick.innerHTML=buttons.map(([k,i,label])=>'<button data-quick="'+k+'">'+icon(i)+'<span>'+label+'</span></button>').join('')}
+ function quickRefresh(){if(window.buildMode)return;const home=g.where();if(quickLocation!==home){night.innerHTML=home?icon('home')+'<span>Интерьер</span>':icon('gear')+'<span>Стройка</span>';quickLocation=home;const buttons=home?[['pet','pet','Погладить'],['feed','feed','Кормить'],['sleep','sleep','Спать'],['dress','dress','Одежда']]:[['plot','plot','Грядка'],['pet','pet','Погладить'],['feed','feed','Кормить'],['draw','case','Сундук']];quick.innerHTML=buttons.map(([k,i,label])=>'<button data-quick="'+k+'">'+icon(i)+'<span>'+label+'</span></button>').join('')}
   const p=quick.querySelector('[data-quick="feed"]');if(p){p.title=s.harvest?'Репа: '+s.harvest:'Нужна репа с фермы';p.setAttribute('aria-label',p.title+' · кормить')};
  }
  quick.onclick=e=>{const k=e.target.closest('[data-quick]')?.dataset.quick;if(!k)return;if(window.buildMode)endBuild();if(k==='plot')choosePlot();else if(k==='draw')view('chest');else if(k==='feed'&&!s.harvest){view('shop');say('Репу можно купить здесь или вырастить на ферме')}else care(k)};
@@ -123,11 +123,8 @@ window.Midnight={install(g){
   return title('У окна · '+(index+1)+' / 3')+card(crops[crop].icon,name,text+' '+crops[crop].name+' · '+amount(crop)+' / '+count,btn('offering:'+index,'Передать · +'+pay+' ☽',amount(crop)<count)+btn('sow:'+crop,'К грядке'))
  }
  function view(name){panel=name;let body='',heading='';
-  if(name==='build'){
-   heading='Обустройство'
-   const spare=m.storedBeds||0
-   body=title('Ферма · на складе '+spare)+btn('bed:new',spare?'Поставить со склада':'Купить грядку · 12 ☽',!spare&&s.coins<12)+btn('bed:move','Перенести грядку вместе с посевом',!Object.values(s.plots).some(p=>p.state!=='locked'))+btn('bed:store','Убрать все пустые на склад')+title('Дом')+btn('go:furnitureshop','Купить мебель')+btn('go:estate','Расставить мебель и сменить интерьер')+title('Доход')+btn('go:shop','Продать урожай')+btn('go:quests','Поручения и награды')+btn('go:night','Фонарь')
-  }
+  if(name==='build'){dialog.close();return tools('new')}
+  if(window.buildMode)endBuild()
   if(name==='care'){heading='Моль';body='<small>Доверие '+Math.round(values.bond)+'% · Уход и игры укрепляют связь. Для мебели Моль сама подойдёт к предмету.</small>'+grid(Object.entries(names).map(([k,v])=>card(({pet:'♡',tickle:'✦',feed:'◉',sleep:'☾',wash:'♒',play:'♢',dress:'♛'})[k],v,({pet:'+ настроение и доверие',tickle:'+ настроение · немного энергии',feed:'−1 репа · +35 сытость',sleep:'Восстановление энергии в доме',wash:'Гигиена в ванной',play:'Игра восстанавливает настроение',dress:'30 вещей и сохранённые образы'})[k],btn('care:'+k,v,k==='feed'&&!s.harvest))))}
   if(name==='estate'){heading='Дом Моли';body=btn('go:furnitureshop','Мебель для дома')+(g.openWing?btn('wing','Залы приюта · расставить редкости'):'')+title('Расстановка мебели')+grid(furniture().map(item=>card('♜',item.name,'Поворот: '+Math.round(item.rot)+'°',btn('rotate:'+item.id,'↶ Повернуть')+btn('move:'+item.id+',-1,0','←')+btn('move:'+item.id+',1,0','→')+btn('move:'+item.id+',0,1','↑')+btn('move:'+item.id+',0,-1','↓')+btn('resetitem:'+item.id,'Вернуть исходное положение'))))+title('Атмосфера комнаты')+grid(Object.entries(interiors).map(([id,v])=>card('☾',v.name,'Цветное освещение комнаты',btn('interior:'+id,e.interior===id?'Установлено':e.interiors.includes(id)?'Установить':'Купить · '+v.price+' ☽',e.interior===id||(!e.interiors.includes(id)&&s.coins<v.price)))))+title('Интерьерные планы')+'<small>Коллекция вариантов расстановки существующего кресла. Купленные предметы находятся в каталоге.</small>'+grid(Object.entries(layouts).map(([id,v])=>card('♜',v.name,e.layouts.includes(id)?'Открыто':'Не открыто',btn('layout:'+id,e.activeLayout===id?'Установлено':'Установить',!e.layouts.includes(id)||e.activeLayout===id))))+card('chest','Сундук интерьерных планов','20 ☽ · случайный ещё не открытый план. Без повторов.',btn('layoutdraw','Открыть · 20 ☽',s.coins<20||e.layouts.length>=Object.keys(layouts).length))}
   if(name==='furnitureshop'){heading='Мебельная лавка';body=card('chest','Антикварный сундук','80 ☽ · случайная некупленная мебель. Без повторов.',btn('modeldraw','Открыть сундук',s.coins<80||models.catalog.every(v=>e.models.includes(v[0]))))+grid(models.catalog.map(([id,n,slot,price])=>card('♜','<canvas class="model-card" width="180" height="180" data-model="'+id+'" title="Потяните, чтобы повернуть"></canvas>'+n,'Заменяет предмет в комнате · '+price+' ☽',btn('model:'+id,s.furniture.find(x=>x.id===slot)?.asset===id?'Установлено':e.models.includes(id)?'Установить':'Купить · '+price+' ☽',s.furniture.find(x=>x.id===slot)?.asset===id||(!e.models.includes(id)&&s.coins<price)))))+btn('go:estate','Вернуться к дому')}
@@ -135,6 +132,7 @@ window.Midnight={install(g){
    heading='Соседи лощины';body='Для прогулок нужен WebGL 2.'}
   if(name==='workshop'){heading='Садовая мастерская';body=grid([card('✧','Серебряная лейка','Ускоряет рост при поливе ещё на 4 секунды.',btn('tool:can',e.tools.includes('can')?'Куплено':'Купить · 60 ☽',e.tools.includes('can')||s.coins<60)),card('✿','Компост','Из двух реп: удобрение для следующего посева. Запас: '+e.compost,btn('compost','Изготовить',amount('turnip')<2)),card('☾','Лунный чай','Один лунный цветок и одна репа. Восстанавливает 25 энергии. Запас: '+e.tea,btn('brew','Заварить',amount('moon')<1||amount('turnip')<1)+btn('drink','Угостить Моль',!e.tea)),card('✧','Соседи','Обмен урожая на монеты',btn('go:neighbors','Выйти на тропы'))])}
   if(name==='farm'){heading='Ферма Моли';body='<small>Выбери культуру, затем коснись грядки и нажми «Посадить». Теплица открывает семена. Колодец справа поливает первую сухую грядку, пока она растёт. У северной ограды — лавка.</small>'+grid(Object.entries(crops).map(([k,v])=>card(v.icon,v.name,'Семена: '+m.seeds[k]+' · '+v.time+' сек. · урожай '+amount(k),btn('seed:'+k,m.seed===k?'Выбрано':'Выбрать',m.seed===k))))+btn('go:shop','Купить семена')+btn('go:workshop','Мастерская')+btn('go:neighbors','Соседи')}
+  if(name==='farm')body+=btn('go:night','Фонарь у ворот')
   if(name==='chest'){heading='Сундук фонаря';body=card('chest','Случайная одежда','10 ☽ · обычные 55%, редкие 30%, эпические 12%, легендарные 3%. Повтор возвращает 5 ☽.',btn('draw','Открыть сундук · 10 ☽',s.coins<10))}
   if(name==='shop'){advance('shop');heading='Ночная лавка';body=btn('go:estate','Обустройство дома')+btn('go:workshop','Садовая мастерская')+btn('go:chest','✦ Сундук фонаря · 10 ☽')+'<small>☽ '+s.coins+' лунных монет · ✧ '+m.dust+' звёздной пыли. Только игровая валюта.</small>'+title('Семена и урожай')+grid(Object.entries(crops).map(([k,v])=>card(v.icon,v.name,'В запасе: '+m.seeds[k]+' · урожай: '+amount(k),btn('buy:'+k,'3 семени · '+v.price*3+' ☽',s.coins<v.price*3)+btn('sell:'+k,'Продать · +'+v.sell+' ☽',!amount(k)))))+title('Уход')+grid([card('◉','Корзина репы','3 порции еды',btn('food','Купить · 15 ☽',s.coins<15)),card('✧','Обмен пыли','1 пыль → 25 монет',btn('exchange','Обменять',m.dust<1))])+title('Обстановка дома')+grid(Object.entries(decor).map(([k,v])=>card(v.icon,v.name,'Атмосферное освещение комнаты',btn('decor:'+k,m.activeDecor===k?'Установлено':m.decor.includes(k)?'Установить':v.price+' ☽',m.activeDecor===k||(!m.decor.includes(k)&&s.coins<v.price)))))+title('Перестановка мебели')+grid(Object.entries(furnitureStyles).map(([k,v])=>card('♜',v.name,'Вариант разворота существующего 3D-кресла',btn('furniture:'+k,m.furnitureStyle===k?'Установлено':m.furnitureStyles.includes(k)?'Установить':v.price+' ☽',m.furnitureStyle===k||(!m.furnitureStyles.includes(k)&&s.coins<v.price)))))+title('Одежда на заказ')+grid(L.collection.filter(i=>!owned.includes(i.id)).slice(0,6).map(i=>card('♛',i.name,i.rarity,btn('clothes:'+i.id,'Купить · '+(clothingPrice[i.rarity]||30)+' ☽',s.coins<(clothingPrice[i.rarity]||30)),i.image)))+title('Сундук фонаря')+card('chest','Случайная одежда','10 ☽ · обычные 55%, редкие 30%, эпические 12%, легендарные 3%. Повтор возвращает 5 ☽.',btn('draw','Открыть сундук',s.coins<10))}
   if(name==='quests'){heading='Поручения и награды';body=offeringCard()+btn('go:shop','Лавка · продать урожай')+btn('go:neighbors','Выйти к соседям')+'<small>Новый уровень каждые 100 XP · '+m.xp%100+'/100 до следующего.</small><div class="mh-progress"><i style="width:'+m.xp%100+'%"></i></div>'+title('История фонаря')+story.map(q=>quest(q)).join('')+title('Ежедневные · '+m.day)+daily.map(q=>quest(q,true)).join('')+title('Тайны и достижения')+secret.map(q=>quest(q)).join('')}
@@ -151,25 +149,67 @@ window.Midnight={install(g){
   dialog.close();const item=furniture().find(x=>x.id===({sleep:'bed',wash:'bath',feed:'table',dress:'wardrobe'})[k]);if(item)startJob(item);
  }
  let source=null
- function endBuild(){
-  window.buildMode=null;source=null;delete quick.dataset.build
-  night.innerHTML=icon('gear')+'<span>Стройка</span>'
+ const hint={new:'Выберите место для грядки',move:'Какую грядку перенести?',place:'Выберите новое место',store:'Выберите пустую грядку',all:'Убрать все пустые грядки?'}
+ function tools(mode){
+  if(g.where())return
+  if(mode!=='place')source=null
+  window.bedPreview=null
+  window.buildMode=quick.dataset.build=mode
+  night.innerHTML=icon('gear')+'<span>Готово</span>'
+  paintTools()
+ }
+ function paintTools(){
+  const mode=window.buildMode,spare=m.storedBeds||0
+  const cost=spare?'Склад · '+spare:'12 ☽'
+  const action=(key,img,label)=>'<button data-tool="'+key+'" aria-pressed="'+(key===mode)+'">'+icon(img)+'<span>'+label+'</span></button>'
+  const selected=window.bedPreview
+  window.bedHint=selected?(mode==='store'?'Убрать на склад':source?'Перенести сюда':'Поставить здесь')+' · '+selected:hint[mode]
+  quick.innerHTML=selected||mode==='all'?
+   action('confirm','plot',mode==='store'||mode==='all'?'Убрать':source?'Перенести':spare?'Поставить':'Купить · 12 ☽')+action('cancel','wing','Отмена'):
+   (mode==='store'?action('all','plot','Все пустые'):action('new','plot',spare?cost:'Грядка · '+cost))+action('move','gear',source?'Отмена':'Перенос')+action('store','case','На склад')+
+   action('done','wing','Готово')
   g.updateUI()
  }
- window.bedEdit=id=>{
-  const plot=s.plots[id]
-  if(!plot||!window.buildMode||g.where())return
-  if(window.buildMode==='move'&&!source){
-   if(plot.state==='locked')return say('Сначала коснитесь грядки')
-   source=id;window.buildMode='place';g.updateUI();return
-  }
-  if(plot.state!=='locked')return say('Здесь уже есть грядка')
-  if(source){
-   s.plots[id]=s.plots[source];s.plots[source]=plot;say('Грядка перенесена')
-  }else if(window.midnightFarm('expand',plot))plot.state='empty'
-  else return
-  save();endBuild();refresh()
+ function endBuild(){
+  window.buildMode=window.bedPreview=source=null
+  delete quick.dataset.build
+  quickLocation=null;quickRefresh();g.updateUI()
  }
+ window.bedEdit=id=>{
+  const plot=s.plots[id],mode=window.buildMode
+  if(!mode||g.where()||mode==='all')return
+  window.bedPreview=null
+  paintTools()
+  if(!plot)return say('Коснитесь ячейки в саду')
+  if(mode==='move'){
+   if(plot.state==='locked')return say('Сначала коснитесь грядки')
+   source=id;return tools('place')
+  }
+  if(mode==='store'){
+   if(plot.state!=='empty')return say('На склад можно убрать только пустую грядку')
+  }else if(plot.state!=='locked')return say('Здесь уже есть грядка')
+  window.bedPreview=id;paintTools()
+ }
+ quick.addEventListener('click',e=>{
+  const key=e.target.closest('[data-tool]')?.dataset.tool,mode=window.buildMode
+  if(!key||!mode||g.where())return
+  if(key==='done')return endBuild()
+  if(key==='cancel')return tools(mode==='all'?'store':mode==='place'?'move':mode)
+  if(key!=='confirm')return tools(key)
+  const id=window.bedPreview,plot=s.plots[id]
+  if(mode==='all'||mode==='store'){
+   for(const p of mode==='all'?Object.values(s.plots):[plot])if(p?.state==='empty'){
+    p.state='locked';m.storedBeds=(m.storedBeds||0)+1
+   }
+   say('На складе · '+(m.storedBeds||0))
+  }else if(plot?.state==='locked'){
+   if(source){
+    s.plots[id]=s.plots[source];s.plots[source]=plot;say('Грядка перенесена')
+   }else if(window.midnightFarm('expand',plot))plot.state='empty'
+   else return
+  }else return
+  save();tools(source?'move':mode==='all'?'store':mode);refresh()
+ })
  function act(a){const [kind,k]=a.split(':');
   if(kind==='wing'){g.openWing?.();return}
   if(kind==='offering'){
@@ -183,19 +223,6 @@ window.Midnight={install(g){
   if(kind==='sow'&&crops[k]){
    if(!m.seeds[k]){view('shop');say('Купите семена · '+crops[k].name);return}
    m.seed=k;save();dialog.close();choosePlot();say('Выбрано · '+crops[k].name);return
-  }
-  if(kind==='bed'){
-   if(g.where())return
-   if(k==='store'){
-    for(const plot of Object.values(s.plots))if(plot.state==='empty'){
-     plot.state='locked';m.storedBeds=(m.storedBeds||0)+1
-    }
-    save();g.updateUI();view('build');return
-   }
-   dialog.close();window.buildMode=k;source=null;quick.dataset.build=k;g.updateUI()
-   night.innerHTML=icon('gear')+'<span>Отмена</span>'
-   say(k==='move'?'Коснитесь грядки для переноса':'Коснитесь свободной ячейки')
-   return
   }
   if(kind==='titlepage'){dialog.close();showCover();return}if(kind==='go'){view(k);return}if(kind==='care'){care(k);return}if(kind==='seed'){m.seed=k;dialog.close();say('Выбрано: '+crops[k].name)}if(kind==='buy'&&cash(crops[k].price*3)){m.seeds[k]+=3;say('Семена куплены')}if(kind==='sell'&&amount(k)>0){addCrop(k,-1);s.coins+=crops[k].sell;event('sell');say('Урожай продан')}
   if(kind==='move'&&!g.busy()){const [id,dx,dy]=k.split(','),item=s.furniture.find(x=>x.id===id),shape=furniture().find(x=>x.id===id);if(item&&shape){const x=item.x+Number(dx)*.25,y=item.y+Number(dy)*.25;const [left,right,bottom,top]=L.home.bounds;const extent=p=>{const a=p.rot*Math.PI/180;return [Math.abs(Math.cos(a))*p.size[0]/2+Math.abs(Math.sin(a))*p.size[1]/2,Math.abs(Math.sin(a))*p.size[0]/2+Math.abs(Math.cos(a))*p.size[1]/2]};const [w,h]=extent(shape);const overlaps=furniture().some(p=>{if(p.id===id)return false;const [pw,ph]=extent(p);return Math.abs(x-p.x)<w+pw&&Math.abs(y-p.y)<h+ph});const exit=L.home.exit;if(x>=left&&x<=right&&y>=bottom&&y<=top&&!overlaps&&(Math.abs(x-exit.x)>w+.6||Math.abs(y-exit.y)>h+.6)){item.x=x;item.y=y;g.invalidate?.();say('Мебель перемещена')}else say('Здесь недостаточно места')}} 

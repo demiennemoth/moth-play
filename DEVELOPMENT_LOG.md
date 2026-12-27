@@ -77,3 +77,6 @@
 
 ## Lantern 100
 Основа d5edce2, резервная ветка backup/hearth99. После изменения index.html или life04/home.json пересобрать пакеты через python scripts/pack-scenes.py. scripts/check-assets.py проверяет распакованное содержимое. Для замеров запустить tests/cold.py с HOLLOW_URL и SHOTS. Формат сохранений прежний.
+
+## Cloister 101
+Резерв backup/lantern100. Участки больше не порождают кусты. Проверка габаритов через node tests/orchard-test.cjs, мобильное строительство через python tests/elegy.py. Предпросмотр существует только в памяти.

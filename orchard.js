@@ -176,13 +176,57 @@ window.Orchard={
     for(let j=-3;j<=3;j++)box(j,.43,side*2.04,.082,2.21,.12)
     for(let y of [.5,1.58,2.55])box(0,y,side*2.05,6.6,.085,.12)
     for(let j=-2;j<=2;j++)box(side*3.2,.46,j,.11,2.14,.095)
-    face(s,pane,[-3.4,2.61,side*2.25],[3.4,2.61,side*2.25],[3.4,4,0],[-3.4,4,0])
+    face(glass?29:38,glass?pane:rock,[-3.4,2.61,side*2.25],[3.4,2.61,side*2.25],[3.4,4,0],[-3.4,4,0])
     face(s,pane,[side*3.16,2.56,-2],[side*3.16,2.56,2],[side*3.16,4,0])
     for(let j=-3;j<=3;j++)face(18,iron,[j-.067,2.65,side*2.25],[j+.067,2.65,side*2.25],[j+.067,4.04,0],[j-.067,4.04,0])
     taper(side*3,3.98,0,.13,.92)
     box(side*1.6,.9,2.13,.61,1.12,.08,light,19)
     box(side*1.6,.86,2.18,.065,1.22,.05)
     box(side*1.6,1.52,2.18,.66,.07,.05)
+   }
+   // Independent rooflines, corbels, lancets and a projecting entrance.
+   const brass=[.36,.213,.086]
+   for(const side of [-1,1]){
+    box(0,2.5,side*2.23,6.96,.14,.18)
+    box(0,.43,side*2.15,6.65,.12,.19,rock,26)
+    for(let i=-3;i<=3;i++){
+     box(i,.12,side*2.13,.21,.56,.26,rock,26)
+     box(i,2.26,side*2.13,.17,.27,.21)
+     if(glass)taper(i,4,0,.085,i%3?.38:1.04,iron)
+    }
+    for(const x of [-1.6,1.6]){
+     box(x,.8,side*2.21,.88,.12,.26,rock,26)
+     for(const d of [-1,1]){
+      box(x+d*.34,.9,side*2.2,.073,1.13,.08)
+      face(19,light,[x,2,side*2.19],[x+d*.31,2,side*2.19],[x,2.43,side*2.19])
+      face(18,iron,[x,2.5,side*2.24],[x+d*.4,2,side*2.24],[x+d*.31,2,side*2.24],[x,2.4,side*2.24])
+     }
+    }
+   }
+   if(!glass){
+    for(let i=-12;i<=12;i++){
+     if(Math.abs(i)<4||Math.abs(Math.abs(i)-6.5)<2)continue
+     box(i*.245,.57,2.073,.218,1.92,.045,oak,18)
+    }
+    box(-2.2,3,-.56,.74,2.1,.79,rock,26)
+    for(const h of [4.67,5.02])box(-2.2,h,-.56,.94,.13,.98,rock,26)
+    for(let i=1;i<=5;i++)for(const d of [-1,1]){
+     const z=d*i*.45,y=4.09-i*.278
+     box(0,y,z,6.92,.07,.095,rock,38)
+    }
+   }
+   for(const d of [-1,1]){
+    box(d*.84,.24,2.29,.17,2.21,.26,rock,26)
+    face(26,rock,[0,3.54,1.05],[d*1.17,2.65,1.05],[d*1.17,2.65,2.78],[0,3.54,2.78])
+    face(18,oak,[0,3.51,2.73],[d*1.15,2.59,2.73],[0,2.3,2.73])
+    face(18,iron,[0,3.61,2.8],[d*1.23,2.64,2.8],[d*1.23,2.51,2.8],[0,3.48,2.8])
+    for(const y of [.65,1.87])box(d*.46,y,2.31,.53,.085,.06)
+    box(d*.13,1.18,2.34,.08,.23,.09,brass)
+   }
+   for(let j=0;j<16;j++){
+    const pt=(i,r)=>[r*Math.cos(i*Math.PI/8),2.87+r*Math.sin(i*Math.PI/8),2.79]
+    face(18,brass,pt(j,.32),pt(j+1,.32),pt(j+1,.26),pt(j,.26))
+    face(19,light,pt(j,.25),pt(j+.82,.25),pt(j,0))
    }
    box(0,4,0,6.84,.14,.16)
    box(0,.18,2.13,1.5,2.15,.22,oak)
@@ -274,6 +318,26 @@ window.Orchard={
    taper(0,1.54,2.17,.121,.4,light,59,.157,6)
    taper(0,1.94,2.17,.24,.31)
    taper(0,1.4,2.17,.06,.14,iron,18,.17,6)
+  })
+  // The narrow stone troughs fit the gaps between the path and the beds.
+  mesh('parterre',()=>{
+   box(0,0,0,3.8,.24,.68,rock,26)
+   box(0,.24,0,3.94,.09,.78,rock,26)
+   box(0,.33,0,3.72,.035,.61,oak,60)
+   for(let j=0;j<39;j++){
+    const x=-1.76+j*.092,z=.19*Math.sin(j*4),h=.44+.32*Math.sin(j*.19)**2
+    for(const d of [-1,1]){
+     const v=x+d*.16
+     face(28,j%3?moss:sage,[x,.36,z],[v-.086,h,z+.09],[x+d*.23,h+.18,z],[v+.08,h,z-.086])
+    }
+    if(j%4===0){
+     taper(x,.35,z,.018,h-.22,sage,28,.014,5)
+     for(let k=0;k<5;k++){
+      const pt=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)]
+      face(28,j%12?bone:[.32,.08,.07],pt(k,0,h+.1),pt(k*1.257-.55,.09,h+.16),pt(k*1.257,.13,h+.22),pt(k*1.257+.55,.09,h+.16))
+     }
+    }
+   }
   })
   mesh('raised',()=>{
    // Deep soil furrows stop short of the mitred oak frame.
@@ -372,17 +436,20 @@ window.Orchard={
   put('spring',12,-21)
   put('arbour',0,-14.46)
   put('arbour',0,12.41,0,180)
-  put('willow',-12.65,-17.85,0,12)
+  put('willow',-15.4,-19.45,0,12)
   if(globalThis.Reliquary?.ready){
    put('fallen',-10.17,-16.77,0,-13)
    put('stones',2.68,-21.22,0,-35)
    put('lamp',-8.52,-16.24,.19)
   }
-  for(let i=0;i<24;i++){
-   const t=i*.61
-   if(Math.abs(Math.sin(t))<.42||Math.cos(t)<-.28)continue
-   put('bank'+i%4,Math.sin(t)*4.84-7.5,-17.48+Math.cos(t)*1.24,0,i*37)
-  }
+  // The walks and all eighty building sites stay clear, even on an empty save.
+  for(const [name,x,y,angle] of [
+   ['bank1',-6.7,-18.4,6],['thicket',-7.9,-17.6,22],['bank0',-14.4,-20,85],
+   ['bank2',3.3,-19.2,74],['briar',10.7,-18.7,21],['thicket',13.7,-19.2,55],
+   ['thicket',-6.5,26,12],['bank2',-5.3,25.4,19],
+   ['bank1',9,25.7,-14],['bank0',12,26.2,2],['briar',7.4,25.4,38],
+   ['bank3',-15.6,26.8,80],['bank0',14,26.7,20]
+  ])put(name,x,y,.015,angle)
   put('glasshouse',6.9,-19)
   put('workshop',-10,26.8)
   for(const side of [-1,1]){
@@ -391,16 +458,16 @@ window.Orchard={
     put(j===6?'willow':j===1||j===9?'elder':'ash',side*(19.8+Math.sin(j)*.57),y,.46,j*36)
     put('briar',side*18.1,y,.14,j*71)
    }
-   for(let j=0;j<9;j++)put(j%3?'ash':'elder',side*(1+j*2.6),29+Math.sin(j)*.68,.1,j*72)
-   for(const y of [-15,2.6,21])if(y!==-15)put('gaslight',side*2.45,y)
-   put('seat',side*5,1.8,0,side*12)
-   put('briar',side*12,-15.6)
-   put('thicket',side*10,-15.73)
-   put('seat',side*5,-15.57,0,side*16)
+   for(let j=0;j<9;j++)if(side>0||j<2||j>5)put(j%3?'ash':'elder',side*(1+j*2.6),29+Math.sin(j)*.68,.1,j*72)
+   for(const y of [-15,2.6,21])if(y!==-15)put('gaslight',side*1.72,y)
+   put('parterre',side*10.4,2.94)
+   put('parterre',side*12.7,-16.42)
+   put('seat',side*6,2.7,0,side*12)
+   if(side<0)put('parterre',-5.8,-15.71)
   }
-  for(const [i,p] of L.plots.entries()){
+  for(const p of L.plots){
    const v=state.plots[p.id]
-   if(v.state==='locked'&&!globalThis.buildMode)put(i%6===1?'thicket':i%9===2?'briar':'bank'+(i*7+Math.floor(i/8))%4,p.x+.54*Math.sin(i*37),p.y+.55*Math.cos(i*13),.015,i*73)
+   if(globalThis.buildMode&&globalThis.bedPreview===p.id&&v.state==='locked')put('raised',p.x,p.y,.09)
    if(['growing','ready'].includes(v.state)){
     const crop=['moon','shade'].includes(v.crop)?v.crop:'turnip'
     const stage=v.state==='ready'?3:v.until-Date.now()<({turnip:9,moon:16.5,shade:27.5}[crop]*1000)?2:1
