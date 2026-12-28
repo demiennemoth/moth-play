@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.add_init_script('''{window.depthCopies=0; const proto=WebGL2RenderingContext.prototype, copy=proto.blitFramebuffer; proto.blitFramebuffer=function(...args){if(args[8] & this.DEPTH_BUFFER_BIT)window.depthCopies++;return copy.apply(this,args)}}''')
     page.goto(os.getenv('HOLLOW_URL','http://localhost:8765/midnight.html'))
     page.tap('#living-start')
-    page.wait_for_selector('[data-h=door]')
+    page.wait_for_selector('[data-h=door]',state='attached')
     def tap(k):page.tap('[data-h='+k+']')
     def snap(k):
         page.wait_for_timeout(1450)
@@ -31,6 +31,7 @@ with sync_playwright() as pw:
     snap('right')
     page.set_viewport_size(dict(width=800,height=360))
     snap('wide')
+    tap('nearby')
     boxes=page.locator('.markers button:visible').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().toJSON())')
     for i,a in enumerate(boxes):
         for b in boxes[:i]:
@@ -39,6 +40,7 @@ with sync_playwright() as pw:
     page.tap('.watch summary')
     tap('resetview')
     page.tap('.watch summary')
+    if not page.is_visible('[data-h=door]'):tap('nearby')
     tap('door')
     page.wait_for_selector('[data-h=work]')
     tap('back')

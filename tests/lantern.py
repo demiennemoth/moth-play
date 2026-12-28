@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         page.locator('[data-h="'+key+'"]').first.click()
         print(key,flush=True)
     page.click('#living-start')
-    page.wait_for_selector('[data-h=door]')
+    page.wait_for_selector('[data-h=door]',state='attached')
     page.click('.watch summary')
     act('closer')
     assert '118%' in page.inner_text('.exposure small')
@@ -27,11 +27,13 @@ with sync_playwright() as pw:
     assert page.is_visible('.walking') and not page.is_visible('.exposure')
     act('tab2')
     seeds = state()['bag']['P01']
+    page.click('.bed-list summary')
     act('plot0')
     act('itemP01')
     act('plant')
     assert state()['bag']['P01']==seeds-1 and state()['plots'][0]['id']=='P01'
     if not state()['plots'][0]['wet']:
+        page.click('.bed-list summary')
         act('plot0')
     assert state()['plots'][0]['wet']
     assert page.locator('.beds').evaluate('e=>e.scrollWidth<=e.clientWidth+1')

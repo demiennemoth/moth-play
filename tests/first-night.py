@@ -29,6 +29,7 @@ with sync_playwright() as pw:
  act('tab12')
  act('tab2')
  for i in range(2):
+  page.tap('.bed-list summary')
   act('plot'+str(i))
   act('itemP01')
   act('plant')

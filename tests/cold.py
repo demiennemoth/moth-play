@@ -26,7 +26,7 @@ with sync_playwright() as pw:
    p.evaluate("document.getElementById('living-start').click()")
    p.wait_for_function('!!window.nextFrame')
    p.evaluate('nextFrame(performance.now())')
-   p.wait_for_selector('[data-h=door]')
+   p.wait_for_selector('[data-h=door]',state='attached')
    p.screenshot(path=str(out/'town.jpg'))
   assert not errors,errors
   p.close()

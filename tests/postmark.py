@@ -74,7 +74,7 @@ with sync_playwright() as pw:
  tap('work')
  tap('back')
  assert '42' in p.locator('.money').inner_text()
- tap('journalroute')
+ tap('tab7')
  tap('read')
  tap('back')
  assert '67' in p.locator('.money').inner_text()

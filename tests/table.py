@@ -43,6 +43,7 @@ assert len(scene())==1
 choose(1,'D11')
 act('onto0')
 assert len(scene())==2 and scene()[1]['up']>scene()[0]['up']
+page.click('.bed-list summary')
 act('inspect0')
 act('move0')
 act('spin')
@@ -50,6 +51,7 @@ page.locator('#canvas').click(position={'x':521,'y':221})
 table,candle=scene()
 assert table['x']==candle['x'] and table['rot']==candle['rot']==90
 snap('table')
+page.click('.bed-list summary')
 act('inspect0')
 act('take0')
 assert scene()==[]

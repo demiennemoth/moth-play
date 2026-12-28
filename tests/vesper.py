@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(120000)
     page.goto(os.environ.get('HOLLOW_URL','http://localhost:8765/midnight.html'))
     page.click('#living-start')
-    page.wait_for_selector('[data-h=door]')
+    page.wait_for_selector('[data-h=door]',state='attached')
     assert page.locator('.plates button').count()==5
     assert page.evaluate('Array.from(document.querySelectorAll(".plates img")).every(x=>x.naturalWidth)')
     page.wait_for_timeout(1700)
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1600)
     page.screenshot(path=str(out/'close.jpg'),quality=98)
     def click(key):page.locator('[data-h='+key+']').click()
-    for key in ['door','work','tab7','read','leaf1']:
+    for key in ['nearby','door','work','tab7','read','leaf1']:
         click(key)
     assert 'Письмо подписано моей рукой. На нём завтрашнее число.' in page.locator('.letterleaf').inner_text()
     assert page.evaluate("JSON.parse(localStorage['moth-midnight-v1']).midnight.hollow.life.chapter")==1

@@ -27,7 +27,7 @@ with sync_playwright() as pw:
   p.screenshot(path=str(out/(name+'.jpg')),quality=95)
   print(name,errors,flush=True)
  frame('start')
- p.evaluate("document.querySelector('[data-h=atlasdial]').click()")
+ p.evaluate("document.querySelector('[data-h=tab0]').click()")
  p.wait_for_function("Array.from(document.querySelectorAll('.atlas img')).filter(x=>x.naturalWidth>0).length===12")
  frame('atlas')
  p.evaluate("document.querySelector('[data-h=go11]').click()")

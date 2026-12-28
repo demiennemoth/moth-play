@@ -22,7 +22,7 @@ with sync_playwright() as p:
  page.locator('#portal7').click()
  page.wait_for_function('!!window.nextFrame')
  page.evaluate('nextFrame(performance.now())')
- page.wait_for_selector('[data-h=door]')
+ page.wait_for_selector('[data-h=door]',state='attached')
  act('tab4')
  page.wait_for_selector('[data-model=G01].rendered')
  assert not errors,errors

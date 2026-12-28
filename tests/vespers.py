@@ -21,10 +21,12 @@ with sync_playwright() as pw:
 
     page.click('#living-start')
     act('tab2')
+    page.click('.bed-list summary')
     act('plot0')
     act('itemP01')
     act('plant')
     page.evaluate('sessionStorage.shift=60000')
+    page.click('.bed-list summary')
     act('plot0')
     act('tab7')
     act('kindle')

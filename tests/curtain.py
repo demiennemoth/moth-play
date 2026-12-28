@@ -28,6 +28,7 @@ with sync_playwright() as pw:
  def state():return page.evaluate('midnightTest.state().midnight.hollow')
  act('tab2')
  for i in range(4):
+  page.tap('.bed-list summary')
   act('plot'+str(i))
   act('itemP01' if i<3 else 'itemP02')
   act('plant' if i<3 else 'sow')

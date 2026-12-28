@@ -15,7 +15,7 @@ def act(k):page.locator('[data-h="'+k+'"]').click()
 errors=[]
 page.on('pageerror',lambda e: errors.append(str(e)))
 page.locator('#living-start').click()
-act('atlasdial')
+act('tab0')
 page.wait_for_function("Array.from(document.querySelectorAll('.atlas img')).filter(x=>x.naturalWidth>0).length===12")
 snap('atlas82')
 page.set_viewport_size({'width':390,'height':844})

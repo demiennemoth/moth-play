@@ -13,10 +13,6 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
  p.on('response',lambda r: errors.append(r.url) if r.status>=400 else None)
- p.add_init_script('''{
-  const raf=requestAnimationFrame.bind(window)
-  window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
- }''')
  p.goto(os.getenv('HOLLOW_URL','http://localhost:8765/midnight.html'))
  p.wait_for_selector('#living-start')
  p.evaluate("""() => {
@@ -27,13 +23,18 @@ with sync_playwright() as pw:
  }""")
  p.add_init_script("if(sessionStorage.fixture)localStorage.setItem('moth-midnight-v1',sessionStorage.fixture)")
  p.reload()
- p.wait_for_selector('#portal7',state='attached')
+ p.wait_for_selector('#living-start')
  p.evaluate("""()=>{
-  document.getElementById('portal7').click()
+  const raf=requestAnimationFrame.bind(window)
+  window.requestAnimationFrame=f=>f.name==='frame'?(window.nextFrame=f,1):raf(f)
+  document.getElementById('living-start').click()
+  document.querySelector('[data-h=tab1]').click()
+  document.querySelector('[data-h=back]').click()
  }""")
- p.wait_for_function('!!window.nextFrame && window.Reliquary?.ready')
+ p.wait_for_function('!!window.nextFrame')
+ p.wait_for_function('window.Reliquary?.ready')
  p.evaluate('nextFrame(performance.now())')
- p.wait_for_selector('[data-h=door]',state='attached')
+ p.evaluate('nextFrame(performance.now())')
  for n in range(2,14):
   name=p.evaluate("""async n=>{
    const act=k=>document.querySelector('[data-h="'+k+'"]').click()
@@ -62,7 +63,7 @@ with sync_playwright() as pw:
    if(!expected.every(id=>drawn.includes(id)))throw Error('Missing furniture '+n+drawn.join(','))
    const gl=document.querySelector('#canvas').getContext('webgl2')
    if(gl.isContextLost()||gl.getError())throw Error('WebGL '+n)
-   return document.querySelector('.folio-title').innerText
+   return document.querySelector('.locale').innerText
   }""",n)
   print(n,name,errors,flush=True)
   p.screenshot(path=str(out/(str(n)+'.jpg')))

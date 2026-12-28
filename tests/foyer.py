@@ -18,7 +18,7 @@ page.set_viewport_size({'width':844,'height':390})
 page.locator('#mh-start').click()
 snap('foyer82')
 page.locator('#portal7').click()
-page.wait_for_selector('[data-h=door]')
+page.wait_for_selector('[data-h=door]',state='attached')
 snap('wide82')
 assert not errors, errors
 print('PASS foyer')

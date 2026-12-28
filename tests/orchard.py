@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   p.screenshot(path=str(out/(k+'.jpg')),quality=95)
   print(k,errors,flush=True)
  p.click('#living-start')
- p.wait_for_selector('[data-h=door]')
+ p.wait_for_selector('[data-h=door]',state='attached')
  snap('street')
  act('[data-h=door]')
  p.wait_for_selector('[data-h=work]')

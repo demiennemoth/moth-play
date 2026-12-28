@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         page.evaluate('nextFrame(performance.now())')
     else:
         page.click('#living-start')
-    page.wait_for_selector('[data-h=door]')
+    page.wait_for_selector('[data-h=door]',state='attached')
     assert page.locator('.plates button').count()==5
     assert page.evaluate('Array.from(document.querySelectorAll(".plates img")).every(x=>x.naturalWidth)')
     def act(k):

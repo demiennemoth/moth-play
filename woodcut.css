@@ -468,3 +468,22 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 #hollow .lit-windows i{display:block;aspect-ratio:1/2;border-radius:60% 60% 0 0/36% 36% 0 0;border:1px solid #746954;background:linear-gradient(90deg,transparent 46%,#292024 46% 54%,transparent 54%),linear-gradient(transparent 39%,#292024 39% 45%,transparent 45%),var(--pane,#1b1a1c)}
 #hollow .lit-windows .amber{--pane:#ffd590;box-shadow:0 0 12px #ed943b88}
 #hollow .lit-windows .blue{--pane:#a4cedd;box-shadow:0 0 12px #6ca9e086}
+/* Keep shortcuts available without covering the street or the garden. */
+#hollow.walking .markers[hidden]{display:none}
+#hollow.walking .watch button[data-h=nearby]{flex-direction:column;justify-content:center;min-height:40px;font:12px Georgia,serif}
+#hollow.walking .watch button[data-h=nearby] img{height:55%;object-fit:contain}
+#hollow.walking .watch button[aria-expanded=true]{color:#ffdc91}
+body.roaming:has(#hollow.walking .markers[hidden]) #app #stage{bottom:var(--low)!important}
+#hollow.walking:has(.markers[hidden]) :is(.lesson,.dispatch){bottom:calc(var(--low) + 10px)}
+#hollow.walking:has(.markers:not([hidden])) output{visibility:hidden}
+#hollow .seedbar,#hollow .scene-line{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto;max-width:620px}
+#hollow .seedbar select{min-width:0;max-width:65%;min-height:44px;background:#110d0b;border:1px solid #9a7958;color:#ffe1b2;font:16px Georgia,serif}
+#hollow .seedbar button,#hollow .scene-line button{flex:none;min-height:44px;padding:6px 10px}
+#hollow .bed-list summary{padding:12px 0;cursor:pointer;color:#deb77e}
+#hollow .scene-line{font:16px/1.26 Georgia,serif;color:#f4d197}
+#hollow.venue .scene-line{position:sticky;top:0;background:#090807;z-index:4}
+#hollow.venue section{max-height:34vh;padding-block:6px 14px}
+#hollow.venue .lesson{font-size:15px}
+#hollow.venue .scene-line span{max-width:32ch}
+@media(max-height:520px){#hollow.venue section{max-height:39vh}#hollow.venue .scene-line{position:static}}
+#app:has(#mh-nav [data-nav="collection"]) header #bag{display:none!important}

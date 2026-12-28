@@ -17,7 +17,7 @@ page.on('pageerror',lambda e: errors.append(str(e)))
 def state():
  return page.evaluate("JSON.parse(localStorage['moth-midnight-v1'])")
 page.click('#living-start')
-page.wait_for_selector('[data-h=door]')
+page.wait_for_selector('[data-h=door]',state='attached')
 act('tab7')
 snap('desk')
 assert page.locator('[data-h=folio1]').is_disabled()
