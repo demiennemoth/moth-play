@@ -19,16 +19,17 @@ window.Living=(()=>{
  const chapters=[
  ['Письмо из завтра','Прочитайте письмо на почте в Поселении.','Я сама прислала себе ключ от замурованной двери.'],
  ['Стёртые имена','Познакомьтесь с тремя жителями.','На дворе насчитали одиннадцать детей из двенадцати.'],
- ['Коллекционер','Передайте находку в музей Антикварной лавки.','В бархате осталась моя память о первом утре.'],
+ ['Коллекционер','Передайте две находки в музей Антикварной лавки.','В бархате осталась моя память о первом утре.'],
  ['Южное созвездие','Зажгите четыре алтаря в южных районах.','Стрелка компаса повернулась к часовне.'],
  ['Тринадцатый час','Верните стрелку на место в Часовне.','Соня осталась на том берегу. Вера пошла со мной домой.']
  ]
  function progress(h){
   const l=h.life
-  return [!!l.letter,Object.keys(h.friends).length>=3,l.exhibits.length>0,Object.keys(h.lights).length===4,!!l.dawn]
+  const acts=l.curtain?.length||0
+  return [!!l.letter,Object.keys(h.friends).length>=3&&acts>=1,l.exhibits.length>=2&&acts>=2,Object.keys(h.lights).length===4&&acts>=3,!!l.dawn&&acts>=4]
  }
  function init(h){
-  return h.life??={favorites:[],finds:[],exhibits:[],fish:0,silk:0,perfume:0,pie:0,stamps:{},chapter:0,weather:0,light:false,sound:false}
+  return h.life??={favorites:[],finds:[],exhibits:[],fish:0,silk:0,perfume:0,pie:0,stamps:{},chapter:0,weather:0,light:false,sound:true}
  }
  function route(x,y,tx,ty,obstacles,valid){
   // Visibility tests skip the grid on open stretches. A* uses half-unit tiles around buildings.

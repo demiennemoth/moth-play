@@ -11,7 +11,7 @@ window.Woodcut = (() => {
  <nav class="plates">${toolbar}</nav>
  <div class="weather sky${sky}"></div><div class="markers">${'<button hidden></button>'.repeat(4)}</div>
  <div class="vital">Силы <span>${energy}%</span><div class="gauge"><i style="width:${energy}%"></i></div></div>
- ${msg&&next?'<div class="dispatch" role="status">'+msg+'</div>':''}<output role="status">${next?b('lead',image('journal')+next+' ›'):msg ? msg : route==='mail' ? b('deliver',image('journal')+'К Эдгару за письмом') : route==='journal' ? b('journalroute',image('album')+'Прочесть письмо') : route==='income' ? b('income',image('journal')+'Поручения и награды') : ''}</output><div class="returns">${b('tab1',image('key')+'Залы')+b('farmroute',image('garden')+'Ферма')+b('tab8',image('gear','Настройки'))}</div>`
+ ${msg&&next?'<div class="dispatch" role="status">'+msg+'</div>':''}<output role="status">${next?b('lead',image('journal')+next+' ›'):msg ? msg : route==='mail' ? b('deliver',image('journal')+'К Эдгару за письмом') : route==='journal' ? b('journalroute',image('album')+'Прочесть письмо') : route==='income' ? b('income',image('journal')+'Поручения и награды') : ''}</output><div class="returns">${b('tab1',image('key')+'Залы')+b('farmroute',image('garden')+'Ферма')+b('tab8','Настройки')}</div>`
  }
  function journal(b,h,life,place,index,tracked=false){
   const current=life.chapter, task=Living.chapters[current]

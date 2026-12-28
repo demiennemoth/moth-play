@@ -58,7 +58,7 @@ with sync_playwright() as pw:
  destination('home')
  def saved():return p.evaluate("JSON.parse(localStorage['moth-midnight-v1']).furniture")
  old=saved()
- tap('#mh-visit button:last-child')
+ tap('[data-nav=home]')
  frame('select')
  p.touchscreen.tap(302,441)
  frame('selected')

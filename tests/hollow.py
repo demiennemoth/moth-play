@@ -68,9 +68,13 @@ actions('tab2','plot0','itemP01','plant','plot0')
 assert hollow()['plots'][0]['wet']
 page.evaluate("Date.now=(()=>{const t=Date.now();return ()=>t+300000})()")
 actions('plot0','tea','trade')
-assert state()['coins']==34
+assert state()['coins']==16
+actions('tab2','plot1','itemP01','plant')
+page.evaluate("Date.now=(()=>{const t=Date.now();return ()=>t+300000})()")
+actions('plot1','sell')
+assert state()['coins']==22
 actions('tab4','tab6','wish')
-assert state()['coins']==14 and len(hollow()['history'])==1
+assert state()['coins']==2 and len(hollow()['history'])==1
 actions('tab0','go6')
 page.set_viewport_size({'width':390,'height':844})
 snap('mobile')

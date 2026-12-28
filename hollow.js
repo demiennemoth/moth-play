@@ -41,6 +41,7 @@ function readSave(raw,L,lookup){
  const l=saved.life
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
+  if(l.curtain!==undefined)requireValue(Array.isArray(l.curtain)&&l.curtain.length<=4&&l.curtain.every(choice=>choice===1||choice===2))
   if(l.trace!=null)requireValue(l.trace===1||l.trace===2)
   requireValue(list(l.favorites,item))
   for(const key of ['finds','exhibits','memories'])requireValue(list(l[key]??[],v=>typeof v==='string'))
@@ -459,9 +460,43 @@ window.Hollow=function(g,m,nav,dialog){
   Living.effect(life,wrongEcho&&k==='answer'?'knock':echoes[h.seals]?.[6]||'toll')
  }
  // Resolve goals from the same flags as the chapter rewards, including early finds.
+ // Each performance leaves a permanent entry in the prompt book.
+ const acts=[
+  ['Пустая кровать','За сценой пахнет сырой простынёй. Надзирательница считает детей по парам. Одиннадцать. Она ставит Веру, тряпичную куклу Сони, рядом с последней девочкой. «Теперь двенадцать. Подпиши».',
+   ['Подписать ведомость','Наутро матери Сони выдали мешок с платьем. В графе «получила ребёнка» уже стояла моя подпись.'],
+   ['Выкрикнуть имя Сони','Мать узнала мой голос. До весны она дежурила у служебного входа. Я носила ей кипяток и ни разу не вышла без маски.']],
+  ['Свидетель','Мортис кладёт на стол обгоревшую защёлку. На внутренней стороне — борозды от ножниц. «Здесь ты заперла дверь, Моль. Помнишь, чтобы девочки не сбежали с репетиции?»',
+   ['Отдать защёлку в суд','Суд вызвал меня на октябрь. К октябрю приют снесли. В протоколе остались только размеры двери.'],
+   ['Спрятать в подкладку','Каждый раз, когда Вера садится мне на колени, железо оставляет на её щеке прямоугольную вмятину.']],
+  ['Изнанка','Загораются четыре рампы. Вера читает список погибших. После первого имени у неё кончается голос. Из суфлёрской будки Соня подсказывает ей моё.',
+   ['Выйти на поклон','В первом ряду сидят уже взрослые девочки. Одна поднимает руку, чтобы заслонить от меня лицо своей дочери.'],
+   ['Остаться за занавесом','Вера кланяется одна. Её тянут за нити так долго, что к утру обе руки приходится пришить заново.']],
+  ['Последний звонок','Стрелка дрожит у меня между пальцами. За стеной Соня просит оставить ей голос Веры. «Ты же всё равно забудешь, как я говорила». Вера зажимает рот обеими ладонями.',
+   ['Вернуть Соне колыбельную','Из стены доносится первый куплет. На втором известь осыпается мне в ладони. С тех пор Вера поёт только без слов.'],
+   ['Оставить голос Вере','«Мама», — пробует Вера. В стене ещё долго шуршит платье. Я знаю, что Соня ждёт, когда я поправлю её.']]
+ ]
+ const curtain=life.curtain??=[]
+ const supplies=()=>[h.stock,h.tea,h.feed,h.tea][curtain.length]
+ const costs=[4,4,8,7], materials=['Плоды для краски','Чай для свидетелей','Компост для сада памяти','Чай для поминок']
+ function theatre(b){
+  const i=curtain.length,a=acts[i],ready=a&&life.chapter>i
+  let body='<article class="performance"><small>Кукольный театр приюта</small><h2>Двенадцатая</h2>'
+  if(!a)body+='<p>В зале остался один зритель. Вера сидит у прохода и держит для Сони свободное место.</p>'
+  else if(!ready)body+='<p>Действие '+(i+1)+' откроется после главы '+(i+1)+'.</p>'
+  else{
+   body+='<h3>'+a[0]+'</h3><p>'+materials[i]+' · '+supplies()+' / '+costs[i]+'</p>'
+   if(supplies()<costs[i])body+='<p>Соберите урожай в Лунном саду. Для чая и компоста откройте мастерскую под грядками.</p>'+b('tab2','В Лунный сад')
+   else body+='<div class="puppetstage"><img alt="" src="engraving/leaf-'+(i+2)+'.webp"></div><p>'+a[1]+'</p><small>Выбор останется в пьесе. Расход — '+costs[i]+'</small>'+b('cue1',a[2][0])+b('cue2',a[3][0])
+  }
+  return body+b('tab7','Назад в дневник')+curtain.map((choice,j)=>{
+   const scene=acts[j],answer=scene[choice+1]
+   return '<details '+(j===i-1?'open':'')+'><summary>'+scene[0]+'</summary><p>'+scene[1]+'</p><b>'+answer[0]+'</b><p>'+answer[1]+'</p></details>'
+  }).reverse().join('')+'</article>'
+ }
  function destination(){
   const c=life.chapter
   if(!chapter())return {label:'Прочесть финал',action:'leaf'}
+  if(curtain.length<c)return {label:'Спектакль · действие '+(curtain.length+1),action:'stage'}
   if(Living.progress(h)[c])return {label:'Глава готова · +25 ☽',action:'journal'}
   if(c===1){
    const i=homes.findIndex((j,i)=>!h.friends[i]&&!locked(j))
@@ -481,6 +516,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  function lead(){
   const d=destination()
+  if(d.action==='stage'){action('tab12');return}
   if(d.action==='income'){action('income');return}
   if(d.action==='journal'){action('tab7');return}
   if(d.action==='leaf'){action('leaf5');return}
@@ -506,7 +542,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(life.letter&&!life.chapter)return firstLetter(b)
   const d=destination(),task=chapter()
   const title=task?.[0]||'Тринадцатый час'
-  const note=task?task[1]:'Все пять глав открыты. Узнайте, кто вернулся домой.'
+  const note=d.action==='stage'?'В театре приюта восстановите ночь пожара. Решения Моли изменят последнюю страницу.':task?task[1]:'Все пять глав открыты. Узнайте, кто вернулся домой.'
   const link=!life.chapter&&!life.letter&&place===2?b('postroute',d.label):d.action==='journal'?b('read','Прочитать главу · +25 ☽'):b('lead',d.label)
   return '<article class="questline"><img alt="" src="engraving/leaf-'+life.chapter+'.webp"><div><small>'+
    (task?'Глава '+(life.chapter+1)+' из 5':'Эпилог')+(d.count?'　◆　'+d.count:'')+'</small><h2>'+title+'</h2><p>'+note+'</p>'+link+'</div></article>'
@@ -514,10 +550,11 @@ window.Hollow=function(g,m,nav,dialog){
  function menu(b){
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
-  if(tab===10)return Demienne.page(leaf)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
+  if(tab===10)return Demienne.page(leaf,curtain)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
+  if(tab===12)return theatre(b)
   if(tab===11)return mirror(b)
-  if(tab===7)return questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
-  if(tab===8)return heading('settings','Механизмы')+b('lessonstart','Обучение · первые шаги')+
+  if(tab===7)return b('tab12','Спектакль · Двенадцатая')+questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
+  if(tab===8)return heading('settings','Настройки')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
   if(tab===9){
@@ -540,7 +577,7 @@ window.Hollow=function(g,m,nav,dialog){
    (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
    (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
    ([2,4,5].includes(place)?b('mirror','За стеклом · '+h.seals+'/3'):'')+
-   (place===3?b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','На улицу')
+   (place===3?b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')+b('back','Назад на улицу')
   }
  }
  function venueAction(k){
@@ -566,7 +603,7 @@ window.Hollow=function(g,m,nav,dialog){
    const pool=Living.catches[place===5?0:place===6?1:2],name=pool[Math.floor(Math.random()*3)]
    if(place===10)life.fish++
    if(!life.exhibits.includes(name)&&!life.finds.includes(name))life.finds.push(name)
-   else s.coins+=4
+   else {msg=name+' · уже в коллекции';return}
    msg=name;return
   }
   switch(place){
@@ -576,7 +613,7 @@ window.Hollow=function(g,m,nav,dialog){
    case 3:if(h.stock>=2){h.stock-=2;h.tea++;msg='Чай готов'}else msg='Нужны два плода';break
    case 4:if(Object.keys(h.lights).length===4){life.dawn=true;msg='Пробило тринадцать. Откройте дневник'}else msg='Зажгите четыре алтаря';break
    case 7:if(h.stock>=2&&h.feed){h.stock-=2;h.feed--;let crop=at(2,4+5*Math.floor(Math.random()*4));add(crop.id);msg='Новое семя · '+crop.name}else msg='Нужны компост и два плода';break
-   case 8:if(life.finds.length){let name=life.finds.shift();life.exhibits.push(name);s.coins+=30;m.dust++;msg=name+' · +30 ☽ +1 ✧'}else msg='Принесите находку из леса, склепа или озера';break
+   case 8:if(life.finds.length){let name=life.finds.shift();life.exhibits.push(name);s.coins+=10;m.dust++;msg=name+' · +10 ☽ +1 ✧'}else msg='Принесите находку из леса, склепа или озера';break
    case 11:if(h.stock>=2&&h.honey){h.stock-=2;h.honey--;life.perfume++;msg='Духи готовы'}else msg='Нужны два плода и мёд';break
    case 12:{
     const item=g.L.collection.find(v=>!g.owned.includes(v.id))
@@ -1047,6 +1084,8 @@ window.Hollow=function(g,m,nav,dialog){
  }
  gate.onclick=()=>open()
  g.resumeLetter=()=>{open();if(active)action('tab7')}
+ let fromFarm=false
+ g.options=()=>{open();if(active){fromFarm=true;action('tab8')}}
  g.openWing=()=>open(true)
  const actions={greet:'journal',gift:'bag',daily:'coin',work:'gear',serve:'feed',reel:'leaf',water:'wash',harvest:'plot',land:'seeds',bake:'feed',soup:'feed',thread:'dress',upgrade:'gear',wish:'oracle',ten:'dust',read:'book',postroute:'key',use:'key',move:'gear',take:'bag',save:'journal'}
  const button=(a,n,d=false,on=false)=>'<button data-h="'+a+'" '+(d?'disabled':'')+' class="'+(on?'lit':'')+'">'+(actions[a]?ico(actions[a]):'')+n+'</button>'
@@ -1077,7 +1116,7 @@ window.Hollow=function(g,m,nav,dialog){
  function lesson(){
   if(gardenHelp)return gardenStep()
   if(tab===2||tab===4||tab===3||tab===6)return
-  if(!h.lessons||tab===11||tab===8||edit||pick||tab===10)return
+  if(!h.lessons||tab===12||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
    if(place===2&&tab===7)return [1,'Письмо хранится у Эдгара. Откройте дверь почты, чтобы забрать его.','postroute']
    if(place===2&&tab===9)return [2,'На конверте знакомый почерк. Кто мог отправить письмо после пожара?','work']
@@ -1145,9 +1184,15 @@ window.Hollow=function(g,m,nav,dialog){
   if(scene.length)body+='<small>Коснитесь предмета в комнате или выберите его ниже.</small>'+scene.map((p,j)=>b('inspect'+j,lookup[p.id].name,false,j===furn)).join('')
  }
  else if(tab===2)body=(gardenHelp?'':b('gardenhelp','Как вырастить урожай?'))+farm(b)
+ else if(tab===4&&bed>=0&&cat===2){
+  body='<article class="sowing"><h3>Грядка № '+(bed+1)+' · посадка</h3>'+
+   (msg?'<p role="status">'+msg+'</p>':'')+b('tab2','Назад в сад')
+  if(a)body+='<p>'+a.name+' · в запасе '+count(pick)+(a.i===0?' · после сбора вернётся семя':'')+'</p>'+(count(pick)?b('plant','Посадить'):b('sow','Купить и посадить · '+a.price+' ☽'))
+  body+='<div class="seeds">'+list.map(v=>b('item'+v.id,v.name+' · '+(count(v.id)?'× '+count(v.id):v.price+' ☽'),false,v===a)).join('')+'</div></article>'
+ }
  else if(tab===3){
  let i=npc,daily=g.dailyOrder?.(i),l=lives[i],f=h.friends[i]||0,gift=at(2,i),name=at(6,i).name
- body='<div class="conversation">'+portrait(at(6,i).id).replace('model-card','visitor')+'<b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0)+(daily?.friendship||0))+'</b><small>'+scheduleText(i)+(birthday(i)?' · Сегодня именины!':'')+'</small>«'+l[f>=2?2:1]+'»<div>'+b('greet',life.greetings[i]===day()?'Уже общались':'Поболтать',life.greetings[i]===day())+b('gift','Подарить · '+gift.name+' × '+count(gift.id),!count(gift.id))+b('order',!f?'Познакомиться':f===1?'Плоды Лунного сада · '+h.stock+'/2':f===2?'Чай · '+h.tea+'/1 → '+at(7,i).name:'Заказ выполнен',f>=3)+(life.perfume?b('perfume','Духи · ×'+life.perfume):'')+(daily?b('daily',daily.label,!daily.ready):'')+b('back','До встречи')+'</div></div>'
+ body='<div class="conversation">'+portrait(at(6,i).id).replace('model-card','visitor')+'<b>'+name+' · '+l[0]+' ♡ '+(f+(h.affection[i]||0)+(daily?.friendship||0))+'</b><small>'+scheduleText(i)+(birthday(i)?' · Сегодня именины!':'')+'</small>«'+l[f>=2?2:1]+'»<div>'+b('greet',life.greetings[i]===day()?'Уже общались':'Поболтать',life.greetings[i]===day())+b('gift','Подарить · '+gift.name+' × '+count(gift.id),!count(gift.id))+b('order',!f?'Познакомиться':f===1?'Плоды Лунного сада · '+h.stock+'/2':f===2?'Чай · '+h.tea+'/1 → '+at(7,i).name:'Заказ выполнен',f>=3)+(life.perfume?b('perfume','Духи · ×'+life.perfume):'')+(daily?b('daily',daily.label,!daily.ready):'')+b('back','Назад')+'</div></div>'
  }else{
  const draw=tab===6
  const selectBox=(id,label,options,value)=>'<select aria-label="'+label+'" data-choice="'+id+'">'+options.map((name,i)=>'<option value="'+i+'" '+(i===value?'selected ':'')+(draw&&i===6?'disabled':'')+'>'+name+'</option>').join('')+'</select>'
@@ -1166,7 +1211,7 @@ window.Hollow=function(g,m,nav,dialog){
  body+='<b>'+a.name+'</b> · '+rarity[a.tier]+' · '+(bounds[pick]?.map(x=>x.toFixed(1)).join(' × ')||'…')+' · '+count(pick)+' шт. '
  body+=b('turn','↻ Повернуть')+b('favorite',life.favorites.includes(pick)?'♥ В избранном':'♡ В избранное')
  if(a.k===3)body+=functions[a.i]+' '
- if(a.k===2)body+='Сезон · '+['весна','лето','осень','зима'][a.i%4]+' · '+(32+a.i*5)+' с '
+ if(a.k===2)body+='Сезон · '+['весна','лето','осень','зима'][a.i%4]+' · '+(150+a.i*9)+' с '
  if(a.k===4)body+='Ускоряет рост на 3% · '
  if(a.k===6)body+=lives[a.i][0]
  if(!draw&&a.k!==6)body+=b('buy',a.k===3&&built(a.i)?'Построено':(a.k===3?'Построить':'Купить')+' · '+a.price+' ☽',a.k===3&&built(a.i))
@@ -1199,7 +1244,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(frameName&&!edit)body='<h2 class="sealname">'+frameName+'</h2>'+body
  ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,s.coins,m.dust,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income',life.chapter>0&&chapter()?destination().label:''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
- '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Тропы</span>'):'')+toolbar+'</nav>')+body+'</section>'
+ '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Назад</span>'):'')+toolbar+'</nav>')+body+'</section>'
  teach()
  if(tab===0)ui.querySelector('[data-h="go'+destination().id+'"]')?.classList.add('waypoint')
  const search=ui.querySelector('.seek input')
@@ -1233,7 +1278,7 @@ window.Hollow=function(g,m,nav,dialog){
  function farm(b){
  const ready=h.plots.some(p=>p&&p.until<=now()),dry=h.plots.some(p=>p&&!p.wet&&p.until>now())
  return '<small>Здесь растут редкости для чая и заказов. За репой — '+b('farmroute','на ферму')+'</small><div class="supplies">'+ico('leaf')+['Весна','Лето','Осень','Зима'][season()]+' · '+weather()+' · Плоды '+h.stock+' · Чай '+h.tea+' · Мёд '+h.honey+' · Компост '+h.feed+'</div><div class="beds">'+h.plots.map((p,j)=>b('plot'+j,p?'<img alt="" src="icons/'+p.id+'.webp"><span>'+cropLabel(p)+'</span>' :'＋ Семена')).join('')+'</div><div class="workbench"><fieldset><legend>Уход</legend>'+b('gather','Собрать всё',!ready)+b('irrigate','Полить всё',!dry)+
- b('land','Грядка · 30 ☽',h.plots.length>=12)+b('upgrade','Инструменты '+h.level+' · '+(built(11)?25:50)+' ☽',h.level>=4)+b('feed','Компост · 1 плод')+'</fieldset><fieldset><legend>Мастерская</legend>'+b('tea','Чай · '+(built(8)?'1 плод':'2 плода'))+b('elixir','Алхимия · чай + мёд') +b('craft','Подсвечник · 2 мёда + 1 чай')+'</fieldset><fieldset><legend>Торговля и двор</legend>'+b('sell','Продать плод · +'+(built(6)?17:12)+' ☽')+b('trade','Продать чай · +'+(built(2)?40:32)+' ☽')+b('build','Постройки')+(Object.keys(h.built).length?b('barn','Осмотреть · '+lookup[Object.keys(h.built)[h.barn||0]].name):'')+'</fieldset></div><small>Выберите грядку для полива или сбора. Компост вносится при посеве. Улей даёт мёд при сборе.</small>'
+ b('land','Грядка · 30 ☽',h.plots.length>=12)+b('upgrade','Инструменты '+h.level+' · '+(built(11)?25:50)+' ☽',h.level>=4)+b('feed','Компост · 1 плод')+'</fieldset><fieldset><legend>Мастерская</legend>'+b('tea','Чай · '+(built(8)?'1 плод':'2 плода'))+b('elixir','Алхимия · чай + мёд') +b('craft','Подсвечник · 2 мёда + 1 чай')+'</fieldset><fieldset><legend>Торговля и двор</legend>'+b('sell','Продать плод · +'+(built(6)?9:6)+' ☽')+b('trade','Продать чай · +'+(built(2)?19:14)+' ☽')+b('build','Постройки')+(Object.keys(h.built).length?b('barn','Осмотреть · '+lookup[Object.keys(h.built)[h.barn||0]].name):'')+'</fieldset></div><small>Выберите грядку для полива или сбора. Компост вносится при посеве. Улей даёт мёд при сборе.</small>'
  }
  function navigate(j){
  if(j===0)prepareInterior()
@@ -1263,6 +1308,13 @@ window.Hollow=function(g,m,nav,dialog){
  if(k!=='audio'&&k!=='echoaudio')Living.play(life,k)
  if(k==='unseal'&&tab===7&&vigil.until&&now()>=vigil.until)Living.effect(life,'toll')
  if(tab===1&&!edit&&furn<0)playStars(k,n)
+ if(tab===12&&k==='cue'&&(n===1||n===2)){
+  const i=curtain.length
+  if(i<4&&life.chapter>i&&supplies()>=costs[i]){
+   h[['stock','tea','feed','tea'][i]]-=costs[i]
+   curtain.push(n);memory(acts[i][n+1][1]);Living.effect(life,'toll')
+  }
+ }
  if(k==='tab'||k==='back'||k==='inspect')puzzle=false
  if(k==='gardenhelp'){
   if(stars.won&&life.chapter)h.lessons=false
@@ -1347,7 +1399,11 @@ window.Hollow=function(g,m,nav,dialog){
   g.returnTo?.(k==='exit')
   return
  }
- if(k==='leave'){furn=bed=-1;preview=null;insideVenue=false;target=goal=null;route=[];Living.ambience(false);keys.clear();active=false;window.hollowMotion=null;document.body.classList.remove('roaming');ui.hidden=true;window.hollowFrame=null;g.invalidate();edit=pick=null;return}
+ if(k==='leave'){fromFarm=false;furn=bed=-1;preview=null;insideVenue=false;target=goal=null;route=[];Living.ambience(false);keys.clear();active=false;window.hollowMotion=null;document.body.classList.remove('roaming');ui.hidden=true;window.hollowFrame=null;g.invalidate();edit=pick=null;return}
+ if(k==='tab'&&n!==8)fromFarm=false
+ if(k==='back'&&tab===8&&fromFarm){action('leave');return}
+ if(k==='back'&&tab===4&&bed>=0){action('tab2');return}
+ if(k==='back'&&(tab===12||tab===11||tab===10)){action('tab7');return}
  if(k==='back'){keys.clear();goal=target=edit=pick=null;meeting=-1;if(place<2)navigate(journey);else tab=-1}
 
  if(k==='meet'&&tab===-1)approach(n)
@@ -1374,7 +1430,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='cat'){cat=n;pick=null;query='';rolls=[]}
  if(v.startsWith('item'))select(v.slice(4))
  if(k==='cancel')preview=edit=pick=null
- if(k==='buy'&&pay(a.price)){award(a);msg=a.name+' · приобретено'}
+ if(k==='buy'&&a&&pay(a.price)){award(a);msg=a.name+' · приобретено'}
  if(k==='place'||k==='move'){
  navigate(0);edit=k==='place'?{id:pick,rot:0,index:-1}:{...scene[n],index:n};pick=null;ensure(edit.id)
  }
@@ -1400,7 +1456,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(place>=10&&!h.lights[place]){
   Living.effect(life,'toll');memory(verses[place-10])
   h.lights[place]=true;msg=verses[place-10]
-  if(Object.keys(h.lights).length===4){add('C05');s.coins+=60;msg='Четыре огня · Небесный компас и 60 ☽'}
+  if(Object.keys(h.lights).length===4){add('C05');s.coins+=15;msg='Четыре огня · Небесный компас и 15 ☽'}
  }}
  }
  if((k==='wish'||k==='ten')&&pay(k==='ten'?200:20)){
@@ -1428,7 +1484,7 @@ window.Hollow=function(g,m,nav,dialog){
  else if(!f){h.friends[i]=1;msg=lives[i][1]}
  else if(k==='talk')msg=lives[i][f>=2?2:1]
  else if(f<3){let resource=f===1?'stock':'tea',cost=3-f
- if(h[resource]>=cost){h[resource]-=cost;h.friends[i]++;s.coins+=40;msg='Спасибо! +40 ☽';if(f===2){add(at(7,i).id);msg+=' · '+at(7,i).name}}
+ if(h[resource]>=cost){h[resource]-=cost;h.friends[i]++;s.coins+=12;msg='Спасибо! +12 ☽';if(f===2){add(at(7,i).id);msg+=' · '+at(7,i).name}}
  else msg='Не хватает припасов'}
  }
  if(k==='perfume'&&meeting===npc&&life.perfume){
@@ -1448,28 +1504,29 @@ window.Hollow=function(g,m,nav,dialog){
   h.plots.forEach((p,j)=>{if(p&&!p.wet&&p.until>now())action('plot'+j)})
   msg='Грядки политы'
  }
- if(k==='plot'){
+ if(k==='plot'&&Number.isInteger(n)&&n>=0&&n<h.plots.length){
  let p=h.plots[n]
  if(!p){bed=n;tab=4;cat=2;filter=0;pick=null;query=''}
  else if(now()>=p.until){
  let i=lookup[p.id].i
  h.stock+=2+Number(i>=10)+Number(i<5&&built(5)||false)+Number(!!built(12))
  if(built(3))h.honey++;if(built(7)&&Math.random()<.35)h.stock++
- if(built(14)||i>=15)add(p.id)
+ if(built(14)||i>=15||i===0)add(p.id)
  h.plots[n]=null;vigil.harvest=day();msg='Урожай собран · Бдение в дневнике'
  }else if(!p.wet){p.wet=true;p.until=now()+(p.until-now())*(built(1)||has(6)?.28:.55)}
  }
- if(k==='plant'&&count(pick)>0){flash('play');
+ if(k==='sow'&&a?.k===2&&bed>=0&&h.plots[bed]===null&&!count(pick)&&pay(a.price)){award(a);k='plant'}
+ if(k==='plant'&&a?.k===2&&count(pick)>0){flash('play');
  let j=bed>=0&&h.plots[bed]===null?bed:h.plots.indexOf(null);bed=-1
  if(j<0)msg='Нет свободной земли'
  else{
- let wet=built(13)||weather()==='Дождь',duration=(32+a.i*5)*(h.feed?.55:1)*(wet?.6:1)*(built(0)||a.i%4===season()?.65:1)/(1+.18*h.level+.03*group(4).filter(t=>count(t.id)).length)
+ let wet=built(13)||weather()==='Дождь',duration=(150+a.i*9)*(h.feed?.55:1)*(wet?.6:1)*(built(0)||a.i%4===season()?.65:1)/(1+.18*h.level+.03*group(4).filter(t=>count(t.id)).length)
  if(h.feed)h.feed--
- add(pick,-1);h.plots[j]={id:pick,wet:!!wet,start:now(),until:now()+duration*1000};pick=null;navigate(1)
+ add(pick,-1);h.plots[j]={id:pick,wet:!!wet,start:now(),until:now()+duration*1000};msg=a.name+' · посажено на грядке № '+(j+1);pick=null;navigate(1)
  }}
  if(k==='land'&&h.plots.length<12&&pay(30))h.plots.push(null)
  if(k==='upgrade'&&h.level<4&&pay(built(11)?25:50))h.level++
- const recipe={feed:['stock',1,'feed',built(4)?4:2],tea:['stock',built(8)?1:2,'tea',built(9)?2:1],sell:['stock',1,'coins',12+(built(6)?5:0)],trade:['tea',1,'coins',32+(built(2)?8:0)]}[k]
+ const recipe={feed:['stock',1,'feed',built(4)?4:2],tea:['stock',built(8)?1:2,'tea',built(9)?2:1],sell:['stock',1,'coins',6+(built(6)?3:0)],trade:['tea',1,'coins',14+(built(2)?5:0)]}[k]
  if(recipe){
   const [key,cost,dest,num]=recipe
   if(h[key]>=cost){

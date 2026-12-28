@@ -443,3 +443,15 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 #hollow .first-letter [data-h=read]{width:100%;margin-bottom:8px}
 #hollow .first-letter p[role=status]{min-height:4em;font-size:15px;color:#cbb998}
 #hollow .questline button[data-h] img.gi-icon{width:24px;height:24px;vertical-align:middle;margin-right:6px;display:inline-block}
+#mh-panel #mh-close{width:auto;min-width:64px;font:16px Georgia,serif;padding:8px}
+#hollow .performance,#hollow .sowing{max-width:42rem;margin:auto;padding:12px;line-height:1.55;text-align:left;color:#eadabe}
+#hollow .performance{background:linear-gradient(90deg,#37171c,#100c0c 10% 90%,#37171c);padding:5% 9%}
+#hollow .performance button,#hollow .sowing button{min-height:44px;width:100%;margin:4px 0}
+#hollow .seeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px}
+#hollow .performance summary{cursor:pointer;padding:12px 0;color:#e3be80}
+.puppetstage{position:relative;text-align:center;overflow:hidden;background:radial-gradient(ellipse,#654432,#0e0808 70%)}
+.puppetstage img{height:clamp(86px,18vh,180px)}
+.puppetstage:before,.puppetstage:after{content:'';position:absolute;inset:0 50% 0 0;background:repeating-linear-gradient(90deg,#2c080c,#721e29 12%,#21060c 19%);transform:translateX(-84%);animation:raiseCurtain 1.8s ease-out}
+.puppetstage:after{inset:0 0 0 50%;transform:translateX(84%)}
+@keyframes raiseCurtain{from{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.puppetstage:before,.puppetstage:after{animation:none}}

@@ -199,8 +199,15 @@ C:`Бородка ключа точно входит в заводное отв�
 }
 const lines=Object.fromEntries(Object.entries(notes).map(([id,t])=>[id,t.split('\n')]))
 function note(id){return lines[id[0]]?.[Number(id.slice(1))-1]}
-function page(index){
+function page(index,curtain=[]){
  const [title,...paragraphs]=pages[index]
+ if(index===5&&curtain.length===4){
+  paragraphs.push(curtain[0]===2&&curtain[1]===1?
+   'Утром я отнесла в суд исправленный список. Там, где значилось «двенадцать спасённых», я написала «одиннадцать». В окошке попросили свидетельство о смерти. Я показала им дверь.':
+   'Приют получил медаль за спасение всех двенадцати детей. Я кладу её на дно Сонькиной чашки, чтобы та не дребезжала, когда мимо едет трамвай.')
+  paragraphs.push(curtain[2]===1?'Вера открыла дверь первой из наших девочек. Я осталась с ней до утра и всё рассказала.':'В дверь постучали. Мы с Верой сидели на полу в прихожей, пока за порогом не стихли шаги.')
+  paragraphs.push(curtain[3]===1?'Вера гудела себе под нос. Мелодию я узнала. Слов уже не помнила.':'«Мама, чай остыл», — сказала Вера. На этот раз я ответила.')
+ }
  return '<article class="letterleaf"><small>ПОЛУНОЧНЫЙ ПРИЮТ　·　'+String(index+1).padStart(2,'0')+'</small><h2>'+title+'</h2><p>'+paragraphs.join('</p><p>')+'</p><em>Moth Demienne</em></article>'
 }
 return {note,page,pages}

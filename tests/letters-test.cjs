@@ -5,7 +5,7 @@ require('../demienne.js')
 require('../woodcut.js')
 const button=(key,label,disabled)=>disabled?'':`[${key}]${label}`
 for(let chapter=0;chapter<=5;chapter++){
- const life={chapter,letter:true,exhibits:['item'],dawn:true,memories:[]}
+ const life={chapter,letter:true,curtain:[1,2,1,2],exhibits:['item','second'],dawn:true,memories:[]}
  const h={life,friends:{a:1,b:1,c:1},lights:{a:1,b:1,c:1,d:1}}
  for(let leaf=0;leaf<=chapter;leaf++){
   const html=Woodcut.journal(button,h,life,2,leaf)
