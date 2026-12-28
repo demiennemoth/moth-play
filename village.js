@@ -190,6 +190,18 @@ window.Village = function(install) {
      taper(x,h+1.79,z,.04,.48)
     }
    }
+   // Recessed-looking casements on the otherwise blind side walls.
+   for(const z of [-.78,.78]){
+    const x=sign*2.035,y=church?1.12:2.33,height=church?1.85:.94
+    box(x,y,z,.09,height,.66,oak)
+    box(sign*2.09,y+.09,z,.035,height-.18,.5,light,19)
+    box(sign*2.12,y,z,.046,height,.052)
+    box(sign*2.12,y+height*.56,z,.045,.067,.57)
+    box(sign*2.06,y-.09,z,.26,.115,.85,rock)
+    box(sign*2.06,y+height,z,.21,.093,.78,church?rock:oak)
+   }
+   box(sign*2.02,.04,0,.13,.31,2.52,rock)
+   box(sign*2.21,h-.19,0,.13,.14,3.39,oak)
    for(let j=0;j<3;j++)box(0,0,sign*(1.56+j*.13),1.55+j*.16,.27-.085*j,.17,rock)
    box(0,h,sign*1.52,4.2,.12,.17,oak)
   }
@@ -248,7 +260,11 @@ window.Village = function(install) {
    }
    course(0,3.28,.435,.115,0,Math.PI*2,16,1.63)
   }
-  else box(1.25,h,0,.45,2.1,.42,rock)
+  else {
+   box(1.25,h,0,.45,2.1,.42,rock)
+   box(1.25,h+2.01,0,.59,.16,.56,rock)
+   for(const z of [-.135,.135])taper(1.25,h+2.17,z,.11,.29,oak,18,.096)
+  }
  })
  // Courtyard paving and planter surfaces have their own moonlight shader.
  mesh('cloister',()=>box(0,0,0,54,.18,22,rock,22))

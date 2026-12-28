@@ -73,11 +73,12 @@ with sync_playwright() as pw:
   p.locator('[data-h="'+key+'"]').first.tap(timeout=10000)
  tap('work')
  tap('back')
- assert '42' in p.locator('.money').inner_text()
+ assert not p.locator('.money,.cut-coin,.cut-dust,#mh-wallet img').count()
+ assert p.evaluate('midnightTest.state().coins') == 42
  tap('tab7')
  tap('read')
  tap('back')
- assert '67' in p.locator('.money').inner_text()
+ assert p.evaluate('midnightTest.state().coins') == 67
  assert not p.locator('[data-h=deliver],[data-h=journalroute]').count()
  print('Letter and journal OK')
  assert not errors,errors

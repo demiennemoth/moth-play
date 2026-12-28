@@ -52,7 +52,7 @@
   replace("if(portal||inside){$('action').disabled=true;", "if(portal||inside){$('action').textContent=portal?'Переход':'Дом';$('action').disabled=true;")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=116"><link rel="stylesheet" href="renaissance.css?v=116"><link rel="stylesheet" href="hollow.css?v=116"><script src="reliquary.js?v=116"><\/script><script src="atelier.js?v=116"><\/script><script src="model-cards.js?v=116"><\/script><link rel="stylesheet" href="living.css?v=116"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=116"><\/script><script src="living.js?v=116"><\/script><link rel="stylesheet" href="grimoire.css?v=116"><link rel="stylesheet" href="theatre.css?v=116"><link rel="stylesheet" href="ossuary.css?v=116"><link rel="stylesheet" href="woodcut.css?v=116"><script src="orchard.js?v=116"><\/script><script src="village.js?v=116"><\/script><script src="woodcut.js?v=116"><\/script><script src="demienne.js?v=116"><\/script><script src="hollow.js?v=116"><\/script><script src="estate-models.js?v=116"><\/script><script src="midnight.js?v=116"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=117"><link rel="stylesheet" href="renaissance.css?v=117"><link rel="stylesheet" href="hollow.css?v=117"><script src="reliquary.js?v=117"><\/script><script src="atelier.js?v=117"><\/script><script src="model-cards.js?v=117"><\/script><link rel="stylesheet" href="living.css?v=117"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=117"><\/script><script src="living.js?v=117"><\/script><link rel="stylesheet" href="grimoire.css?v=117"><link rel="stylesheet" href="theatre.css?v=117"><link rel="stylesheet" href="ossuary.css?v=117"><link rel="stylesheet" href="woodcut.css?v=117"><script src="orchard.js?v=117"><\/script><script src="village.js?v=117"><\/script><script src="woodcut.js?v=117"><\/script><script src="demienne.js?v=117"><\/script><script src="hollow.js?v=117"><\/script><script src="estate-models.js?v=117"><\/script><script src="midnight.js?v=117"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -172,15 +172,23 @@
       color=(.22+.78*panes)*(mix(vec3(.016,.047,.061),vec3(.08,.31,.29),patina)+vec3(.43,.11,.057)*exp(-abs(local.y-1.3)*2.));
     }
     if(surface==14||surface==15){
-      float a=abs(N.x)>.6?local.z/3.:local.x/4.;
-      vec2 wall=vec2(a+.5,1.-local.y/(surface==15?3.612:3.234));
-      vec3 paint=texture(town,vec2(surface==15?.503:.003,.003)+clamp(wall,0.,1.)*.494).rgb;
-      color=pow(paint,vec3(2.2))*(.65+.21*N.z);
-      color+=vec3(.68,.27,.055)*smoothstep(.15,.49,paint.r-paint.b);
-    }
-    if(surface==16||surface==17){
-      vec2 uvRoof=vec2(local.x+local.z,local.y)*.26;
-      color=pow(texture(town,vec2(.504)+fract(uvRoof)*.492).rgb,vec3(2.2))*.55;
+      // Local planes stay fixed as the camera and the houses turn.
+      bool side=abs(local.x)>1.999;
+      float wallMip=clamp(log2(max(1.,128.*length(fwidth(local.xy)))),0.,2.);
+      if(!side && local.z>1.49){
+        vec2 wall=vec2(local.x*.25+.5,1.-local.y/(surface==15?3.612:3.234));
+        vec2 uv=vec2(surface==15?.503:.003,.003)+clamp(wall,0.,1.)*.494;
+        vec3 paint=textureLod(town,uv,wallMip).rgb;
+        color=pow(paint,vec3(2.2))*(.65+.21*N.z);
+        color+=vec3(.68,.27,.055)*smoothstep(.15,.49,paint.r-paint.b);
+      }else{
+        vec2 block=vec2(side?local.z:local.x,local.y)*vec2(1.76,4.2);
+        block.x+=.5*mod(floor(block.y),2.);
+        vec2 edge=min(fract(block),1.-fract(block));
+        float stone=smoothstep(.018,.11,min(edge.x*2.,edge.y));
+        vec3 tint=surface==14?vec3(.19,.132,.105):vec3(.135,.15,.208);
+        color=tint*(.51+.39*stone+.21*noise(floor(block)))*(.52+.48*abs(dot(N,L)));
+      }
     }
     if(surface==18){
       if(uColor.r>.06){
@@ -375,7 +383,7 @@
   if(surface==14||surface==15||surface==26){
     tileId=0;st=vec2(local.x+local.z,local.y)*.31;
   }else if(surface==16||surface==17||surface==38){
-    tileId=1;st=vec2(surface==38?local.x:local.x+local.z,-local.y)*.36;
+    tileId=1;st=vec2(surface==38||surface==17?local.x:surface==16?local.z:local.x+local.z,-local.y)*.36;
   }else if(surface==1||surface==18&&uColor.r>.04||surface==30){
     tileId=2;st=vec2(local.x+local.z*.54,local.y+local.z)*.76;
   }else if(surface==3){tileId=3;st*=1.24;}
@@ -445,6 +453,13 @@
       else if(max(color.r,color.b)<.37)color*=.46+1.57*fibre;
     }
     if(tileId==1)color=dye*dye*vec3(.76,.87,1.14)*diffuse*(surface==38?.42+color*7.:vec3(1.));
+    if(surface==16||surface==17){
+      vec2 slate=st*vec2(8.,13.);
+      vec2 blur=min(vec2(.48),fwidth(slate));
+      slate.x+=.5*mod(floor(slate.y),2.);
+      vec2 lip=smoothstep(vec2(.018),vec2(.085)+blur,fract(slate));
+      color*=.64+.34*lip.x*lip.y+.16*noise(floor(slate));
+    }
     if(tileId==2)color*=mix(vec3(1.),.24+2.55*dye,surface==30?.24:.84);
     if(tileId==3)color=mix(color,dye*dye*diffuse,.49);
     if(tileId==4){
