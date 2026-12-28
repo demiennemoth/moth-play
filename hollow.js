@@ -222,7 +222,7 @@ window.Hollow=function(g,m,nav,dialog){
  if(pending[id])return pending[id]
  const a=lookup[id]
  if(a.k)return install(id,model(a.k,a.i))
- pending[id]=fetch('gothic/'+id+'.glb').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>install(id,g.loadGLB(new Uint8Array(b)))).catch(()=>{msg='Ошибка загрузки '+id;delete pending[id];if(active&&pick===id){pick=null;render()}})
+ pending[id]=fetch('gothic/'+id+'.glb?v=120').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>install(id,g.loadGLB(new Uint8Array(b)))).catch(()=>{msg='Ошибка загрузки '+id;delete pending[id];if(active&&pick===id){pick=null;render()}})
  return pending[id]
  }
  // Reuse a single mesh for each finish.

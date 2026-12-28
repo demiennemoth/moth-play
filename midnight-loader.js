@@ -52,7 +52,7 @@
   replace("if(portal||inside){$('action').disabled=true;", "if(portal||inside){$('action').textContent=portal?'Переход':'Дом';$('action').disabled=true;")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=119"><link rel="stylesheet" href="renaissance.css?v=119"><link rel="stylesheet" href="hollow.css?v=119"><script src="reliquary.js?v=119"><\/script><script src="atelier.js?v=119"><\/script><script src="model-cards.js?v=119"><\/script><link rel="stylesheet" href="living.css?v=119"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=119"><\/script><script src="living.js?v=119"><\/script><link rel="stylesheet" href="grimoire.css?v=119"><link rel="stylesheet" href="theatre.css?v=119"><link rel="stylesheet" href="ossuary.css?v=119"><link rel="stylesheet" href="woodcut.css?v=119"><script src="orchard.js?v=119"><\/script><script src="village.js?v=119"><\/script><script src="woodcut.js?v=119"><\/script><script src="demienne.js?v=119"><\/script><script src="hollow.js?v=119"><\/script><script src="estate-models.js?v=119"><\/script><script src="midnight.js?v=119"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=120"><link rel="stylesheet" href="renaissance.css?v=120"><link rel="stylesheet" href="hollow.css?v=120"><script src="reliquary.js?v=120"><\/script><script src="atelier.js?v=120"><\/script><script src="model-cards.js?v=120"><\/script><link rel="stylesheet" href="living.css?v=120"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=120"><\/script><script src="living.js?v=120"><\/script><link rel="stylesheet" href="grimoire.css?v=120"><link rel="stylesheet" href="theatre.css?v=120"><link rel="stylesheet" href="ossuary.css?v=120"><link rel="stylesheet" href="woodcut.css?v=120"><script src="orchard.js?v=120"><\/script><script src="village.js?v=120"><\/script><script src="woodcut.js?v=120"><\/script><script src="demienne.js?v=120"><\/script><script src="hollow.js?v=120"><\/script><script src="estate-models.js?v=120"><\/script><script src="midnight.js?v=120"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -177,17 +177,13 @@
     }
     // Limewash and fired shingles use separate projections. Openings belong to the mesh.
     if(surface==14||surface==15||surface==17){
-      vec2 uv=vec2(abs(local.x)>1.999?local.z:local.x,local.y);
-      vec2 brick=uv*vec2(1.95,5.25);
-      brick.x+=.5*mod(floor(brick.y),2.);
-      vec2 joint=abs(fract(brick)-.5);
-      float crumbled=1.-smoothstep(.26,.65,uv.y*.39+noise(uv*2.7)*.53);
-      float wash=.64+.32*noise(uv*2.7)+.21*noise(uv*27.)+.08*noise(uv*78.);
+      vec3 plane=abs(cross(dFdx(local),dFdy(local)));
+      vec2 uv=vec2(plane.x>plane.z?local.z:local.x,local.y);
+      vec2 stoneUV=uv*vec2(.216,-.216);
+      vec3 rock=texture(ashlar,stoneUV).rgb;
       float stain=smoothstep(.04,1.3,uv.y+.23*noise(uv*4.));
-      color=(surface==14?vec3(.31,.22,.174):vec3(.206,.218,.268))*wash*(.51+.49*stain)*(.58+.32*abs(N.z));
-      float mortar=smoothstep(.38,.49,max(joint.x,joint.y));
-      vec3 fired=mix(vec3(.096,.045,.04),vec3(.24,.119,.078),noise(floor(brick)));
-      color=mix(color,mix(fired,vec3(.048,.038,.045),mortar),crumbled);
+      vec3 tintStone=surface==14?vec3(.69,.51,.39):surface==15?vec3(.48,.52,.65):vec3(.54,.48,.47);
+      color=pow(rock,vec3(1.85))*tintStone*(.56+.44*stain)*(.67+.29*abs(N.z));
       float runoff=noise(uv*vec2(14.,1.7))*.6+noise(uv*5.)*.4;
       color*=1.-.24*smoothstep(.56,.85,runoff);
       color=mix(color,vec3(.035,.076,.058),.67*smoothstep(.49,.81,runoff)*(1.-stain));
@@ -345,9 +341,50 @@
   replace('(-p.y*uSin-z*uCos)/120.,1.);','(-p.y*uSin-z*uCos)/120.,room<0.?1.-.085*z-.036*p.y:1.);')
   replace('uniform float twilight;', 'uniform float twilight;uniform sampler2D town;uniform sampler2D timber;uniform sampler2D meadow;uniform float orbit;')
   replace('let prog,u,ap,an,gm=', 'if(window.Reliquary)Reliquary.tailor(models.Moth);let prog,u,ap,an,gm=')
-  replace('in vec3 rawNormal;', 'in vec3 rawNormal;layout(location=5) in vec3 tint;out vec3 glaze;')
-  replace('vec3 aPos=(joint','glaze=tint;vec3 aPos=(joint')
-  replace('in float light;', 'in float light;in vec3 glaze;')
+  // The seven original JPEG maps are repeated across files for standalone glTF viewers.
+  // Decode each only once per context, even when several garments arrive together.
+  replace('function loadGLB(b64){',`const maps120=new Map();
+  function loadGLB(b64){`)
+  replace('return j.meshes.flatMap(m=>m.primitives.map(p=>({weave:',`
+    function embedded(p){
+      const texture=j.materials[p.material]?.pbrMetallicRoughness?.baseColorTexture;
+      const image=j.images?.[j.textures?.[texture?.index]?.source];
+      if(!image||image.bufferView==null||p.attributes.TEXCOORD_0==null)return {};
+      const v=j.bufferViews[image.bufferView],offset=start+(v.byteOffset||0);
+      return {uv:acc(p.attributes.TEXCOORD_0),sheet:image.name,bytes:b.subarray(offset,offset+v.byteLength)};
+    }
+    return j.meshes.flatMap(m=>m.primitives.map(p=>({...embedded(p),weave:`)
+  replace('function primitive(p){',`function primitive(p){
+    let sheet=null;
+    if(p.bytes){
+      sheet=maps120.get(p.sheet);
+      if(!sheet){
+        sheet={tile:gl.createTexture(),ready:false};
+        maps120.set(p.sheet,sheet);
+        const im=new Image(),url=URL.createObjectURL(new Blob([p.bytes],{type:'image/jpeg'}));
+        im.onload=()=>{
+          URL.revokeObjectURL(url);
+          gl.activeTexture(gl.TEXTURE7);
+          gl.bindTexture(gl.TEXTURE_2D,sheet.tile);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.activeTexture(gl.TEXTURE0);
+          sheet.ready=true;layerKey='';
+        };
+        im.onerror=()=>{URL.revokeObjectURL(url);maps120.delete(p.sheet)};
+        im.src=url;
+      }
+    }`)
+  replace('return {vao,weave:', 'return {vao,sheet,weave:')
+  replace('if(p.idx)buffer(p.idx','if(sheet){buffer(p.uv,gl.ARRAY_BUFFER);gl.enableVertexAttribArray(6);gl.vertexAttribPointer(6,2,gl.FLOAT,false,0,0)}if(p.idx)buffer(p.idx')
+  replace('gl.bindVertexArray(p.vao);',`if(p.sheet?.ready){
+    gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,p.sheet.tile);gl.activeTexture(gl.TEXTURE0);
+    gl.vertexAttrib1f(7,1);
+  }else gl.vertexAttrib1f(7,0);
+  gl.bindVertexArray(p.vao);`)
+  replace('in vec3 rawNormal;', 'in vec3 rawNormal;layout(location=6) in vec2 mapUV;layout(location=7) in float mapped;out vec3 printUV;layout(location=5) in vec3 tint;out vec3 glaze;')
+  replace('vec3 aPos=(joint','printUV=vec3(mapUV,mapped);glaze=tint;vec3 aPos=(joint')
+  replace('in float light;', 'in float light;in vec3 glaze;in vec3 printUV;uniform sampler2D ashlar;uniform sampler2D embeddedMap;')
   replace('if(p.idx)buffer(p.idx', 'if(p.pigment){buffer(p.pigment,gl.ARRAY_BUFFER);gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,3,gl.UNSIGNED_BYTE,true,0,0)}if(p.idx)buffer(p.idx')
   replace('outColor=vec4(pow(max(color',`if(surface==34){outColor=vec4(.009,.007,.013,.78*exp(-dot(local.xz,local.xz)*3.76));return;}if(surface==30){
     vec3 albedo=pow(glaze,vec3(3.35))*.68;
@@ -608,6 +645,7 @@
       if(world.y>.47&&arch<1.46)color+=ray*(color+.027)*vec3(.37,.84,1.5);
     }
   }
+  if(printUV.z>.5)color*=pow(texture(embeddedMap,printUV.xy).rgb*1.19,vec3(1.8));
   outColor=vec4(pow(max(color`)
   replace('function frame(ts){',`if(gl){
    function bindMaterial(slot,name,file){
@@ -628,6 +666,8 @@
     image.src='engraving/'+file;
     gl.activeTexture(gl.TEXTURE0);
    }
+   bindMaterial(6,'ashlar','ashlar.jpg');
+   gl.uniform1i(gl.getUniformLocation(prog,'embeddedMap'),7);
    bindMaterial(0,'town','village.webp');
    bindMaterial(2,'meadow','meadow.jpg');
    bindMaterial(1,'timber','wood.jpg');
@@ -778,7 +818,7 @@ function resize(){let d=Math.min(devicePixelRatio||1,gl&&fitting&&spin?1.15:gl?r
     const url=new URL(location.href);url.searchParams.set('cpu','1')
     location.replace(url.href);return;`)
    replace("fetch('life04/'+(room?'home.json':id+'.glb'))",
-    "(room?window.midnightRoom():fetch('life04/'+id+'.glb'))")
+    "(room?window.midnightRoom():fetch('life04/'+id+'.glb?v=120'))")
   }
   document.open()
   if(bundle){

@@ -13,6 +13,14 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response', lambda r:errors.append(r.url) if r.status>=400 else None)
  p.set_default_timeout(120000)
+ p.add_init_script("""{
+   window.mappedDraws=0
+   const proto=WebGL2RenderingContext.prototype, set=proto.vertexAttrib1f
+   proto.vertexAttrib1f=function(slot,value){
+     if(slot===7 && value===1) mappedDraws++
+     return set.call(this,slot,value)
+   }
+ }""")
  p.goto(os.getenv('HOLLOW_URL','http://localhost:8765/midnight.html'))
  p.wait_for_selector('#living-start')
  print(p.url,p.evaluate('performance.getEntriesByType("resource").map(x=>x.name).filter(n=>n.includes("loader.js"))'),flush=True)
@@ -81,11 +89,13 @@ with sync_playwright() as pw:
  frame('placed')
  tap('[data-quick=dress]')
  p.evaluate('''()=>{for(const id of ['C04','C10','C18','C30'])document.querySelector('[data-id='+id+']').click()}''')
+ p.evaluate('window.mappedDraws=0')
  frame('try')
  p.wait_for_timeout(900)
  frame('outfit')
  p.set_viewport_size(dict(width=390,height=844))
  frame('closet')
+ assert p.evaluate('window.mappedDraws')>0, 'No garment drawn with its embedded map'
  assert p.evaluate('''()=>Array.from(document.querySelectorAll('#rack button')).every(b=>b.scrollHeight<=b.clientHeight+1)''')
  tap('#cancel')
  assert saved()==[chair if q['id']=='chair' else q for q in old]
