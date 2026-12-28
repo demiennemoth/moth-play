@@ -1,5 +1,5 @@
 // Only the game and its own assets participate. Unrelated GitHub Pages routes pass through.
-const cacheName='midnight-stone-120'
+const cacheName='midnight-final-121'
 const base=self.registration.scope
 const shell=['engraving/ashlar.jpg','sounds/knock.mp3','sounds/hinge.mp3','sounds/toll.mp3','engraving/visitor.svg','engraving/livery.webp','engraving/keyplate.webp',...Array.from({length:12},(_,i)=>'engraving/atlas-'+(i+2)+'.webp'),'engraving/damask.webp','engraving/relief.webp','engraving/repousse.webp','reliquary.js','engraving/collection.bin','intaglio.js','engraving/meadow.jpg','orchard.js',...Array.from({length:6},(_,i)=>`engraving/leaf-${i}.webp`),'engraving/wood.jpg','village.js','woodcut.js','woodcut.css','engraving/album.png','engraving/bones.png','engraving/chain.png','engraving/channel.png','engraving/coin.png','engraving/column.png','engraving/dust.png','engraving/east.png','engraving/end.png','engraving/fill.png','engraving/garden.png','engraving/gargoyle.png','engraving/gear.png','engraving/home.png','engraving/journal.png','engraving/key.png','engraving/map.png','engraving/moth.png','engraving/oracle.png','engraving/pendant.png','engraving/phases.png','engraving/rail.png','engraving/rule.png','engraving/se.png','engraving/shop.png','engraving/spire.png','engraving/stone.png','engraving/sw.png','engraving/tip.png','engraving/title.png','engraving/vanitas.png','engraving/web.png','engraving/west.png','engraving/village.webp','midnight.html','index.html','core.bin','life04/room.bin','midnight-loader.js','midnight.css','gothic.css','renaissance.css','hollow.css','living.css','atelier.js','model-cards.js','living.js','hollow.js','estate-models.js','midnight.js','midnight-cover.jpg','renaissance-arch.svg','midnight.webmanifest','icons/N10.webp','life04/home.json','seal.svg','demienne.js','grimoire.css','lace.svg','blackletter.ttf','ossuary.css','ossuary.svg','hollow-night.png','dial.svg','theatre.css','brooch.svg']
 const pathOf=url=>url.split('?')[0].slice(base.length)
@@ -42,6 +42,14 @@ self.addEventListener('message',event=>{
     }
    }
    await Promise.all([load(),load(),load(),load()])
+   // CacheStorage is shared by all projects on this origin. Only retire this game's entries.
+   for(const name of await caches.keys()){
+    if(!/^midnight-[a-z]+-\d+$/.test(name)||Number(name.split('-').pop())>=121)continue
+    const old=await caches.open(name)
+    if(!await old.match(base+'midnight.html'))continue
+    const keys=await old.keys()
+    if(keys.every(r=>r.url.startsWith(base)&&allowed(pathOf(r.url))))await caches.delete(name)
+   }
    send({ready:true})
   }catch{send({error:true})}
  })())

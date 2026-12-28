@@ -15,11 +15,15 @@ window.Intaglio=(()=>{
  wash:['M23 3H41V12H37V22Q60 33 48 55Q32 63 16 55Q4 33 27 22V12H23ZM15 36Q24 31 33 36T49 36L45 52Q32 59 19 52Z','M23 13H41M24 18H39M27 27Q17 32 18 44M29 31Q32 19 36 31M16 42Q28 39 40 43M21 50L41 48'],
  }
  const plates={pet:'moth',care:'moth',wing:'moth',house:'home',collection:'album',case:'shop',book:'journal',quests:'journal',star:'oracle',play:'oracle',help:'journal',settings:'gear',moon:'phases',clock:'gear',leaf:'garden',yard:'garden',camera:'map',tickle:'moth',focus:'moth',top:'map'}
+ const icons=new Map()
  return key=>{
+  if(icons.has(key))return icons.get(key)
   if(!cuts[key])return '<img class="gi-icon etching" width="32" height="32" alt="" src="engraving/'+(plates[key]||key)+'.png">'
   const [face,lines]=cuts[key]
   const hatch=Array.from({length:26},(_,j)=>'M'+(j*4-42)+' 64l42-64').join('')
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#eee9dc" stroke-linejoin="round"><clipPath id="a"><path d="'+face+'"/></clipPath><path d="'+face+'" fill="#312e2b" stroke-width="2.1"/><path clip-path="url(#a)" stroke-width="1.25" opacity=".76" d="'+hatch+'"/><path stroke-width="2.2" d="'+lines+'"/></svg>'
-  return '<img class="gi-icon etching" width="32" height="32" alt="" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">'
+  const icon='<img class="gi-icon etching" width="32" height="32" alt="" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">'
+  icons.set(key,icon)
+  return icon
  }
 })()

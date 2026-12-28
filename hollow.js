@@ -217,12 +217,15 @@ window.Hollow=function(g,m,nav,dialog){
  if(!['chapel','postoffice'].includes(id))for(let p of parts)p.pos=p.pos.map((v,j)=>(v-(j%3===1?lo[1]:(hi[j%3]+lo[j%3])/2))*scale)
  bounds[id]=size.map(v=>v*scale);g.addMesh('hollow-'+id,parts);cache[id]=parts;meshRevision++
  }
+ const retryAt=new Map()
  async function ensure(id){
  if(cache[id])return
  if(pending[id])return pending[id]
+ if(retryAt.get(id)>Date.now())return
+ retryAt.delete(id)
  const a=lookup[id]
  if(a.k)return install(id,model(a.k,a.i))
- pending[id]=fetch('gothic/'+id+'.glb?v=120').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>install(id,g.loadGLB(new Uint8Array(b)))).catch(()=>{msg='Ошибка загрузки '+id;delete pending[id];if(active&&pick===id){pick=null;render()}})
+ pending[id]=fetch('gothic/'+id+'.glb?v=120').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(b=>install(id,g.loadGLB(new Uint8Array(b)))).catch(()=>{retryAt.set(id,Date.now()+10000);msg='Ошибка загрузки '+id;if(active&&pick===id){pick=null;render()}}).finally(()=>{delete pending[id]})
  return pending[id]
  }
  // Reuse a single mesh for each finish.
@@ -921,7 +924,10 @@ window.Hollow=function(g,m,nav,dialog){
   if(tab===7)return b('tab12',archiveMode()?(currentCase()?'Архив пожара':'Письмо без марки · архив'):'Спектакль · Двенадцатая')+b('tab13','Окна приюта · '+litWindows()+'/10')+questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
   if(tab===8)return heading('settings','Настройки')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
-    b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
+    b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+(hasBackup('moth-slot-'+slot)?b('restore','Загрузить слот '+slot):'')+
+    (hasBackup('moth-before-import')?b('recover','Отменить восстановление'):'')+
+    (hasBackup('moth-before-new')?b('beforeNew','Вернуться к прошлой игре'):'')+
+    b('offline',downloading?'Скачивание…':'Скачать для офлайн-игры',downloading)+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
   if(tab===9){
    const [,,,verb]=venue()
    const remaining=lostObjects()
@@ -1003,23 +1009,46 @@ window.Hollow=function(g,m,nav,dialog){
    localStorage.setItem('moth-midnight-v1',JSON.stringify(data));window.restoringHollow=true;location.reload()
   }catch{msg='Копия не подходит или хранилище заполнено';render()}
  }
+ let downloading=false
+ function hasBackup(key){
+  try{return !!localStorage.getItem(key)}catch{return false}
+ }
  async function offline(){
-  if(!('serviceWorker' in navigator)){msg='Офлайн-режим требует HTTPS или localhost';render();return}
+  if(downloading)return
+  if(!('serviceWorker' in navigator)){msg='Офлайн-режим требует HTTPS или localhost';return}
+  downloading=true
+  msg='Загружаем файлы для игры без сети…'
+  let timer,port
+  function report(text,finished=false){
+   clearTimeout(timer)
+   if(finished){downloading=false;port?.close()}
+   else timer=setTimeout(()=>report('Нет ответа. Повторите загрузку.',true),90000)
+   // Other screens use output for the main action. Never overwrite it.
+   if(!active||tab!==8)return
+   msg=text
+   const output=ui.querySelector('output')
+   if(output)output.textContent=text
+   const button=ui.querySelector('[data-h=offline]')
+   if(button&&finished){button.disabled=false;button.textContent='Скачать для офлайн-игры'}
+  }
   try{
-   await navigator.serviceWorker.register('./midnight-worker.js')
-   const reg=await navigator.serviceWorker.ready,channel=new MessageChannel()
-   channel.port1.onmessage=({data})=>{
-    msg=data.ready?'Игра доступна офлайн':data.error?'Не все файлы загрузились. Повторите попытку.':'Загружено '+data.done+' из '+data.total
-    if(active)ui.querySelector('output').textContent=msg
-    if(data.error||data.ready)channel.port1.close()
+   const ready=navigator.serviceWorker.register('./midnight-worker.js').then(()=>navigator.serviceWorker.ready)
+   const reg=await Promise.race([ready,new Promise((_,reject)=>{timer=setTimeout(reject,30000)})])
+   const channel=new MessageChannel()
+   port=channel.port1
+   port.onmessage=({data})=>{
+    if(data.ready)report('Игра доступна офлайн',true)
+    else if(data.error)report('Не все файлы загрузились. Повторите попытку.',true)
+    else report('Загружено '+data.done+' из '+data.total)
    }
+   report('Загружаем файлы для игры без сети…')
    reg.active.postMessage({action:'offline',items:items.map(v=>v.id)},[channel.port2])
-  }catch{msg='Офлайн-режим недоступен';render()}
+  }catch{report('Офлайн-режим недоступен',true)}
  }
  function settings(k){
   const key='moth-slot-'+slot
   try{
-   if(k==='offline'){msg='Загружаем файлы для игры без сети…';offline()}
+   if(k==='offline')offline()
    if(k==='recover'||k==='beforeNew'){let raw=localStorage.getItem(k==='recover'?'moth-before-import':'moth-before-new');if(raw){restore(raw);return true}else msg='Нет резервной копии'}
    if(k==='slot'){if(localStorage.getItem(key)&&!confirm('Заменить копию в слоте '+slot+'?'))return true;localStorage.setItem(key,JSON.stringify(s));msg='Копия записана в слот '+slot}
    if(k==='slots')slot=slot%3+1
@@ -1643,7 +1672,7 @@ window.Hollow=function(g,m,nav,dialog){
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','','','Оракул','','','',''][tab]
  if(frameName&&!edit&&tab!==2&&tab!==1)body='<h2 class="sealname">'+frameName+'</h2>'+body
- ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income',life.chapter>0&&chapter()?destination().label:''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
+ ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income',life.chapter>0&&chapter()?destination().label:''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+(tab===8?'<span aria-hidden="true"></span>':b('tab8',ico('settings')+'<span>Настройки</span>'))+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===14||tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Назад</span>'):'')+toolbar+'</nav>')+body+'</section>'
  teach()
