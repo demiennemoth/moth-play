@@ -155,13 +155,25 @@ window.Orchard={
    for(let j=-1;j<=1;j++){
     const x=j*.77,z=j%2*.24,h=stage*.32
     herbs(x,z,h*.71,12)
+    // Folded leaves project from the stems, with a vein along the midrib.
+    for(let n=0;n<stage+1;n++){
+     const a=j*1.7+n*2.4,reach=h*(.34+.077*n)
+     const leaf=(t,w,lift)=>[x+reach*(t*Math.cos(a)-w*Math.sin(a)),h*(.37+lift),z+reach*(t*Math.sin(a)+w*Math.cos(a))]
+     for(const side of [-1,1])face(28,side<0?sage:moss,leaf(0,0,0),leaf(.42,side*.26,.28),leaf(1,0,.42),leaf(.53,0,.36))
+    }
     if(crop==='shade'){
+     taper(x,h-.039,z,.139*stage,.052,bone,28,.141*stage,12)
+     for(let q=0;q<7;q++){
+      const a=q*.8976+j
+      taper(x+.079*stage*Math.cos(a),h*1.19,z+.079*stage*Math.sin(a),.021*stage,.059*stage,bone,81,.009,6)
+     }
      taper(x,0,z,.12,h,bone,28,.07)
      taper(x,h,z,.14*stage,h*.46,[.42,.09,.055],28,.025)
     }else if(crop==='turnip'){
      taper(x,0,z,.12,h*.43,[.49,.18,.12],28,.112*stage)
      taper(x,h*.43,z,.112*stage,h*.23,bone,28,.04)
     }else{
+     taper(x,h*1.42,z,.1*h,h*.21,[.63,.28,.05],80,.065*h,9)
      taper(x,0,z,.04,h*1.43,sage,28,.03,5)
      for(let k=0;k<6;k++)taper(x+Math.sin(k*1.047)*h*.19,h*1.43,z+Math.cos(k*1.047)*h*.19,.14*h,.24*h,bone,28,.025)
     }
@@ -345,6 +357,10 @@ window.Orchard={
    }
   })
   mesh('raised',()=>{
+   for(let j=0;j<12;j++){
+    const a=2.4*j
+    taper(1.29*Math.sin(a),.251,.97*Math.cos(a),.041+.015*Math.sin(j),.068,rock,60,.014,5)
+   }
    // Deep soil furrows stop short of the mitred oak frame.
    box(0,.01,0,2.98,.22,2.38,oak,60)
    for(let n=-3;n<=3;n++){

@@ -24,7 +24,22 @@ for(const part of shell)for(let i=0;i<part.pos.length;i+=3){
  const [x,y,z]=part.pos.subarray(i,i+3)
  if(z>0&&Math.abs(x)<6)assert(y<.3,'Front rail blocks the player')
 }
-Village((id,p)=>inspect('Village',id,p))
+let models=0,bytes=0,expanded=0
+Village((id,parts)=>{
+ inspect('Village',id,parts)
+ if(!id.startsWith('curio'))return
+ models++
+ assert(parts.some(p=>p.surface===80),id+' mount')
+ assert(parts.some(p=>p.surface>=81&&p.surface<=84),id+' decorative finish')
+ for(const p of parts){
+  assert(p.idx instanceof Uint16Array && p.pos.length/3<65536,id)
+  bytes+=p.pos.byteLength+p.norm.byteLength+p.idx.byteLength
+  expanded+=p.idx.length*24
+ }
+})
+assert.equal(models,30)
+assert(bytes<expanded*.7)
+console.log('Cabinet geometry',{models,bytes,expanded})
 for(const [id] of EstateModels.catalog)inspect('Estate',id,EstateModels.mesh(id))
 const batches=EstateModels.catalog.flatMap(([id])=>EstateModels.mesh(id)).length
 assert(batches<=80, "Furniture batch regression: "+batches)

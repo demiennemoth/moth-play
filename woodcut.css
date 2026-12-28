@@ -506,3 +506,10 @@ body.roaming:has(#hollow.walking .markers[hidden]) #app #stage{bottom:var(--low)
  #hollow.walking .exposure{left:auto;right:6px}
  #hollow.walking .watch summary{min-height:44px;justify-content:center;align-items:center;flex-direction:column}
 }
+#hollow.cabinet .loupe{margin:0 auto;text-align:center;max-width:460px}
+#hollow.cabinet .loupe :is(h2,p){margin:4px 0}
+#hollow.cabinet .loupe h2{color:#ffe0a6;font:20px/1.1 Georgia,serif}
+#hollow.cabinet .loupe button[data-h]{min-height:44px;padding:5px 13px;margin:2px}
+body:has(#hollow.cabinet:not([hidden])) #canvas{touch-action:none;cursor:grab}
+@media(max-height:580px){#hollow.cabinet .loupe p{display:none}#hollow.cabinet .loupe div{display:inline}}
+#hollow.cabinet .loupe button:is([data-h=prevcase],[data-h=turncase]){padding-inline:6px;font-size:clamp(13px,3.8vw,16px)}

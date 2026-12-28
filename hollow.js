@@ -283,7 +283,7 @@ window.Hollow=function(g,m,nav,dialog){
  function relicProp(id,build){
   const groups=new Map()
   function oval(color,x,y,z,w,h,d,tilt=0,light=false){
-   const part=groups.get(color)??{color:[...color,1],surface:light?74:1,pos:[],norm:[]}
+   const part=groups.get(color)??{color:[...color,1],surface:light?74:color===gilt?80:color===ivory?81:color===ruby?82:84,pos:[],norm:[]}
    groups.set(color,part)
    const c=Math.cos(tilt),s=Math.sin(tilt)
    function point(i,j){
@@ -314,6 +314,10 @@ window.Hollow=function(g,m,nav,dialog){
    const a=i*Math.PI/6
    o(fire,.5*Math.sin(a),.51*Math.cos(a),.22,.024,i%3?.06:.1,.025,-a,true)
   }
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4
+   o(ruby,.637*Math.sin(a),.651*Math.cos(a),.104,.041,.045,.026)
+  }
   eye(o,0,.25,.38)
   o(gilt,0,.75,0,.13,.14,.12)
   for(const sign of [-1,1])for(let j=0;j<3;j++)
@@ -327,6 +331,10 @@ window.Hollow=function(g,m,nav,dialog){
    const a=i*Math.PI/4
    o(ivory,-.1+.56*Math.sin(a),1.58+.07*Math.sin(a),.49*Math.cos(a),.087,.092,.09)
   }
+  for(let j=0;j<12;j++){
+   const a=j*Math.PI/6
+   o(ivory,-.1+.6*Math.sin(a),1.032+.06*Math.sin(a),.52*Math.cos(a),.065,.063,.071)
+  }
   eye(o,.72,.22,.23)
  })
  relicProp('seal',o=>{
@@ -335,6 +343,10 @@ window.Hollow=function(g,m,nav,dialog){
   for(const sign of [-1,1]){
    o(ivory,.4*sign,.28,.03,.5,.2,.08,.57*sign)
    o(ivory,.37*sign,-.13,.03,.34,.16,.08,-.45*sign)
+  }
+  for(let j=0;j<12;j++){
+   const a=j*Math.PI/6
+   o(gilt,.303*Math.sin(a),.356*Math.cos(a),.132,.028,.03,.021)
   }
   o(fire,0,.07,.17,.1,.1,.05,0,true)
   o(fire,0,-.045,.17,.055,.12,.04,0,true)
@@ -438,7 +450,7 @@ window.Hollow=function(g,m,nav,dialog){
  'Маска утопленника','Зонт для сухого дождя','Полумесяц на цепи','Весы аптекаря',
  'Шкатулка портнихи','Флакон чёрного шёлка','Воротник из фарфора','Чемодан без хозяина']
  const found=life.curios=Array.isArray(life.curios)?[...new Set(life.curios.filter(i=>Number.isInteger(i)&&i>=0&&i<curios.length))]:[]
- let exhibit=found.length-1,plinthX
+ let exhibit=found.length-1,plinthX,spinCase=0,caseDrag=null
  // Three keepsakes in each of the first six venues, two in the others.
  function lostObjects(){
   const k=place-2,start=k<6?3*k:18+2*(k-6)
@@ -448,7 +460,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(room||!found.length||puzzle)return ''
   const final=found.length===curios.length?'<p>На дне чемодана лежали тридцать бирок. Я узнала свой почерк. В ночь пожара я велела детям подписать вещи, чтобы утром никто не перепутал чужое пальто.</p>':''
   return final+'<small>Находки · '+found.length+'/'+curios.length+' · '+curios[found[exhibit]]+'</small>'+
-   (found.length>1?b('turncase','Следующая находка'):'')
+   b('loupe','Рассмотреть')
  }
  const periods=['ночь','утро','день','вечер']
  const schedule=()=>Math.floor(new Date().getHours()/6)
@@ -896,6 +908,10 @@ window.Hollow=function(g,m,nav,dialog){
     '<small>Будет потрачено · '+label+' × '+cost+'</small>'+story.paths.map(([choice],j)=>b('decide'+(2*i+j),choice)).join(''))+'</article>'
  }
  function menu(b){
+  if(tab===14)return '<article class="loupe">'+b('back','‹ В зал')+
+   '<h2>'+curios[found[exhibit]]+'</h2><p>Проведите по предмету для поворота</p>'+
+   (found.length>1?b('prevcase','‹ Предыдущая')+' '+(exhibit+1)+' / '+found.length+' '+b('turncase','Следующая ›'):'')+
+   '<div>'+b('spinleft','↶ Влево')+b('spinright','Вправо ↷')+'</div></article>'
   const done=Living.progress(h),c=chapter()
   const heading=(name,sub)=>'<div class="folio-title">'+ico(name)+'<strong>'+sub+'</strong></div>'
   if(tab===10)return Demienne.page(leaf,curtain)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
@@ -1146,13 +1162,13 @@ window.Hollow=function(g,m,nav,dialog){
    goal=null
   }
  }
- function street(show,actor,t,focus,w,y,backdrop){
  function cast(show,x,z,y){
   const gl=g.gl
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)
   try{show('Тень',x,z,y)}
   finally{gl.depthMask(true);gl.disable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ZERO)}
  }
+ function street(show,actor,t,focus,w,y,backdrop){
   W=Math.max(4.5,4.97*w/y)/zoom;H=W*y/w
   bearing+=(desired-bearing)*Math.min(1,Math.max(.15,(t-(street.last||0))/100))
   if(Math.abs(desired-bearing)<.001)bearing=desired
@@ -1296,6 +1312,11 @@ window.Hollow=function(g,m,nav,dialog){
  }
  previous=t
  function show(id,x,z,up=0,r=0){if(!cache[id]&&!pending[id])ensure(id);if(cache[id])draw('hollow-'+id,x,z,up,r)}
+ if(tab===14){
+  const id='curio'+found[exhibit],[w,h,d]=bounds[id]
+  focus(Math.max(Math.hypot(w,d),h+.22*d),h,0,0,false,'cabinet')
+  show(id,0,0,0,spinCase);return
+ }
  if(pick&&!edit){if(cache[pick]){focus(Math.max(...bounds[pick]),bounds[pick][1]);show(pick,0,0,0,angle+t/52)}else ensure(pick);return}
  if(here()){street(show,actor,t,focus,w,y,backdrop);return}
  if(insideVenue){
@@ -1352,6 +1373,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(place===8)life.exhibits.forEach((v,j)=>show('C'+String(j+1).padStart(2,'0'),j-4,-3.5))
   const sway=life.light?0:Math.sin(t/570)
   if(!catchAt)for(const [i,x,z] of lostObjects()){
+   if(g.gl?.enable)cast(show,x,z,.023)
    show('curio'+i,x,z,.22+.08*sway,10*sway)
    show('Искра',x,z,2.24+.12*sway)
   }
@@ -1418,6 +1440,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  for(let j=-6;j<=6;j+=2)show('trim',j,4.81)
  for(let a of h.rooms[room]){
+ if(a.up<.25&&layer(a.id)===0&&g.gl?.enable)cast(show,a.x,a.y,.012)
  show(a.id,a.x,a.y,a.up,a.rot)
  if(a.on&&bounds[a.id])show('glow',a.x,a.y,a.up+bounds[a.id][1])
  }
@@ -1488,7 +1511,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(gardenHelp)return gardenStep()
   if(tab===2||tab===4||tab===3||tab===6)return
   if((currentCase()&&[9,-1].includes(tab))||(tab===9&&favorIndex()>=0))return
-  if(!h.lessons||tab===13||tab===12||tab===11||tab===8||edit||pick||tab===10)return
+  if(!h.lessons||tab===14||tab===13||tab===12||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
    if(place===2&&tab===7)return [1,'Письмо хранится у Эдгара. Откройте дверь почты, чтобы забрать его.','postroute']
    if(place===2&&tab===9)return [2,'На конверте почерк Моли. Кто мог написать ей после пожара?','work']
@@ -1615,14 +1638,14 @@ window.Hollow=function(g,m,nav,dialog){
  const roaming=tab===-1
  const icons=['map','house','leaf','wing','shop','case','star','book']
  const toolbar=window.Woodcut?Woodcut.nav(tabs,b,tab):tabs.map((n,j)=>[3,5,6].includes(j)?'':b('tab'+j,ico(icons[j])+'<span>'+n+'</span>',false,j===tab)).join('')
- ui.className=roaming?'walking':tab===3?'speaking':tab===0?'mapping':tab===9?'venue':tab===10?'reading':tab>=7?'folio':tab===6?'counter oracle':tab===4||tab===5?'counter':tab===1?'interior':'garden'
+ ui.className=roaming?'walking':tab===3?'speaking':tab===0?'mapping':tab===14?'venue cabinet':tab===9?'venue':tab===10?'reading':tab>=7?'folio':tab===6?'counter oracle':tab===4||tab===5?'counter':tab===1?'interior':'garden'
  const skyClass=['Дождь','Снег','Ветер','Туман'].indexOf(weather())
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','','','Оракул','','','',''][tab]
  if(frameName&&!edit&&tab!==2&&tab!==1)body='<h2 class="sealname">'+frameName+'</h2>'+body
  ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income',life.chapter>0&&chapter()?destination().label:''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
- '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Назад</span>'):'')+toolbar+'</nav>')+body+'</section>'
+ '<section>'+(tab===14||tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Назад</span>'):'')+toolbar+'</nav>')+body+'</section>'
  teach()
  if(tab===0)ui.querySelector('[data-h="go'+destination().id+'"]')?.classList.add('waypoint')
  const search=ui.querySelector('.seek input')
@@ -1691,6 +1714,15 @@ window.Hollow=function(g,m,nav,dialog){
   found.push(n);exhibit=found.length-1
   msg=curios[n]+' · '+found.length+'/'+curios.length+' · В залах приюта'
   Living.effect(life,'knock');save();render();return
+ }
+ if(k==='loupe'&&tab===1&&found.length){tab=14;spinCase=0;caseDrag=null;msg='';render();return}
+ if(tab===14){
+  if(k==='back'){tab=1;caseDrag=null;render();return}
+  if(k==='spinleft'||k==='spinright'){spinCase+=k==='spinleft'?-30:30;return}
+  if(k==='prevcase'||k==='turncase'){
+   exhibit=(exhibit+found.length+(k==='prevcase'?-1:1))%found.length
+   spinCase=0;render();return
+  }
  }
  if(k==='turncase'&&tab===1&&found.length){exhibit=(exhibit+1)%found.length;render();return}
  if(k==='back'&&tab===13&&windowGuest>=0){action('tab1');return}
@@ -2028,6 +2060,12 @@ window.Hollow=function(g,m,nav,dialog){
  if(!active)return
  e.preventDefault();e.stopImmediatePropagation()
  if(!W||pick)return
+ if(tab===14){
+  if(e.type==='pointerdown'){caseDrag=[e.pointerId,e.clientX,spinCase];canvas.setPointerCapture?.(e.pointerId)}
+  if(e.type==='pointermove'&&caseDrag?.[0]===e.pointerId)spinCase=caseDrag[2]+(e.clientX-caseDrag[1])*.86
+  if(e.type==='pointerup'||e.type==='pointercancel')caseDrag=null
+  return
+ }
  const outdoor=here()&&tab===-1&&!edit
  if(outdoor&&!steer(e))return
  if(edit&&e.type==='pointerdown'){canvas.setPointerCapture?.(e.pointerId)}
@@ -2110,6 +2148,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  // A tap may replace the scene before touchend. Suppress the synthetic click on the newly exposed button.
  canvas.addEventListener('touchend',e=>{if(active&&e.cancelable)e.preventDefault()},{passive:false})
+ canvas.addEventListener('pointercancel',()=>{caseDrag=null})
  for(let type of ['pointerdown','pointermove','pointerup','click'])canvas.addEventListener(type,tap,true)
  setInterval(()=>{if(active){const time=ui.querySelector('time'),bar=ui.querySelector('.gauge i');if(time)time.textContent=clock();if(bar){let v=Math.round(g.values?.energy??100)+'%';bar.style.width=v;ui.querySelector('.vital span').textContent=v}const info=ui.querySelector('.locale small');if(info)info.textContent=clock()+' · '+weather()+' · '+Math.round(g.values?.energy??100)+'% сил'}},15000)
  setInterval(()=>{

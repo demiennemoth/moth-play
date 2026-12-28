@@ -52,7 +52,7 @@
   replace("if(portal||inside){$('action').disabled=true;", "if(portal||inside){$('action').textContent=portal?'Переход':'Дом';$('action').disabled=true;")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=118"><link rel="stylesheet" href="renaissance.css?v=118"><link rel="stylesheet" href="hollow.css?v=118"><script src="reliquary.js?v=118"><\/script><script src="atelier.js?v=118"><\/script><script src="model-cards.js?v=118"><\/script><link rel="stylesheet" href="living.css?v=118"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=118"><\/script><script src="living.js?v=118"><\/script><link rel="stylesheet" href="grimoire.css?v=118"><link rel="stylesheet" href="theatre.css?v=118"><link rel="stylesheet" href="ossuary.css?v=118"><link rel="stylesheet" href="woodcut.css?v=118"><script src="orchard.js?v=118"><\/script><script src="village.js?v=118"><\/script><script src="woodcut.js?v=118"><\/script><script src="demienne.js?v=118"><\/script><script src="hollow.js?v=118"><\/script><script src="estate-models.js?v=118"><\/script><script src="midnight.js?v=118"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=119"><link rel="stylesheet" href="renaissance.css?v=119"><link rel="stylesheet" href="hollow.css?v=119"><script src="reliquary.js?v=119"><\/script><script src="atelier.js?v=119"><\/script><script src="model-cards.js?v=119"><\/script><link rel="stylesheet" href="living.css?v=119"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=119"><\/script><script src="living.js?v=119"><\/script><link rel="stylesheet" href="grimoire.css?v=119"><link rel="stylesheet" href="theatre.css?v=119"><link rel="stylesheet" href="ossuary.css?v=119"><link rel="stylesheet" href="woodcut.css?v=119"><script src="orchard.js?v=119"><\/script><script src="village.js?v=119"><\/script><script src="woodcut.js?v=119"><\/script><script src="demienne.js?v=119"><\/script><script src="hollow.js?v=119"><\/script><script src="estate-models.js?v=119"><\/script><script src="midnight.js?v=119"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -136,8 +136,12 @@
       float radius=length(q-vec2(0.,-1.55));
       if(abs(radius-2.36)<.19)uvRock=vec2(atan(q.x,q.y+1.55)*1.91,(radius-2.36)*.26);
       vec3 rock=texture(town,vec2(.004,.504)+fract(uvRock)*.492).rgb;
+      vec2 stepShadow=vec2(max(abs(q.x-2.25)-1.6,0.),q.y-3.26);
       float wet=smoothstep(.15,.83,noise(p*2.7)+grain);
       color=pow(rock,vec3(2.2))*(.32+.34*wet);
+      color*=1.-.61*exp(-dot(stepShadow,stepShadow)*5.);
+      vec2 reflection=vec2(abs(q.x-2.25)-1.34+.084*sin(p.y*18.),q.y-1.77);
+      color+=vec3(.24,.086,.021)*wet*exp(-reflection.x*reflection.x*12.-reflection.y*reflection.y*.54);
       if(abs(radius-2.36)<.19)color=color*1.62+vec3(.047,.031,.023);
       color*=1.-.76*exp(-dot(q-vec2(0.,-2.),q-vec2(0.,-2.))*1.6);
       color*=1.-.8*exp(-pow(abs(q.y+5.05)*2.,2.))*smoothstep(.75,1.3,abs(q.x));
@@ -174,9 +178,33 @@
     // Limewash and fired shingles use separate projections. Openings belong to the mesh.
     if(surface==14||surface==15||surface==17){
       vec2 uv=vec2(abs(local.x)>1.999?local.z:local.x,local.y);
+      vec2 brick=uv*vec2(1.95,5.25);
+      brick.x+=.5*mod(floor(brick.y),2.);
+      vec2 joint=abs(fract(brick)-.5);
+      float crumbled=1.-smoothstep(.26,.65,uv.y*.39+noise(uv*2.7)*.53);
       float wash=.64+.32*noise(uv*2.7)+.21*noise(uv*27.)+.08*noise(uv*78.);
       float stain=smoothstep(.04,1.3,uv.y+.23*noise(uv*4.));
       color=(surface==14?vec3(.31,.22,.174):vec3(.206,.218,.268))*wash*(.51+.49*stain)*(.58+.32*abs(N.z));
+      float mortar=smoothstep(.38,.49,max(joint.x,joint.y));
+      vec3 fired=mix(vec3(.096,.045,.04),vec3(.24,.119,.078),noise(floor(brick)));
+      color=mix(color,mix(fired,vec3(.048,.038,.045),mortar),crumbled);
+      float runoff=noise(uv*vec2(14.,1.7))*.6+noise(uv*5.)*.4;
+      color*=1.-.24*smoothstep(.56,.85,runoff);
+      color=mix(color,vec3(.035,.076,.058),.67*smoothstep(.49,.81,runoff)*(1.-stain));
+      if(local.z>1.49){
+        vec2 sill=vec2(abs(local.x)-1.34,local.y-(surface==14?.96:1.93));
+        color+=vec3(.28,.11,.022)*exp(-dot(sill,sill)*5.);
+        float crack=abs(local.x+.44+.036*sin(uv.y*13.)+.093*noise(uv*12.));
+        color*=1.-.53*(1.-smoothstep(.002,.012+fwidth(crack),crack))*smoothstep(2.42,3.8,uv.y);
+      }
+    }
+    if(surface==85){
+      vec2 glass=vec2(abs(local.x)>2.?local.z:local.x,local.y);
+      vec2 leaded=abs(fract(vec2(glass.x*4.+glass.y*3.,glass.x*4.-glass.y*3.))-.5);
+      float bars=smoothstep(.35,.49,max(leaded.x,leaded.y));
+      float vapor=noise(glass*13.);
+      color=mix(vec3(.43,.088,.024),vec3(1.64,.85,.23),.29+.48*vapor+.19*sin(glass.y*4.))*(1.-.53*bars);
+      color+=vec3(.09,.13,.21)*smoothstep(.78,.93,noise(glass*vec2(9.,2.)));
     }
     if(surface==18){
       if(uColor.r>.06){
@@ -289,6 +317,7 @@
     if(surface==24||surface==25){
      float clod=noise(local.xz*21.)*.72+noise(local.xz*47.)*.28;
      color=(surface==24?vec3(.165,.083,.045):vec3(.045,.037,.035))*(.36+clod);
+     color*=.81+.27*smoothstep(.03,.32,abs(fract(local.z*3.48)-.5));
      if(surface==25)color+=vec3(.11,.18,.26)*smoothstep(.61,.79,clod);
     }
     if(surface==20)color=vec3(.018,.059,.054)*(.11+.4*facing+.9*noise(local.xz*24.));
@@ -357,6 +386,15 @@
     float scallop=abs(fract(loom.y+.085*cos(loom.x*6.283))-.5);
     vec2 unit=abs(fract(loom*vec2(1.5,1.))-.5);
     float kind=mod(weave,4.);
+    float hem=abs(fract(loom.y*.8+weave*.193)-.5);
+    float thread=1.-smoothstep(.009,.02+fwidth(hem),abs(hem-.39));
+    float stitch=smoothstep(.38,.62,sin(loom.x*57.+weave)*.5+.5);
+    color+=vec3(.21,.117,.039)*thread*(.48+.52*stitch);
+    color*=.85+.22*noise(vec2(loom.x*43.,loom.y*4.+weave));
+    vec2 rosette=fract(loom*vec2(1.5,2.)+weave*.31)-.5;
+    float petal=abs(length(rosette)-.22-.065*cos((3.+mod(weave,6.))*atan(rosette.y,rosette.x)));
+    float filigree=(1.-smoothstep(.009,.025+fwidth(petal),petal))*(1.-smoothstep(.1,.32,fwidth(petal)));
+    color+=filigree*mix(vec3(.19,.084,.026),vec3(.12,.154,.18),mod(weave,2.));
     float pattern=kind<1.?scallop:kind<2.?abs(unit.x+unit.y-.31):kind<3.?abs(unit.x-.156):abs(length(unit*vec2(1.,.72))-.185);
     float seam=(1.-smoothstep(.013,.029+fwidth(pattern),pattern))*(1.-smoothstep(.06,.22,fwidth(pattern)));
     color=color*(.52+silk*1.14)+seam*vec3(.32,.204,.098)+vec3(.056,.067,.088)*rim;
@@ -364,7 +402,9 @@
   if(surface==26){
     tileId=0;st=vec2(local.x+local.z,local.y)*.31;
   }else if(surface==1||surface==18&&uColor.r>.04||surface==30){
-    tileId=2;st=vec2(local.x+local.z*.54,local.y+local.z)*.76;
+    tileId=2;
+    // Planar projection also covers models without authored UVs, including G07.
+    st*=vec2(.73,.92);st.y+=.018*sin(st.x*9.+noise(st*3.)*2.);
   }else if(surface==3){tileId=3;st*=1.24;}
   else if(surface==35){tileId=4;st=vec2(atan(local.z,local.x)*.63661977,local.y+length(local.xz)*.4);}
   else if(surface==11){tileId=5;st=world.xz*.19;}
@@ -394,6 +434,40 @@
    vec2 border=abs(fract(courses)-.5);
    color=(color+.024)*(.97-.56*smoothstep(.39,.5,max(border.x,border.y)));
   }
+  if(surface==80||surface==81||surface==82||surface==83||surface==84||surface==86){
+    // Antique brass, crazed porcelain, sealing wax, green enamel, violet velvet, bark.
+    vec2 uv=st*1.72;
+    float grainFine=noise(uv*91.),blotch=noise(uv*4.8);
+    float lightness=.23+.68*max(0.,dot(N,normalize(vec3(-.57,.69,.48))))+.14*abs(N.z);
+    lightness*=.79+.21*smoothstep(0.,.42,local.y);
+    float gleam=max(0.,dot(N,normalize(vec3(-.4,.61,.68))));
+    float edge=pow(1.-abs(dot(N,normalize(vec3(0.,.39,.92)))),3.);
+    vec3 base=uColor.rgb;
+    if(surface==80){
+      float verdigris=smoothstep(.59,.86,.74*blotch+.26*noise(uv*16.));
+      color=mix(base,vec3(.044,.17,.137),verdigris)*lightness*(.72+.18*grainFine);
+      color+=vec3(1.,.75,.39)*(.69*pow(gleam,19.)+.21*edge);
+    }else if(surface==81){
+      vec2 v=uv*5.+.11*noise(uv*21.);
+      float line=abs(noise(v)-.52);
+      float craze=(1.-smoothstep(.005,.023+fwidth(line),line))*(1.-smoothstep(.1,.33,fwidth(line)));
+      color=base*lightness*(1.04-.21*craze-.13*blotch)+vec3(.47,.52,.62)*pow(gleam,36.);
+    }else if(surface==82||surface==83){
+      float swirl=sin(uv.y*21.+blotch*7.);
+      color=base*(lightness+.084*swirl+.12*grainFine)+vec3(.69,.78,.85)*pow(gleam,surface==83?43.:16.)*(surface==83?.78:.27);
+      color+=edge*base*.76;
+    }else if(surface==84){
+      float nap=noise(vec2(uv.x*94.,uv.y*14.));
+      color=base*(.6+.62*nap)*lightness+vec3(.097,.058,.116)*edge;
+    }else{
+      float furrow=noise(vec2(atan(local.z,local.x)*18.,local.y*1.65));
+      color=base*(.38+.96*furrow)*lightness+vec3(.021,.036,.022)*blotch;
+    }
+  }
+  if(surface==87){
+    float gleam=pow(max(0.,dot(N,normalize(vec3(-.14,.28,.96)))),48.);
+    color=vec3(.014,.007,.023)+vec3(.075,.12,.16)*gleam;
+  }
   if(surface==4||surface==5||surface==6||surface==10){
    vec2 cut=vec2(local.x+local.z*.54,local.y-local.z*.76);
    float fleck=noise(cut*61.)-.5;
@@ -409,6 +483,9 @@
   if(surface==71)color=mix(vec3(.96,1.3,1.6),vec3(.065,.38,.53),smoothstep(.03,.21,abs(local.x)));
   if(surface==60){
     float soil=.31+.44*noise(local.xz*4.)+.43*noise(local.xz*32.);
+    vec2 grit=fract(local.xz*vec2(16.,21.))-.5;
+    float pebble=(1.-smoothstep(.07,.22,length(grit)))*step(.76,noise(floor(local.xz*vec2(16.,21.))));
+    soil+=.33*pebble;
     color=vec3(.118,.067,.042)*soil*(.37+.66*smoothstep(.22,.31,local.y));
   }
   if(surface==56){tileId=0;st=vec2(local.x+local.z,-local.y)*.43;}
@@ -457,6 +534,39 @@
     if(tileId==7)color*=.19+1.89*fibre;
     if(tileId==8)color=color*(.45+1.89*fibre)+dye*dye*diffuse*.39;
     color=color*(1.+relief)+lustre*(tileId==3?.29:.054);
+  }
+  if(surface==1&&room>=0.){
+    float carving=abs(fract(st.y*7.+.15*sin(12.*st.x))-.5);
+    color*=.88+.12*smoothstep(.0,.072+fwidth(carving),carving);
+    color*=.68+.32*smoothstep(.01,.29,local.y);
+  }
+  if(surface==2||surface==36||surface==84){
+    vec2 v=st*vec2(6.,4.);
+    float piping=abs(fract(v.y+.11*cos(v.x*6.283))-.5);
+    color+=vec3(.103,.061,.022)*(1.-smoothstep(.009,.041+fwidth(piping),piping))*(1.-smoothstep(.13,.5,fwidth(piping)));
+  }
+  if(surface==12||surface==75){
+    vec2 v=vec2(local.x*1.22,local.y*1.45);
+    v.x+=.5*mod(floor(v.y),2.);
+    vec2 leaf=abs(fract(v)-.5);
+    float sprig=abs(length((leaf-vec2(.127,.12))*vec2(1.,.69))-.106);
+    color+=vec3(.055,.029,.012)*(1.-smoothstep(.009,.03+fwidth(sprig),sprig))*smoothstep(.58,1.08,world.y);
+  }
+  if(surface==11){
+    float wax=pow(max(0.,dot(N,normalize(vec3(.11,.98,.18)))),16.);
+    color+=wax*vec3(.047,.024,.014)*noise(st*vec2(4.,47.));
+  }
+  if(surface==28||surface==55){
+    vec2 vein=vec2(local.x+.46*local.z,local.y);
+    float ribs=abs(fract((vein.y-abs(vein.x)*.46)*15.)-.5);
+    float fade=1.-smoothstep(.1,.38,fwidth(ribs));
+    color*=.74+.32*smoothstep(.0,.62,local.y)+.11*noise(vein*49.);
+    color+=vec3(.036,.056,.019)*fade*(1.-smoothstep(.02,.13,ribs));
+  }
+  if(surface==7||surface==31||surface==37){
+    float down=noise(vec2(local.x*141.+sin(local.y*14.),local.y*26.+local.z*15.));
+    color*=.86+.25*down;
+    color+=vec3(.053,.056,.076)*rim*down;
   }
   if(room>0.&&world.y<.001&&surface!=1)color*=.12;
   if(room>0.&&world.y<.14&&surface==2){
@@ -541,9 +651,13 @@
         gl.uniform2f(u.uHalf,size,height);gl.uniform2f(u.uCenter,x,z);
         gl.uniform1f(u.uSin,.39);gl.uniform1f(u.uCos,.921);gl.uniform1f(u.room,-1);return
       }
-      const hy=Math.max(size,size*c.height/c.width)*.84;
+      if(rotation==='cabinet'){
+        gl.uniform1f(u.uSin,.27);gl.uniform1f(u.uCos,.963);
+        gl.uniform2f(u.uCenter,0,height*.482);
+      }
+      const hy=Math.max(size,size*c.height/c.width)*(rotation==='cabinet'?.68:.84);
       gl.uniform2f(u.uHalf,hy*c.width/c.height,hy);
-      gl.uniform2f(u.uCenter,0,height*.48);
+      if(rotation!=='cabinet')gl.uniform2f(u.uCenter,0,height*.48);
     },(stamp,paint)=>{
       if(touchGPU||c.width*c.height>2500000||!allocateLayers()){paint();return}
       if(layerKey!==stamp){

@@ -1,11 +1,19 @@
 // Local vertices, Y up. Parts of one material share a draw call.
 window.Village = function(install) {
- let parts
+ let parts,indexed
+ function batch(s,c){
+  return parts[s+'/'+c]??={surface:s,color:[...c,1],pos:[],norm:[],idx:indexed?[]:null}
+ }
  function face(s,c,a,b,d,e){
-  const key=s+'/'+c, part=parts[key]??={surface:s,color:[...c,1],pos:[],norm:[]}
+  const part=batch(s,c)
   const [x,y,z]=b.map((v,i)=>v-a[i]),[u,v,w]=d.map((q,i)=>q-a[i])
   const n=[y*w-z*v,z*u-x*w,x*v-y*u],len=Math.hypot(...n)||1
-  for(const p of e?[a,b,d,a,d,e]:[a,b,d]){part.pos.push(...p);part.norm.push(...n.map(t=>t/len))}
+  if(indexed){
+   const j=part.pos.length/3
+   part.idx.push(j,j+1,j+2)
+   if(e)part.idx.push(j,j+2,j+3)
+  }
+  for(const p of e?(indexed?[a,b,d,e]:[a,b,d,a,d,e]):[a,b,d]){part.pos.push(...p);part.norm.push(...n.map(t=>t/len))}
  }
  const iron=[.022,.021,.028],oak=[.087,.049,.036],rock=[.135,.145,.179],light=[1,.39,.058]
  function box(x,y,z,w,h,d,c=iron,s=18){
@@ -20,9 +28,9 @@ window.Village = function(install) {
   }
  }
  function mesh(id,f){
-  parts={};f()
+  parts={};indexed=id.startsWith('curio');f()
   const array=Object.values(parts)
-  for(const p of array){p.pos=new Float32Array(p.pos);p.norm=new Float32Array(p.norm)}
+  for(const p of array){p.pos=new Float32Array(p.pos);p.norm=new Float32Array(p.norm);if(p.idx)p.idx=new Uint16Array(p.idx)}
   if(id==='gaslight')for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v:v*.84)
   if(['inn','chapel','postoffice'].includes(id))for(let part of array)part.pos=part.pos.map((v,i)=>i%3===1?v*.84:v)
   if(id==='seat'||id==='viaduct')for(let part of array)part.pos=part.pos.map((v,i)=>id==='seat'?v*.85:i%3===1?v*.43:v)
@@ -48,39 +56,75 @@ window.Village = function(install) {
  }
  mesh('rose',()=>rose(.95,0,.95))
  // Scalloped mourning veil; the front of the porcelain mask faces +Z.
+ const gilt=[.82,.47,.14]
  mesh('mourner',()=>{
-  const black=[.009,.012,.019],bone=[.74,.71,.61]
+  const black=[.026,.018,.046],bone=[.74,.71,.61]
   const fold=(i,r,y)=>[Math.cos(i*Math.PI/12)*r,y,Math.sin(i*Math.PI/12)*r]
   for(let i=0;i<24;i++){
    const hem=j=>fold(j,j%2?.54:.69,j%2?.17:0)
-   face(4,black,hem(i),fold(i,.34,1.64),fold(i+1,.34,1.64),hem(i+1))
+   face(84,black,hem(i),fold(i,.34,1.64),fold(i+1,.34,1.64),hem(i+1))
   }
-  taper(0,1.54,0,.49,.79,black,4,.34,16)
-  taper(0,2.33,0,.34,.21,black,4,.06,16)
-  taper(0,1.62,.37,.075,.36,bone,4,.25,12)
-  taper(0,1.98,.37,.25,.25,bone,4,.11,12)
+  taper(0,1.54,0,.49,.79,black,84,.34,16)
+  taper(0,2.33,0,.34,.21,black,84,.06,16)
+  taper(0,1.62,.37,.075,.36,bone,81,.25,20)
+  taper(0,1.98,.37,.25,.25,bone,81,.11,20)
+  // Two tiers of pleats and a pearl mourning veil.
+  for(let i=0;i<24;i++){
+   const k=i*Math.PI/12
+   taper(.5*Math.cos(k),.26+.065*Math.cos(4*k),.5*Math.sin(k),.141,1.12,black,84,.036,7)
+   taper(.4*Math.cos(k),1.39+.08*Math.cos(2*k),.4*Math.sin(k),.045,.085,gilt,80,.031,7)
+   if(i<13)taper(.43*Math.cos(k),1.66+.48*Math.sin(k),.39+.21*Math.sin(k),.041,.083,bone,81,.025,7)
+  }
   for(const x of [-.11,.11]){
+   box(x,2.053,.575,.17,.025,.048,gilt,80)
+   taper(x,1.71,.576,.018,.17,gilt,80,.031,7)
+   taper(x,1.63,.576,.043,.1,[.42,.012,.024],82)
    box(x,1.955,.591,.15,.077,.055,black,4)
    box(x,1.98,.625,.034,.036,.014,light,19)
    box(x,1.84,.555,.025,.13,.025,black,4)
-   taper(x*3,1.03,.22,.11,.5,black,4,.14)
+   taper(x*3,1.03,.22,.11,.5,black,84,.14)
    taper(x*3,.83,.22,.035,.23,bone,4,.07)
   }
  })
  // The three keepsakes share a stepped plinth and spun brass mounts.
- const gilt=[.82,.47,.14]
+
  // Lost property. Each tiny automaton has its own silhouette and brass foot.
  const ivory=[.87,.72,.49],wine=[.53,.022,.052],jade=[.035,.39,.39],ink=[.048,.024,.083]
- function spindle(y,h,r,t,c,x=0,z=0){taper(x,y,z,r,h,c,4,t,14)}
- function slab(x,y,w,h,c,d=.24,z=0){box(x,y,z,w,h,d,c,4)}
+ // The same finishes are used for cabinet pieces, seals and instruments.
+ const finish=c=>c===gilt?80:c===ivory?81:c===wine?82:c===jade?83:84
+ function spindle(y,h,r,t,c,x=0,z=0){
+  const m=finish(c),n=20
+  taper(x,y,z,r,h,c,m,t,n)
+  const pt=(i,d,k)=>[x+d*Math.cos(i*2*Math.PI/n),k,z+d*Math.sin(i*2*Math.PI/n)]
+  for(let i=0;i<n;i++){
+   if(t)face(m,c,[x,y+h,z],pt(i+1,t,y+h),pt(i,t,y+h))
+   if(r)face(m,c,[x,y,z],pt(i,r,y),pt(i+1,r,y))
+  }
+ }
+ function slab(x,y,w,h,c,d=.24,z=0){box(x,y,z,w,h,d,c,finish(c))}
  function ring(x,y,r,z=0,c=gilt){
-  const pt=(i,d)=>[x+d*Math.cos(i*Math.PI/12),y+d*Math.sin(i*Math.PI/12),z]
-  for(let i=0;i<24;i++)face(4,c,pt(i,r),pt(i+1,r),pt(i+1,r*.73),pt(i,r*.73))
+  // One shared vertex per longitude and latitude. Wrap both seams.
+  const part=batch(finish(c),c),start=part.pos.length/3
+  const at=(i,j)=>start+(i%28)*8+j%8
+  for(let i=0;i<28;i++)for(let j=0;j<8;j++){
+   const a=i*Math.PI/14,b=j*Math.PI/4,d=r*(.86+.14*Math.cos(b))
+   part.pos.push(x+d*Math.cos(a),y+d*Math.sin(a),z+.14*r*Math.sin(b))
+   part.norm.push(Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b))
+   part.idx.push(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j),at(i+1,j+1),at(i,j+1))
+  }
  }
  function gem(x,y,r,c,z=0){
   spindle(y-r,r,.006,r,c,x,z);spindle(y,r,r,0,c,x,z)
  }
  function eye(x,y,r,z=.24){
+  // A convex iris sits inside the bezel, including on the rear view.
+  for(let i=0;i<24;i++){
+   const a=j=>[x+.78*r*Math.cos(j*Math.PI/12),y+.78*r*Math.sin(j*Math.PI/12),z-.007]
+   const back=j=>[x+.71*r*Math.cos(j*Math.PI/12),y+.71*r*Math.sin(j*Math.PI/12),Math.max(-.04,z-.265)]
+   face(80,gilt,a(i+1),a(i),back(i),back(i+1))
+   face(87,ink,a(i),a(i+1),[x,y,z+.035])
+   face(80,gilt,back(i+1),back(i),[x,y,Math.max(-.04,z-.265)])
+  }
   ring(x,y,r,z,ivory);ring(x,y,r*.74,z+.01,jade)
   box(x,y-r*.35,z+.04,.07,r*.76,.05,light,19)
  }
@@ -88,33 +132,33 @@ window.Village = function(install) {
   for(let j=0;j<n;j++)spindle(y,.28,.09,0,c,(j-(n-1)/2)*.19)
  }
  function feet(){for(const x of [-.31,.31])slab(x,.14,.12,.48,gilt)}
- function cup(y,c){spindle(y,.49,.24,.55,c);spindle(y+.49,.055,.56,.56,gilt);ring(.5,y+.29,.23)}
+ function cup(y,c){spindle(y,.49,.24,.55,c);spindle(y+.49,.055,.56,.56,gilt);spindle(y+.55,.009,.49,.49,ink);ring(.45,y+.29,.23)}
  function jar(y,c){spindle(y,.49,.37,.52,c);spindle(y+.49,.32,.52,.15,c);spindle(y+.81,.25,.15,.15,gilt)}
  const curios=[
   ()=>{feet();slab(0,.51,1.14,.81,ivory);envelope(0,.91,.15,1);teeth(1.32,5,gilt)},
   ()=>{spindle(.13,.25,.5,.26,wine);spindle(.38,.93,.24,.1,ivory);gem(0,1.45,.24,wine);eye(0,.63,.17)},
   ()=>{slab(0,.13,.14,1,gilt);ring(0,1.23,.43);eye(0,1.23,.24);for(const y of [.23,.47])slab(.18,y,.3,.11,gilt)},
   ()=>{cup(.18,ivory);eye(0,.49,.21,.51);teeth(.73,5,wine)},
-  ()=>{jar(.18,jade);ring(.56,.64,.34);spindle(.69,.58,.21,.1,ivory,-.54);gem(0,1.4,.15,wine)},
+  ()=>{jar(.18,jade);ring(.496,.64,.34);spindle(.53,.26,.16,.22,ivory,-.42);spindle(.72,.55,.21,.1,ivory,-.54);spindle(1.26,.051,.13,.13,gilt,-.54);gem(0,1.4,.15,wine)},
   ()=>{for(let i=0;i<3;i++)slab(0,.2+i*.34,1.2-i*.17,.3,i===1?ivory:wine,.73);teeth(1.2,4,ivory)},
   ()=>{for(const y of [.18,1.46])slab(0,y,1,.12,gilt);spindle(.3,.58,.4,.06,jade);spindle(.88,.58,.06,.4,ivory)},
   ()=>{feet();ring(0,.95,.64);eye(0,.95,.45);for(const x of [-.49,.49])gem(x,1.51,.19,wine)},
   ()=>{slab(0,.18,.16,1.27,ivory);spindle(.32,.54,.52,.24,wine);ring(0,1.21,.38);gem(0,1.21,.22,gilt)},
   ()=>{feet();slab(0,.53,.9,.82,ivory);for(const x of [-.2,.2])eye(x,1,.17);teeth(.42,3,wine);teeth(1.35,4,gilt)},
-  ()=>{spindle(.18,.83,.62,.18,ink);gem(0,1.26,.39,ivory);eye(0,1.25,.25,.35);for(const x of [-.46,.46])ring(x,.9,.22)},
+  ()=>{spindle(.18,.83,.62,.18,ink);gem(0,1.26,.39,ivory);eye(0,1.25,.25,.40);for(const x of [-.46,.46])ring(x,.9,.22)},
   ()=>{slab(0,.22,.85,1.34,wine,.45);slab(0,.29,.7,1.17,ink,.05,.25);ring(0,1.06,.31,.3);gem(0,.58,.17,ivory,.34)},
   ()=>{slab(0,.16,.12,1.18,gilt);for(const s of [-1,1])for(const i of [0,1])ring(s*(.29+i*.1),.59+i*.63,.29+i*.1,0,i?jade:wine);eye(0,.98,.18)},
   ()=>{spindle(.17,1.07,.33,.06,ink);ring(0,1.27,.47);eye(0,1.27,.36);for(const x of [-.45,.45])slab(x,.21,.09,.65,wine)},
   ()=>{jar(.15,ivory);teeth(1.21,3,gilt);for(const x of [-.23,.23])gem(x,.64,.14,jade,.48)},
-  ()=>{spindle(.15,.83,.25,.1,ivory);spindle(.95,.5,.74,.1,wine);for(const x of [-.31,0,.31])eye(x,1.06,.12,.54)},
+  ()=>{spindle(.15,.83,.25,.1,ivory);spindle(.95,.5,.74,.1,wine);for(const x of [-.31,0,.31])eye(x,1.06,.12,x?.55:.625)},
   ()=>{cup(.2,jade);for(let i=0;i<8;i++)gem(.36*Math.cos(i*.785),1.24+.36*Math.sin(i*.785),.19,wine);eye(0,1.24,.24)},
   ()=>{spindle(.18,.43,.32,.57,ink);for(const x of [-.36,0,.36]){spindle(.61,.78,.13,0,jade,x);gem(x,1.36,.18,ivory)}},
   ()=>{spindle(.15,.67,.29,.12,gilt);ring(0,1.04,.68);ring(0,1.04,.48,0,jade);gem(0,1.04,.28,wine)},
   ()=>{feet();slab(0,.54,1.24,.77,ink);for(let k=-2;k<=2;k++)slab(k*.22,.59,.16,.42,ivory,.08,.15);ring(0,1.38,.33)},
   ()=>{jar(.18,wine);for(const x of [-.52,.52])ring(x,.98,.24);teeth(1.24,3,ivory);eye(0,.71,.22,.53)},
-  ()=>{slab(0,.19,1.44,.14,ink,.81);spindle(.33,.86,.43,.57,ink);spindle(.38,.21,.49,.49,wine);eye(0,.87,.23,.5)},
+  ()=>{slab(0,.19,1.44,.14,ink,.81);spindle(.33,.86,.43,.57,ink);spindle(.38,.21,.49,.49,wine);eye(0,.87,.23,.56)},
   ()=>{feet();slab(0,.59,1.3,.51,wine);for(const x of [-.36,.36])ring(x,1.14,.36,0,ivory);teeth(.96,3,gilt)},
-  ()=>{spindle(.16,.27,.54,.22,gilt);slab(0,.42,.13,.86,gilt);spindle(1.17,.54,.8,0,wine);for(const x of [-.49,0,.49])gem(x,1.05,.14,ivory)},
+  ()=>{spindle(.16,.27,.54,.22,gilt);slab(0,.42,.13,.86,gilt);spindle(1.17,.54,.8,0,wine);spindle(1.13,.052,.804,.8,gilt);for(const x of [-.49,0,.49])gem(x,1.05,.14,ivory)},
   ()=>{ring(0,.84,.68,0,jade);ring(-.12,.91,.46);gem(.42,1.31,.22,ivory);teeth(.16,3,gilt)},
   ()=>{slab(0,.19,.1,1.39,gilt);for(const x of [-.38,.38]){gem(x,.92,.32,jade);ring(x,.92,.4)}gem(0,1.54,.19,wine)},
   ()=>{feet();slab(0,.45,1.25,.57,ivory);spindle(1.02,.52,.63,.18,jade);eye(0,.74,.23);gem(0,1.58,.12,gilt)},
@@ -123,7 +167,54 @@ window.Village = function(install) {
   ()=>{feet();slab(0,.49,1.36,.83,jade,.62);slab(0,1.32,1.47,.12,gilt,.68);ring(0,1.53,.24);eye(0,.91,.32,.35)}
  ]
  curios.forEach((build,i)=>mesh('curio'+i,()=>{
-  spindle(0,.13,.62,.54,ink);spindle(.13,.05,.56,.56,gilt);build()
+  // Turned pedestal, milled rim and a different arrangement of stones on each piece.
+  spindle(0,.07,.63,.63,ink);spindle(.07,.025,.64,.64,gilt)
+  spindle(.095,.055,.61,.53,ink);spindle(.15,.03,.55,.55,gilt);build()
+  function studs(n,w,y,z,c=gilt){
+   for(let j=0;j<n;j++){
+    const x=w*((j+.5)/n-.5)
+    gem(x,y,.038,c,[3,10,17,20,28].includes(i)?Math.sqrt(Math.max(.02,z*z-x*x))-.033:z)
+   }
+  }
+  function finial(y,x=0,z=0){spindle(y,.13,.075,.035,gilt,x,z);gem(x,y+.175,.07,wine,z)}
+  function wire(x0,y0,x1,y1,w=.036,z=0){
+   const len=Math.hypot(x1-x0,y1-y0),dx=(y0-y1)/len,dY=(x1-x0)/len
+   const pt=(x,y,j)=>[x+w*dx*Math.cos(j*Math.PI/4),y+w*dY*Math.cos(j*Math.PI/4),z+w*Math.sin(j*Math.PI/4)]
+   for(let j=0;j<8;j++)face(80,gilt,pt(x0,y0,j),pt(x1,y1,j),pt(x1,y1,j+1),pt(x0,y0,j+1))
+  }
+  function pair(fn){for(const sign of [-1,1])fn(sign)}
+  switch(i){
+   case 0: pair(s=>slab(s*.52,.57,.047,.69,gilt,.045,.13));studs(5,.76,.59,.14);break
+   case 1: spindle(.35,.07,.3,.3,gilt);ring(0,1.43,.2,.11);break
+   case 2: slab(0,1.19,.76,.072,gilt,.068);pair(s=>ring(s*.36,1.46,.17));slab(0,.53,.27,.08,ivory);break
+   case 3: spindle(.18,.065,.66,.54,jade);studs(7,.71,.64,.54);break
+   case 4: slab(0,.52,.09,.19,gilt,.54,.24);spindle(.9,.06,.33,.31,gilt);ring(0,.61,.23,.49);gem(0,.61,.14,wine,.51);break
+   case 5: slab(0,.15,.57,.07,gilt,.55);for(let n=0;n<3;n++)studs(6,1-n*.16,.35+n*.34,.375,n===1?wine:ivory);break
+   case 6: pair(s=>{spindle(.28,1.22,.043,.043,gilt,s*.45);finial(1.58,s*.45)});spindle(.84,.09,.116,.116,gilt);break
+   case 7: slab(0,.91,1.12,.08,gilt,.12);pair(s=>wire(.47*s,1.31,.49*s,1.5));for(let j=0;j<12;j++)gem(.54*Math.cos(j*Math.PI/6),.95+.54*Math.sin(j*Math.PI/6),.047,ivory,.093);break
+   case 8: slab(0,1.14,.42,.09,gilt);spindle(.29,.06,.57,.57,gilt);gem(0,.21,.115,ivory);finial(1.56);break
+   case 9: gem(0,.78,.08,ink,.15);studs(6,.78,.59,.135);break
+   case 10: slab(0,.868,.79,.063,gilt,.09);pair(s=>wire(.17*s,1.15,.42*s,1.34,.04,.12));pair(s=>ring(s*.36,1.28,.13,.11));studs(5,.52,.33,.54);break
+   case 11: pair(s=>slab(s*.37,.24,.055,1.25,gilt,.04,.27));slab(0,1.39,.8,.046,gilt,.05,.29);break
+   case 12: pair(s=>{wire(0,.95,.52*s,1.35);wire(0,.95,.38*s,.48)});pair(s=>{gem(s*.39,1.22,.22,jade);gem(s*.29,.59,.16,wine)});finial(1.31);break
+   case 13: pair(s=>wire(.45*s,.68,0,.4));spindle(.19,.084,.37,.31,gilt);pair(s=>gem(s*.45,.68,.102,ivory));break
+   case 14: pair(s=>wire(0,.52,.22*s,.64,.062,.386));ring(0,.98,.15,.25);spindle(1.16,.06,.36,.33,jade);break
+   case 15: spindle(.86,.08,.23,.41,gilt);for(let j=0;j<9;j++)gem(.37*Math.sin(j*.698),1.22,.066,ivory,.37*Math.cos(j*.698));break
+   case 16: slab(0,.58,.12,.66,gilt);pair(s=>gem(s*.37,.89,.16,jade,.09));spindle(.17,.05,.48,.48,gilt);break
+   case 17: slab(0,.27,.15,.15,gilt,.48,.225);studs(7,.87,.49,.47);ring(0,.37,.15,.48);break
+   case 18: slab(0,1.01,1.04,.061,gilt);for(let j=0;j<8;j++)gem(.55*Math.cos(j*.785),1.04+.55*Math.sin(j*.785),.075,ivory);break
+   case 19: slab(0,1.28,.092,.35,gilt);for(let j of [-2,-1,1])slab(.11+j*.22,.79,.092,.23,ink,.1,.22);gem(0,1.39,.17,jade);break
+   case 20: pair(s=>wire(.29*s,.91,.52*s,.89));spindle(.34,.06,.47,.47,gilt);studs(5,.54,.39,.39,ivory);break
+   case 21: slab(-.31,.43,.21,.13,gilt,.06,.38);gem(-.31,.49,.08,jade,.44);break
+   case 22: slab(0,1.11,1.15,.063,gilt,.07);pair(s=>eye(.36*s,1.14,.18,.1));studs(6,1.12,.66,.15);break
+   case 23: for(let j=0;j<8;j++){const a=j*Math.PI/4;spindle(.99,.23,.033,.031,gilt,.68*Math.cos(a),.68*Math.sin(a));gem(.68*Math.cos(a),.97,.057,ivory,.68*Math.sin(a))}pair(s=>slab(s*.49,1.08,.031,.2,gilt,.03));finial(1.68);break
+   case 24: for(let j=0;j<6;j++)gem(.57*Math.cos(j),.84+.57*Math.sin(j),.061,gilt,.087);break
+   case 25: pair(s=>wire(.39*s,1.28,.39*s,.84));slab(0,1.33,1.14,.069,gilt);pair(s=>slab(s*.39,1.21,.029,.14,ivory));break
+   case 26: studs(7,.99,.52,.14);finial(1.59);break
+   case 27: slab(0,1.16,.11,.43,gilt);spindle(.92,.08,.31,.26,gilt);ring(0,1.53,.32);break
+   case 28: spindle(1.26,.064,.43,.43,gilt);studs(5,.51,.51,.48);break
+   case 29: pair(s=>{slab(s*.48,.48,.11,.86,wine,.67);gem(s*.48,.73,.079,gilt,.35)});slab(0,.49,1.38,.066,gilt,.66);break
+  }
  }))
  function mount(){
   taper(0,0,0,.98,.17,rock,26,.88,12)
@@ -250,7 +341,7 @@ window.Village = function(install) {
    for(const z of [-.78,.78]){
     const x=sign*2.035,y=church?1.12:2.33,height=church?1.85:.94
     box(x,y,z,.09,height,.66,oak)
-    box(sign*2.09,y+.09,z,.035,height-.18,.5,light,19)
+    box(sign*2.09,y+.09,z,.035,height-.18,.5,light,85)
     box(sign*2.12,y,z,.046,height,.052)
     box(sign*2.12,y+height*.56,z,.045,.067,.57)
     box(sign*2.06,y-.09,z,.26,.115,.85,rock)
@@ -264,10 +355,22 @@ window.Village = function(install) {
   // Recessed door and individual leaded windows, no baked light on the plaster.
   box(0,.23,1.515,1.17,1.55,.085,oak)
   for(let j=-2;j<=2;j++)box(j*.207,.26,1.57,.026,1.47,.026)
-  box(.36,.98,1.61,.083,.086,.07,gilt,4)
+  for(const side of [-1,1]){
+   box(.58*side,.23,1.57,.087,1.59,.18,oak)
+   for(const y of [.48,1.46]){
+    box(.41*side,y,1.62,.33,.065,.04)
+    box(.29*side,y+.016,1.65,.034,.034,.032,gilt,80)
+   }
+  }
+  box(.36,.87,1.62,.097,.24,.036,gilt,80)
+  taper(.36,.96,1.69,.062,.1,gilt,80,.044)
   function pane(x,y){
    box(x,y,1.53,.54,1.08,.12)
-   box(x,y+.09,1.61,.4,.87,.035,light,19)
+   box(x,y+.09,1.61,.4,.87,.035,light,85)
+   for(const side of [-1,1]){
+    box(x+side*.238,y+.02,1.62,.06,1.01,.14,oak)
+    box(x+side*.206,y+.04,1.675,.019,.96,.035,gilt,80)
+   }
    box(x,y,1.64,.045,1,.05)
    for(const v of [.38,.68])box(x,y+v,1.64,.45,.05,.05)
    box(x,y,1.64,.68,.09,.22,oak)
@@ -397,6 +500,12 @@ window.Village = function(install) {
   }
  })
  mesh('gaslight',()=>{
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4
+   taper(.28*Math.cos(a),2.95,.28*Math.sin(a),.039,.26,gilt,80)
+  }
+  for(let j=0;j<4;j++)taper(0,.72+j*.32,0,.104,.043,gilt,80,.095)
+
   for(const d of [-1,1]){
    for(let j=0;j<12;j++){
     const p=(i,r)=>[d*(.25+r*Math.cos(i*.48)),2.22+r*Math.sin(i*.48),0]
@@ -412,6 +521,8 @@ window.Village = function(install) {
   for(let y of [2.4,2.84,2.97])box(0,y,0,.44,.042,.44)
  })
  mesh('seat',()=>{
+  for(const x of [-.96,.96])for(let j=0;j<3;j++)box(x,.74+j*.17,-.135,.049,.048,.045,gilt,80)
+
   for(const sign of [-1,1]){
    taper(sign*.96,1.16,-.24,.095,.23)
    for(let j=0;j<5;j++)box(sign*(.12+j*.209),.88,-.161,.098,.098,.032,iron)
@@ -422,6 +533,7 @@ window.Village = function(install) {
  })
  mesh('palisade',()=>{
   for(let i=-6;i<=6;i++){let x=i*.21;box(x,0,0,.038,1,.038);taper(x,1,0,.076,.24)}
+  for(let i=-3;i<=3;i++)taper(i*.42,.91,0,.064,.069,gilt,80,.048)
   for(let y of [.23,.83])box(0,y,0,2.65,.05,.05)
  })
  mesh('ash',()=>{
@@ -430,7 +542,11 @@ window.Village = function(install) {
    const ring=(p,k,t)=>[p[0]+Math.cos(t)*k*Math.cos(heading),p[1]-Math.cos(t)*k*Math.sin(heading),p[2]+Math.sin(t)*k]
    for(let j=0;j<5;j++){
     const t=j*1.256637,s=t+1.256637
-    face(18,iron,ring(a,r,t),ring(b,r*.68,t),ring(b,r*.68,s),ring(a,r,s))
+    face(86,oak,ring(a,r,t),ring(b,r*.68,t),ring(b,r*.68,s),ring(a,r,s))
+   }
+   if(n===2){
+    taper(b[0],b[1],b[2],.058,.18,iron,18)
+    if(Math.sin(phase)>.36)taper(b[0],b[1]-.12,b[2],.064,.12,wine,82,.046,6)
    }
    if(n>0){
     twig(b,length*.78,r*.7,heading+.34*Math.cos(phase*3),n-1,phase+.84)
