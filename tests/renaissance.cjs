@@ -81,10 +81,26 @@ function venue(id){
  for(let j=0;j<48;j++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{},()=>{})
  assert(ui.innerHTML.includes('data-h="work"'),id)
 }
+function investigate(i,answer,choice){
+ act('tab12','cue1')
+ assert.equal(h.life.curtain.length,i)
+ for(let j=0;j<2;j++){
+  act('seekfile'+j)
+  for(let t=0;t<48;t++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{},()=>{})
+  assert(ui.innerHTML.includes('data-h="inspectfile'+j+'"'),i)
+  act('inspectfile'+j)
+ }
+ act('deduce'+((answer+1)%3),'cue1')
+ assert.equal(h.life.inquest[i],3)
+ assert.equal(h.life.curtain.length,i)
+ act('deduce'+answer,'cue'+choice,'cue1','tab7','read')
+ assert.equal(h.life.inquest[i],7)
+ assert.equal(h.life.curtain.length,i+1)
+}
 h.stock=16;h.feed=10;h.honey=4;h.tea=11
 venue(2);act('work','back','tab7','read','read')
 assert.equal(h.life.chapter,1)
-act('tab12','cue1','cue1','tab7','read')
+investigate(0,1,1)
 assert.equal(h.stock,12)
 assert.equal(h.life.chapter,2)
 venue(3);act('bake','serve')
@@ -93,11 +109,14 @@ venue(6);act('work')
 venue(7);act('work')
 venue(8);act('work','work','back','tab7','read')
 assert.equal(h.life.chapter,2)
-act('tab12','cue2','tab7','read','tab12','cue1','tab7','read')
+investigate(1,2,2)
+investigate(2,0,1)
 assert.equal(h.life.chapter,4)
 venue(4);act('work','back','tab7','read')
 assert.equal(h.life.chapter,4)
-act('tab12','cue2','tab7','read')
+assert(!h.life.dawn)
+investigate(3,1,2)
+venue(4);act('work','back','tab7','read')
 assert.deepEqual(h.life.curtain,[1,2,1,2])
 assert.equal(h.life.chapter,5)
 venue(9);act('work');time+=2200;act('reel')
@@ -137,3 +156,23 @@ assert.equal(Demienne.pages.length,6)
 act('tab7','leaf5')
 assert(ui.innerHTML.includes('третью чашку'))
 console.log('PASS 150 object memories, six pages, final letter')
+// Simulate a finished game whose curtain choices predate the eight documents.
+act('tab12')
+assert.match(ui.innerHTML,/Письмо без марки/)
+const finalChoices=[...h.life.curtain],stock=h.stock
+h.life.inquest.fill(0)
+act('tab7','tab12')
+assert.match(ui.innerHTML,/Архив пожара/)
+for(const answer of [1,2,0,1]){
+ for(const j of [0,1]){
+  act('seekfile'+j)
+  for(let n=0;n<48;n++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{},()=>{})
+  act('inspectfile'+j)
+ }
+ act('deduce'+answer)
+}
+assert.match(ui.innerHTML,/Мать Софьи/)
+assert.deepEqual(h.life.curtain,finalChoices)
+assert.equal(h.stock,stock)
+assert.equal(h.life.chapter,5)
+console.log('PASS archive, old choices and final letter')

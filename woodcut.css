@@ -455,3 +455,7 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 .puppetstage:after{inset:0 0 0 50%;transform:translateX(84%)}
 @keyframes raiseCurtain{from{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.puppetstage:before,.puppetstage:after{animation:none}}
+#hollow .dossier blockquote{margin:1em 0;padding:.6em .8em;border-left:2px solid #aa8560;background:#211917;color:#f2e3cd}
+#hollow .dossier strong,#hollow .dossier [role=status]{color:#eac18a}
+#hollow .dossier small{display:block;margin-bottom:.75em}
+#hollow.venue button[data-h^=inspectfile]{display:block;margin:8px auto;border:1px solid #b79874;color:#f3d9b4}

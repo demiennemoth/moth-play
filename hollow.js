@@ -41,6 +41,7 @@ function readSave(raw,L,lookup){
  const l=saved.life
  if(l!=null){
   requireValue(record(l)&&record(l.stamps)&&amount(l.chapter)&&l.chapter<=Living.chapters.length)
+  if(l.inquest!==undefined)requireValue(Array.isArray(l.inquest)&&l.inquest.length===4&&l.inquest.every(v=>[0,1,2,3,7].includes(v)))
   if(l.curtain!==undefined)requireValue(Array.isArray(l.curtain)&&l.curtain.length<=4&&l.curtain.every(choice=>choice===1||choice===2))
   if(l.trace!=null)requireValue(l.trace===1||l.trace===2)
   requireValue(list(l.favorites,item))
@@ -478,25 +479,128 @@ window.Hollow=function(g,m,nav,dialog){
  const curtain=life.curtain??=[]
  const supplies=()=>[h.stock,h.tea,h.feed,h.tea][curtain.length]
  const costs=[4,4,8,7], materials=['Плоды для краски','Чай для свидетелей','Компост для сада памяти','Чай для поминок']
+ // Two bits per case record which documents were actually inspected.
+ const cases=[
+  {
+   sources:[
+    [2,'Вскрыть возвратное письмо','Мать пишет Эдгару. «За Соню я расписалась в шесть утра. Мне велели ждать у ворот. В семь вышли девочки. Восемь часов я простояла там с её пальто».'],
+    [3,'Посмотреть счёт за завтрак','Раздача в семь пятнадцать. Одиннадцать порций. Внизу приписка кухарки. «Двенадцатую оставила на плите. К вечеру сняла кожицу с молока и вылила».']
+   ],
+   question:'Чего на самом деле стоит подпись матери в книге выдачи детей?',
+   answers:['Соня ушла домой до завтрака','Мать подписала книгу до выхода детей','Мать забрала Соню вечером'],
+   correct:1,hint:'Сравните время подписи и час, когда открылись ворота.',
+   verdict:'Ей дали расписаться за живую дочь за час до того, как вывели остальных.'
+  },
+  {
+   sources:[
+    [12,'Развернуть выкройку','Мастер обвёл на бумаге ножницы Сони. У левого лезвия отломан кончик. По просьбе Моли он зашил карман, чтобы ножницы больше не выпадали на сцене.'],
+    [5,'Поднять железную планку','В пазу задвижки застряло остриё с половинкой клейма ателье. Паз смотрит в коридор. Чтобы дотянуться до него со сцены, пришлось бы просунуть лезвие в щель.']
+   ],
+   question:'Как Соня пыталась открыть дверь?',
+   answers:['Перерезала шнур занавеса','Сняла петли из коридора','Поддела наружный засов ножницами'],
+   correct:2,hint:'Куда был обращён паз с обломком лезвия?',
+   verdict:'Мои стежки удержали ножницы в кармане. Мой засов удержал Соню внутри.'
+  },
+  {
+   sources:[
+    [6,'Снять этикетку со стекла','Энтомолог приколол к листу четырёх белых мотыльков. Под каждым — дата и девичья фамилия. Самая поздняя запись сделана через тридцать один год после пожара.'],
+    [13,'Сверить проездные','В книге станции четыре льготных билета на годовщину. Все четыре пассажирки предъявили удостоверения воспитанниц приюта. На обратном пути каждая ехала с дочерью.']
+   ],
+   question:'Для кого каждый год оставляли четыре места в первом ряду?',
+   answers:['Для выживших воспитанниц','Для погибших девочек','Для четырёх надзирательниц'],
+   correct:0,hint:'Кто мог получить льготный билет спустя тридцать один год?',
+   verdict:'Они привозили дочерей туда, куда сами боялись войти.'
+  },
+  {
+   sources:[
+    [11,'Прочитать рецепт для Веры','«Вера, кукла. Заменить восковой валик в груди. Старый хранить в темноте, подальше от тепла». В графе оплаты — обручальное кольцо матери Сони.'],
+    [4,'Завести фонограф','На валике слышно, как Соня дважды сбивается на слове «ласточка». Потом за окном проезжает телега. Голос за стеной повторяет обе ошибки. И снова проезжает та же телега.']
+   ],
+   question:'Что отвечает Моли из-за стены?',
+   answers:['Другая воспитанница','Запись с воскового валика','Эхо сегодняшнего разговора'],
+   correct:1,hint:'Почему вместе с голосом каждый раз возвращается одна и та же телега?',
+   verdict:'Я просила у неё прощения двадцать лет. Валик вмещает сорок две секунды.'
+  }
+ ]
+ const files=life.inquest??=[0,0,0,0]
+ // A completed 113 save can investigate missing files without replaying its choices.
+ const archiveMode=()=>life.chapter===5&&curtain.length===acts.length
+ const caseIndex=()=>archiveMode()?files.findIndex(v=>v!==7):curtain.length
+ const currentCase=()=>life.chapter>curtain.length?cases[caseIndex()]:null
+ const solved=i=>files[i]===7
+ function dossier(b,i){
+  const file=cases[i],mask=files[i]
+  let html='<div class="dossier"><small>Дело '+(i+1)+' из 4 · '+((mask&1)+((mask>>1)&1))+'/2 свидетельств</small>'
+  for(const [j,[id,title,text]] of file.sources.entries()){
+   const name=visits[id-2][0]
+   html+=(mask&(1<<j))?'<blockquote><strong>'+name+'</strong><br>'+text+'</blockquote>':
+    b('seekfile'+j,'Идти · '+name)+'<small>'+title+'</small>'
+  }
+  if(mask===3)html+='<p>'+file.question+'</p>'+(msg?'<p role="status">'+msg+'</p>':'')+file.answers.map((answer,j)=>b('deduce'+j,answer)).join('')
+  if(solved(i))html+='<p><em>'+file.verdict+'</em></p>'
+  return html+'</div>'
+ }
+ function evidence(b){
+  const file=currentCase(),j=file?.sources.findIndex(([id])=>id===place)
+  if(!file||j<0||catchAt)return ''
+  return files[caseIndex()]&(1<<j)?b('tab12','К материалам дела'):b('inspectfile'+j,'✦ '+file.sources[j][1])
+ }
+ function harvestNote(){
+  const growing=h.plots.filter(Boolean)
+  if(!growing.length)return 'Выберите пустую грядку. У первой культуры семя вернётся после сбора.'
+  const t=now(),ready=growing.filter(p=>p.until<=t).length
+  if(ready)return 'Можно собрать грядок — '+ready
+  const seconds=Math.ceil((Math.min(...growing.map(p=>p.until))-t)/1000)
+  return 'Ближайший урожай через '+Math.floor(seconds/60)+' мин '+seconds%60+' с'
+ }
+ let aftermath=false
  function theatre(b){
   const i=curtain.length,a=acts[i],ready=a&&life.chapter>i
   let body='<article class="performance"><small>Кукольный театр приюта</small><h2>Двенадцатая</h2>'
+  if(archiveMode()){
+   const j=caseIndex()
+   if(j>=0)body+='<h3>Архив пожара · '+acts[j][0]+'</h3><p>В деле остались пробелы. Выборы в спектакле сохранятся.</p>'+dossier(b,j)
+   else body+='<h3>Письмо без марки</h3><p>Моль, я получила вашу записку. Вы спрашиваете, какого числа поставить крестик возле её имени.</p><p>Оставьте клетку пустой. В ту ночь мне сказали, что Соня уехала с вами. Я ещё сорок лет покупала на её день рождения билет до вашей станции. Кассир выучил меня в лицо. С прошлого апреля он сам приносит мне билет на дом.</p><p>Если вам ещё нужен мой адрес, он на обороте. Я теперь живу в комнате, где вы выдавали пальто.</p><em>Мать Софьи</em>'
+  }
+  if(aftermath&&i){
+   const scene=acts[i-1],choice=scene[curtain[i-1]+1]
+   body+='<h3>'+scene[0]+'</h3><b>'+choice[0]+'</b><p>'+choice[1]+'</p>'
+   if(ready)return body+b('nextact','Следующее действие')+b('tab7','Назад в дневник')+'</article>'
+  }
   if(!a)body+='<p>В зале остался один зритель. Вера сидит у прохода и держит для Сони свободное место.</p>'
   else if(!ready)body+='<p>Действие '+(i+1)+' откроется после главы '+(i+1)+'.</p>'
   else{
    body+='<h3>'+a[0]+'</h3><p>'+materials[i]+' · '+supplies()+' / '+costs[i]+'</p>'
-   if(supplies()<costs[i])body+='<p>Соберите урожай в Лунном саду. Для чая и компоста откройте мастерскую под грядками.</p>'+b('tab2','В Лунный сад')
-   else body+='<div class="puppetstage"><img alt="" src="engraving/leaf-'+(i+2)+'.webp"></div><p>'+a[1]+'</p><small>Выбор останется в пьесе. Расход — '+costs[i]+'</small>'+b('cue1',a[2][0])+b('cue2',a[3][0])
+   if(supplies()<costs[i]){
+    const need=costs[i]-supplies()
+    const fruit=i===0?need:i===2?Math.ceil(need/(built(4)?4:2)):Math.ceil(need/(built(9)?2:1))*(built(8)?1:2)
+    body+='<small id="harvest-note">'+harvestNote()+'</small>'+b('tab2','В Лунный сад')+
+     '<small>'+(i===0?'Соберите плоды.':'Под грядками выберите «'+(i===2?'Компост':'Чай')+'».')+
+     ' Нужно плодов — '+fruit+', в запасе — '+h.stock+'.</small>'
+   }
+   if(solved(i)&&supplies()<costs[i]){
+    const task=parallelTask()
+    if(task)body+='<p>Пока растёт урожай</p>'+b('errand',task.label+(task.count?' · '+task.count:''))
+   }
+   if(!solved(i))body+=dossier(b,i)
+   else body+='<p><em>'+cases[i].verdict+'</em></p>'
+   if(solved(i)&&supplies()>=costs[i])body+='<div class="puppetstage"><img alt="" src="engraving/leaf-'+(i+2)+'.webp"></div><p>'+a[1]+'</p><small>Выбор останется в пьесе. Расход — '+costs[i]+'</small>'+b('cue1',a[2][0])+b('cue2',a[3][0])
   }
   return body+b('tab7','Назад в дневник')+curtain.map((choice,j)=>{
    const scene=acts[j],answer=scene[choice+1]
-   return '<details '+(j===i-1?'open':'')+'><summary>'+scene[0]+'</summary><p>'+scene[1]+'</p><b>'+answer[0]+'</b><p>'+answer[1]+'</p></details>'
+   return '<details><summary>'+scene[0]+'</summary>'+(solved(j)?dossier(b,j):'')+'<p>'+scene[1]+'</p><b>'+answer[0]+'</b><p>'+answer[1]+'</p></details>'
   }).reverse().join('')+'</article>'
  }
- function destination(){
+ function parallelTask(){
+  const c=life.chapter
+  if(c===1&&Object.keys(h.friends).length<3||
+     c===2&&life.exhibits.length<2||
+     c===3&&Object.keys(h.lights).length<4)return destination(true)
+ }
+ function destination(skipStage=false){
   const c=life.chapter
   if(!chapter())return {label:'Прочесть финал',action:'leaf'}
-  if(curtain.length<c)return {label:'Спектакль · действие '+(curtain.length+1),action:'stage'}
+  if(!skipStage&&curtain.length<c)return {label:'Спектакль · действие '+(curtain.length+1),action:'stage'}
   if(Living.progress(h)[c])return {label:'Глава готова · +25 ☽',action:'journal'}
   if(c===1){
    const i=homes.findIndex((j,i)=>!h.friends[i]&&!locked(j))
@@ -514,8 +618,7 @@ window.Hollow=function(g,m,nav,dialog){
   }
   return {id,action:'door',label:({2:'Идти на почту',4:'Войти в башню',5:'Искать в склепе',6:'Искать в лесу',8:'В музей',10:'На рыбалку'})[id]+(locked(id)?' · '+(id-6)+' ✧':'')}
  }
- function lead(){
-  const d=destination()
+ function lead(d=destination()){
   if(d.action==='stage'){action('tab12');return}
   if(d.action==='income'){action('income');return}
   if(d.action==='journal'){action('tab7');return}
@@ -553,7 +656,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(tab===10)return Demienne.page(leaf,curtain)+'<div class="page-controls">'+b('leaf'+(leaf-1),'‹',leaf===0)+b('tab7','К дневнику')+b('leaf'+(leaf+1),'›',leaf>=life.chapter)+'<small>Открыто страниц · '+(life.chapter+1)+' / 6</small></div>'
   if(tab===12)return theatre(b)
   if(tab===11)return mirror(b)
-  if(tab===7)return b('tab12','Спектакль · Двенадцатая')+questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
+  if(tab===7)return b('tab12',archiveMode()?(currentCase()?'Архив пожара':'Письмо без марки · архив'):'Спектакль · Двенадцатая')+questPanel(b)+Woodcut.journal(b,h,life,place,bookmark??life.chapter,true)+'<div class="sidetales">'+b('mirror','За стеклом · '+h.seals+'/3')+b('income','Поручения и награды')+'</div>'+vigilPanel(b)
   if(tab===8)return heading('settings','Настройки')+b('lessonstart','Обучение · первые шаги')+
     '<div class="options">'+b('audio','Звуки · '+(life.sound?'вкл':'выкл'))+b('quality','Графика · '+(life.light?'экономная':'полная'))+b('climate','Погода · '+sky())+b('full','Полный экран')+b('snap','Снимок сцены')+b('export','Скачать сохранение')+
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
@@ -562,7 +665,7 @@ window.Hollow=function(g,m,nav,dialog){
    let detail={
     2:life.chapter?(life.stamps.mail===day()?'Почта на сегодня разобрана.':'Проверьте, пришло ли новое письмо.'):life.letter?'Письмо для Moth Demienne. Прочитайте главу в дневнике.':'На конверте адрес сгоревшего приюта.',
     3:'Чай '+h.tea+' · Плоды '+h.stock+' · Мёд '+h.honey+' · Пироги '+life.pie,
-    4:life.dawn?'Часы идут.':'Понадобятся четыре южных огня.',
+    4:life.dawn?'Часы идут.':curtain.length<4?'Часы молчат до конца спектакля.':'Понадобятся четыре южных огня.',
     5:'Исследуйте землю раз в день.',
     6:'Пойманные насекомые можно передать в музей.',
     7:'Два плода и компост дадут редкое семя.',
@@ -573,7 +676,7 @@ window.Hollow=function(g,m,nav,dialog){
     12:'Две нити → наряд · Шёлк × '+life.silk,
     13:'Проезд по лощине бесплатный.'
    }[place]
-   return heading('moon',label)+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
+   return heading('moon',label)+evidence(b)+(place===9&&!catchAt?b('tab12','Спектакль · Двенадцатая'):'')+'<p class="verse">'+desc+'</p><small>'+detail+'</small>'+
    (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
    (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
    ([2,4,5].includes(place)?b('mirror','За стеклом · '+h.seals+'/3'):'')+
@@ -611,7 +714,7 @@ window.Hollow=function(g,m,nav,dialog){
     if(life.stamps.mail===day()){msg='Новых писем нет';break}
     life.stamps.mail=day();life.letter=true;s.coins+=12;msg='«Посмотри на изнанку занавеса». В конверте 12 ☽';break
    case 3:if(h.stock>=2){h.stock-=2;h.tea++;msg='Чай готов'}else msg='Нужны два плода';break
-   case 4:if(Object.keys(h.lights).length===4){life.dawn=true;msg='Пробило тринадцать. Откройте дневник'}else msg='Зажгите четыре алтаря';break
+   case 4:if(curtain.length<4){msg='Сначала сыграйте четыре действия в дневнике';break}if(Object.keys(h.lights).length===4){life.dawn=true;msg='Пробило тринадцать. Откройте дневник'}else msg='Зажгите четыре алтаря';break
    case 7:if(h.stock>=2&&h.feed){h.stock-=2;h.feed--;let crop=at(2,4+5*Math.floor(Math.random()*4));add(crop.id);msg='Новое семя · '+crop.name}else msg='Нужны компост и два плода';break
    case 8:if(life.finds.length){let name=life.finds.shift();life.exhibits.push(name);s.coins+=10;m.dust++;msg=name+' · +10 ☽ +1 ✧'}else msg='Принесите находку из леса, склепа или озера';break
    case 11:if(h.stock>=2&&h.honey){h.stock-=2;h.honey--;life.perfume++;msg='Духи готовы'}else msg='Нужны два плода и мёд';break
@@ -1116,6 +1219,7 @@ window.Hollow=function(g,m,nav,dialog){
  function lesson(){
   if(gardenHelp)return gardenStep()
   if(tab===2||tab===4||tab===3||tab===6)return
+  if(currentCase()&&[9,-1].includes(tab))return
   if(!h.lessons||tab===12||tab===11||tab===8||edit||pick||tab===10)return
   if(!life.letter){
    if(place===2&&tab===7)return [1,'Письмо хранится у Эдгара. Откройте дверь почты, чтобы забрать его.','postroute']
@@ -1129,7 +1233,7 @@ window.Hollow=function(g,m,nav,dialog){
    return [3,'В конверте 12 монет и записка вашим почерком. На ней завтрашнее число.','tab7']
   }
   if(stars.won)return [7,'Первая реликвия открыта. Познакомьтесь с тремя жителями Лощины или посадите семена в Саду.','lessonend']
-  if(tab===7&&life.chapter===1)return [5,(traces[life.trace||0][1]||'За кирпичной стеной девочка спросила, можно ли выходить.')+' В Залах погасли пять огней.','tab1']
+  if(tab===7&&life.chapter===1)return [5,(traces[life.trace||0][1]||'За кирпичной стеной девочка спросила, можно ли выходить.')+' В Залах можно зажечь огни. Расследование откроется по кнопке «Спектакль».','tab1']
   if(tab!==1||furn>=0)return [5,'В Залах погасли пять огней. Зажгите их, чтобы открыть реликвию.','tab1']
   if(!puzzle)return [6,'Откройте «Пять огней». За решение вы получите Сферу астронома.','stars']
   if(!showHint)return [7,'В каждом огне спрятана искра памяти. Попробуйте зажечь все пять.','hintmove','Подсказать ход']
@@ -1183,7 +1287,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(guestId>=0)body+=b('guest','В гостях · '+at(6,guestId).name,life.stamps.guest===day())
   if(scene.length)body+='<small>Коснитесь предмета в комнате или выберите его ниже.</small>'+scene.map((p,j)=>b('inspect'+j,lookup[p.id].name,false,j===furn)).join('')
  }
- else if(tab===2)body=(gardenHelp?'':b('gardenhelp','Как вырастить урожай?'))+farm(b)
+ else if(tab===2)body=(currentCase()?b('tab12',solved(caseIndex())?'К спектаклю':'Расследовать пожар'):'')+(gardenHelp?'':b('gardenhelp','Как вырастить урожай?'))+farm(b)
  else if(tab===4&&bed>=0&&cat===2){
   body='<article class="sowing"><h3>Грядка № '+(bed+1)+' · посадка</h3>'+
    (msg?'<p role="status">'+msg+'</p>':'')+b('tab2','Назад в сад')
@@ -1228,7 +1332,7 @@ window.Hollow=function(g,m,nav,dialog){
  }
  if(tab===0||tab===3||tab===9){
   const next=destination()
-  if(tab===0||tab===3&&life.chapter===1||tab===9&&!catchAt&&life.chapter>0&&(next.action==='journal'||next.id!==place)){
+  if(tab===0||tab===3&&life.chapter===1||tab===9&&!catchAt&&!evidence(b)&&life.chapter>0&&(next.action==='journal'||next.id!==place)){
    body='<div class="threadline">'+b('lead','✦ '+next.label)+'</div>'+body
   }
  }
@@ -1308,11 +1412,27 @@ window.Hollow=function(g,m,nav,dialog){
  if(k!=='audio'&&k!=='echoaudio')Living.play(life,k)
  if(k==='unseal'&&tab===7&&vigil.until&&now()>=vigil.until)Living.effect(life,'toll')
  if(tab===1&&!edit&&furn<0)playStars(k,n)
+ if(k==='tab'||k==='nextact'||k==='back')aftermath=false
+ if(currentCase()&&['seekfile','inspectfile','deduce'].includes(k)){
+  const i=caseIndex(),file=cases[i],source=file.sources[n]
+  if(tab===12&&k==='seekfile'&&source){
+   navigate(source[0]);action('door');return
+  }
+  if(tab===9&&k==='inspectfile'&&source&&source[0]===place&&!catchAt){
+   files[i]|=1<<n
+   action('tab12');return
+  }
+  if(tab===12&&k==='deduce'&&files[i]===3){
+   if(n===file.correct){files[i]=7;if(archiveMode())msg=file.verdict;memory(file.verdict);Living.effect(life,'knock')}
+   else msg=file.hint
+  }
+  save();render();return
+ }
  if(tab===12&&k==='cue'&&(n===1||n===2)){
   const i=curtain.length
-  if(i<4&&life.chapter>i&&supplies()>=costs[i]){
+  if(!aftermath&&i<4&&life.chapter>i&&solved(i)&&supplies()>=costs[i]){
    h[['stock','tea','feed','tea'][i]]-=costs[i]
-   curtain.push(n);memory(acts[i][n+1][1]);Living.effect(life,'toll')
+   aftermath=true;curtain.push(n);memory(acts[i][n+1][1]);Living.effect(life,'toll')
   }
  }
  if(k==='tab'||k==='back'||k==='inspect')puzzle=false
@@ -1341,6 +1461,11 @@ window.Hollow=function(g,m,nav,dialog){
  if(k==='followstory'&&stars.won&&life.chapter){h.lessons=false;save();lead();return}
  if(k==='trace'&&tab===7&&!life.chapter&&life.letter&&(n===1||n===2)){
   life.trace=n;Living.effect(life,n===1?'hinge':'knock');save();render();return
+ }
+ if(k==='errand'&&tab===12){
+  const task=parallelTask()
+  if(task)lead(task)
+  return
  }
  if(k==='lead'){lead();return}
  if(k==='deliver'&&place===2&&tab===-1)k='door'
@@ -1633,6 +1758,10 @@ window.Hollow=function(g,m,nav,dialog){
     if(minutes<=0)render()
     else if(el.textContent!==cooling(minutes))el.querySelector('p').textContent=cooling(minutes)
    }
+  }
+  if(active&&tab===12){
+   const note=ui.querySelector('#harvest-note')
+   if(note&&note.textContent!==harvestNote())note.textContent=harvestNote()
   }
   if(!active||tab!==2||edit)return
   if(gardenHelp&&ui.querySelector('.lesson p')?.textContent!==gardenStep()[1])render()

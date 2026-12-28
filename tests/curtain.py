@@ -36,7 +36,25 @@ with sync_playwright() as pw:
  act('tab7')
  act('tab12')
  assert 'Пустая кровать' in page.locator('#hollow').inner_text()
- for i in (1,2,1,2):act('cue'+str(i))
+ # Advance only the walk to each door. Keep all UI actions as real taps.
+ for i,(answer,choice) in enumerate([(1,1),(2,2),(0,1),(1,2)]):
+  for j in range(2):
+   act('seekfile'+str(j))
+   page.evaluate('''()=>{
+    window.ticks??=performance.now()
+    const noop=()=>{}
+    for(let n=0;n<50;n++)hollowFrame(noop,noop,8,6,window.ticks+=50,noop,noop)
+   }''')
+   act('inspectfile'+str(j))
+  if not i:
+   page.screenshot(path='/tmp/testimony.png')
+   act('deduce0')
+   assert not page.locator('[data-h=cue1]').count()
+  act('deduce'+str(answer))
+  if not i:page.screenshot(path='/tmp/stage-after.png')
+  act('cue'+str(choice))
+  if i<3:act('nextact')
+ assert state()['life']['inquest']==[7,7,7,7]
  assert state()['life']['curtain']==[1,2,1,2]
  assert not any(state()[k] for k in ('stock','feed','tea'))
  act('back')
