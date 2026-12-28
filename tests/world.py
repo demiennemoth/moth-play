@@ -31,12 +31,40 @@ with sync_playwright() as pw:
  def state():return page.evaluate('midnightTest.state().midnight.hollow')
  tap=page.touchscreen.tap
  snap('walk')
+ for width in [320,360]:
+  page.set_viewport_size(dict(width=width,height=800))
+  page.tap('.watch summary')
+  boxes=page.locator('.exposure button').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().toJSON())')
+  assert len(boxes)==6
+  for i,a in enumerate(boxes):
+   assert a['left']>=0 and a['right']<=width and a['height']>=44
+   for b in boxes[:i]:
+    assert a['right']<=b['left'] or b['right']<=a['left'] or a['bottom']<=b['top'] or b['bottom']<=a['top']
+  page.tap('.watch summary')
+ snap('street')
  tap(259,275)
  arrive()
  snap('post')
  assert page.locator('[data-h=work]').is_visible()
+ tap(58,398)
+ tap(180,398)
+ assert state()['life']['curios']==[0,2]
+ snap('picked')
  tap(198,302)
  assert state()['life']['letter']
+ act('back')
+ act('tab0')
+ act('go3')
+ snap('lesson')
+ assert page.locator('.plates [data-h=tab7]').count()==1
+ assert not page.locator('.lesson [data-h=tab7]').count()
+ page.tap('.watch summary')
+ act('right')
+ act('closer')
+ assert '118%' in page.locator('.exposure small').text_content()
+ snap('camera')
+ act('resetview')
+ page.tap('.watch summary')
  act('tab7')
  act('read')
  act('tab2')
@@ -57,6 +85,8 @@ with sync_playwright() as pw:
  assert state()['life']['inquest'][0]==1
  act('tab1')
  snap('hall')
+ tap(282,190)
+ assert 'Кусачий конверт' in page.locator('#hollow').text_content()
  tap(41,114)
  assert page.locator('.neighbors [data-h=neighbor0]').count()==1
  act('back')

@@ -486,3 +486,23 @@ body.roaming:has(#hollow.walking .markers[hidden]) #app #stage{bottom:var(--low)
 #hollow.venue .scene-line span{max-width:32ch}
 @media(max-height:520px){#hollow.venue section{max-height:39vh}#hollow.venue .scene-line{position:static}}
 #app:has(#mh-nav [data-nav="collection"]) header #bag{display:none!important}
+/* Camera controls must not shrink to the width of the moon icon. */
+#hollow.walking .watch{z-index:12}
+#hollow.walking .exposure{
+ position:fixed;inset:calc(var(--top) + 4px) auto auto 6px;
+ width:min(268px,calc(100vw - 12px));max-height:calc(100dvh - var(--top) - 12px);
+ grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px;overflow:auto;
+ box-sizing:border-box;font:16px Georgia,serif;background:#0d0a09fa;box-shadow:0 6px 25px #000b
+}
+#hollow.walking .exposure button[data-h]{height:auto;width:100%;min-height:44px;background:#1a1411;border:1px solid #776049;color:#ffebc5;justify-content:center}
+#hollow.walking:has(.watch details[open]) .lesson{visibility:hidden}
+@media(max-width:900px) and (min-height:501px){
+ #hollow.walking output{box-sizing:border-box;padding:0 6px;align-items:center;justify-items:center}
+ #hollow.walking output button[data-h]{box-sizing:border-box;height:36px;min-height:36px;margin:0;padding:1px 9px;font-size:15px}
+ #hollow.walking .watch{width:98%;gap:0;justify-content:space-between;pointer-events:none}
+ #hollow.walking .watch>button,#hollow.walking .watch details{width:clamp(64px,21vw,96px);pointer-events:auto}
+ #hollow.walking .watch summary:after{font-size:13px}
+ #hollow.walking .watch details[open] summary:after{content:'Закрыть';color:#ffdc91}
+ #hollow.walking .exposure{left:auto;right:6px}
+ #hollow.walking .watch summary{min-height:44px;justify-content:center;align-items:center;flex-direction:column}
+}

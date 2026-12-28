@@ -428,6 +428,28 @@ window.Hollow=function(g,m,nav,dialog){
  life.memories??=[]
  life.greetings??={}
  life.projects??={}
+ const curios=['Кусачий конверт','Печать вдовы','Ключ от завтрашней двери',
+ 'Чашка с молочными зубами','Чайник забвения','Пирог на поминки',
+ 'Песок последней минуты','Бессонный будильник','Маятник палача',
+ 'Коронованный череп','Дама под вуалью','Гробница напёрстка',
+ 'Бабочка из моноклей','Лупа дознавателя','Урна для стрекоз',
+ 'Зрячий мухомор','Роза под присягой','Сад стеклянных игл',
+ 'Орбита рубина','Зубная шарманка','Кубок суфлёра','Цилиндр с третьим глазом',
+ 'Маска утопленника','Зонт для сухого дождя','Полумесяц на цепи','Весы аптекаря',
+ 'Шкатулка портнихи','Флакон чёрного шёлка','Воротник из фарфора','Чемодан без хозяина']
+ const found=life.curios=Array.isArray(life.curios)?[...new Set(life.curios.filter(i=>Number.isInteger(i)&&i>=0&&i<curios.length))]:[]
+ let exhibit=found.length-1,plinthX
+ // Three keepsakes in each of the first six venues, two in the others.
+ function lostObjects(){
+  const k=place-2,start=k<6?3*k:18+2*(k-6)
+  return (k<6?[-4.87,4.87,0]:[-4.87,4.87]).map((x,j)=>[start+j,x,-4.58]).filter(([i])=>!found.includes(i))
+ }
+ function showcase(b){
+  if(room||!found.length||puzzle)return ''
+  const final=found.length===curios.length?'<p>На дне чемодана лежали тридцать бирок. Я узнала свой почерк. В ночь пожара я велела детям подписать вещи, чтобы утром никто не перепутал чужое пальто.</p>':''
+  return final+'<small>Находки · '+found.length+'/'+curios.length+' · '+curios[found[exhibit]]+'</small>'+
+   (found.length>1?b('turncase','Следующая находка'):'')
+ }
  const periods=['ночь','утро','день','вечер']
  const schedule=()=>Math.floor(new Date().getHours()/6)
  const birthday=i=>(day()+i*9)%30===0
@@ -886,6 +908,8 @@ window.Hollow=function(g,m,nav,dialog){
     b('import','Загрузить копию')+b('slot','Записать в слот '+slot)+b('slots','Выбрать слот · '+slot)+b('restore','Вернуть слот '+slot)+b('recover','До восстановления')+b('beforeNew','До новой игры')+b('offline','Скачать для офлайн-игры')+'</div><small>Прогресс сохраняется автоматически в этом браузере. Слоты 1–3 — ручные копии. Выбор номера не загружает игру. Для другого устройства скачайте сохранение и загрузите файл там.</small><small>Коснитесь земли для маршрута или тяните палец для движения. WASD / стрелки — идти · Q / R — камера · E — взаимодействие · Esc — назад.</small>'
   if(tab===9){
    const [,,,verb]=venue()
+   const remaining=lostObjects()
+   const treasure=catchAt||!remaining.length?'':'<details class="bed-list"><summary>Коснитесь предмета с искрой · осталось '+remaining.length+'</summary>'+remaining.map(([i])=>b('collectcurio'+i,curios[i])).join('')+'</details>'
    let detail={
     2:life.chapter?(life.stamps.mail===day()?'Почта на сегодня разобрана.':'Проверьте, пришло ли новое письмо.'):life.letter?'Письмо для Moth Demienne. Прочитайте главу в дневнике.':'На конверте адрес сгоревшего приюта.',
     3:'Чай '+h.tea+' · Плоды '+h.stock+' · Мёд '+h.honey+' · Пироги '+life.pie,
@@ -901,7 +925,7 @@ window.Hollow=function(g,m,nav,dialog){
     13:'Проезд по лощине бесплатный.'
    }[place]
    return '<div class="scene-line">'+b('back','‹ Назад')+'<span>'+(clueHere()>=0?'Печать с крыльями хранит улику':catchAt?'Коснитесь часов на золотой отметке':'Коснитесь часов с глазом')+'</span></div>'+evidence(b)+favor(b)+(place===9&&!catchAt?b('tab12','Спектакль · Двенадцатая'):'')+ '<small>'+detail+'</small>'+
-   (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+
+   (catchAt?'<div class="timing"><i></i></div>'+b('reel',place===10?'Подсечь':'Поймать'):b('work',verb))+treasure+
    (place===2&&life.letter&&!life.chapter?b('tab7','Открыть дневник'):'')+
    ([2,4,5].includes(place)?b('mirror','За стеклом · '+h.seals+'/3'):'')+
    (place===3?b('bake','Испечь пирог')+b('serve','Продать пирог · +54 ☽',!life.pie)+b('soup','Суп из рыбы'):place===12?b('thread','Сплести нить · 2 плода'):place===11?b('sellperfume','Продать за 65 ☽'):'')
@@ -1327,6 +1351,10 @@ window.Hollow=function(g,m,nav,dialog){
   if(host>=0)show(at(6,host).id,2.3,.4,.13+.07*Math.sin(t/370))
   if(place===8)life.exhibits.forEach((v,j)=>show('C'+String(j+1).padStart(2,'0'),j-4,-3.5))
   const sway=life.light?0:Math.sin(t/570)
+  if(!catchAt)for(const [i,x,z] of lostObjects()){
+   show('curio'+i,x,z,.22+.08*sway,10*sway)
+   show('Искра',x,z,2.24+.12*sway)
+  }
   show('watchEye',.72,-.38,1.67+.09*sway,12*sway)
   if(clueHere()>=0)show('seal',-3.18,-.78,1.8-.13*sway,-12*sway)
   actor({x:0,y:-1.3,z:.14,rot:160});return
@@ -1367,6 +1395,8 @@ window.Hollow=function(g,m,nav,dialog){
   return Math.abs(x-p.x)<1.13+width/2&&Math.abs(2-p.y)<1+depth/2
  }))
  const [standX,relicX]=slots
+ plinthX=room===0&&!edit&&!puzzle&&found.length?slots[stars.display?2:1]:undefined
+ if(plinthX!==undefined)show('curio'+found[exhibit],plinthX,2,0,life.light?0:15*Math.sin(t/970))
  if(relicX!==undefined){
   if(puzzle&&tab===1&&!edit){
    show('votive',relicX,2)
@@ -1495,7 +1525,7 @@ window.Hollow=function(g,m,nav,dialog){
   if(shortcut)card.insertAdjacentHTML('beforeend',button(key,shortcut))
   else if(key==='lessonend')card.insertAdjacentHTML('beforeend',button(key,'Завершить обучение'))
   else if(key==='returnpost')card.insertAdjacentHTML('beforeend',button(key,'Вернуться на площадь'))
-  else if(key==='tab7'&&target)card.append(target)
+  else if(key==='tab7'&&target){if(target.closest('nav'))target.classList.add('lesson-target');else card.append(target)}
   else if(key==='tab1'||key==='tab7')card.insertAdjacentHTML('beforeend',button(key,key==='tab1'?'Зажечь огни':'Открыть дневник'))
   else if(target){
    target.classList.add('lesson-target')
@@ -1521,7 +1551,7 @@ window.Hollow=function(g,m,nav,dialog){
   body='<div class="room-tabs">'+h.rooms.map((_,j)=>b('room'+j,titleRoom(j),false,j===room)).join('')+b('expand','＋ '+titleRoom(h.rooms.length)+' · '+h.rooms.length*100+' ☽')+'</div>'
   if(!scene.length)body='<small>Свободный зал для вашей коллекции. Для сна и ухода нажмите на домик вверху.</small>'+b('store','Выбрать предмет')+body
   if(room===0&&furn<0&&!puzzle)body='<small>Коснитесь окна, чтобы узнать, кто за ним живёт.</small>'+body
-  if(furn<0)body=cabinet(b)+(litWindows()?b('tab13','Окна приюта · '+litWindows()+'/10'):'')+body
+  if(furn<0)body=showcase(b)+cabinet(b)+(litWindows()?b('tab13','Окна приюта · '+litWindows()+'/10'):'')+body
   if(scene[furn])body+='<p class="caption">'+Demienne.note(scene[furn].id)+'</p><b>'+lookup[scene[furn].id].name+'</b> '+b('use'+furn,'Использовать')+b('move'+furn,'Перенести')+b('take'+furn,'Убрать')+b('clearitem','Готово')
   else body+='<div class="workbench"><fieldset><legend>Отделка</legend>'+(scene.length?b('store','Инвентарь'):'')+b('floor','Пол · 5 ☽')+b('wall','Обои · 5 ☽')+'</fieldset><fieldset><legend>Расстановка</legend>'+b('undo','↶ Отменить',undone.at(-1)?.room!==room)+b('redo','↷ Повторить',redone.at(-1)?.room!==room)+'</fieldset><fieldset><legend>Эскиз комнаты</legend>'+b('saveplan','Запомнить')+b('applyplan','Восстановить',!life.projects[room])+'</fieldset></div>'
   if(guestId>=0){
@@ -1589,7 +1619,7 @@ window.Hollow=function(g,m,nav,dialog){
  const skyClass=['Дождь','Снег','Ветер','Туман'].indexOf(weather())
  const needs=Math.round(g.values?.energy??100)
  const frameName=['Атлас Чернолесья','Залы приюта','Лунный сад','','','','Оракул','','','',''][tab]
- if(frameName&&!edit&&tab!==2)body='<h2 class="sealname">'+frameName+'</h2>'+body
+ if(frameName&&!edit&&tab!==2&&tab!==1)body='<h2 class="sealname">'+frameName+'</h2>'+body
  ui.innerHTML=roaming&&window.Woodcut?Woodcut.walk(b,toolbar,area(),clock(),weather(),needs,h.lessons&&place===2&&!life.chapter?'':msg,life.light?-1:skyClass,zoom,desired,place===2&&!life.chapter?(life.letter?'journal':'mail'):'income',life.chapter>0&&chapter()?destination().label:''):(roaming?'<div class="spectre"></div><div class="instrument">'+b('atlasdial','<i></i><span>Атлас</span>')+'<meter min="0" max="100" value="'+needs+'"></meter><small>Силы · '+needs+'%</small></div>':'')+'<header>'+b('exit',ico('house')+'<span>Дом</span>')+'<div class="locale"><b>'+area()+'</b><small>'+clock()+' · '+weather()+' · '+needs+'% сил</small></div><div class="purse"><span>'+ico('coin')+s.coins+'</span><span>'+ico('dust')+m.dust+'</span></div>'+b('tab8',ico('settings')+'<span>Настройки</span>')+'</header><output role="status">'+msg+'</output>'+
  (roaming?'<div class="engraving" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="weather sky'+(life.light?-1:skyClass)+'"></div><div class="markers">'+'<button hidden></button>'.repeat(4)+'</div><aside>'+b('left','↶')+b('right','↷')+b('closer','＋')+b('farther','−')+b('snap',ico('camera'))+'</aside>':'')+
  '<section>'+(tab===3||tab===9||tab===10?'':'<nav class="dock">'+(!roaming?b('back',ico('wing')+'<span>Назад</span>'):'')+toolbar+'</nav>')+body+'</section>'
@@ -1657,6 +1687,12 @@ window.Hollow=function(g,m,nav,dialog){
  function action(v){
  releaseStick();stopManual()
  let n=Number(v.match(/\d+$/)?.[0]),k=v.replace(/\d+$/,''),a=lookup[pick],scene=h.rooms[room]
+ if(k==='collectcurio'&&tab===9&&!catchAt&&lostObjects().some(([i])=>i===n)){
+  found.push(n);exhibit=found.length-1
+  msg=curios[n]+' · '+found.length+'/'+curios.length+' · В залах приюта'
+  Living.effect(life,'knock');save();render();return
+ }
+ if(k==='turncase'&&tab===1&&found.length){exhibit=(exhibit+1)%found.length;render();return}
  if(k==='back'&&tab===13&&windowGuest>=0){action('tab1');return}
  if(k==='tab'||k==='leave')windowGuest=-1
  if(!['closer','farther','left','right','resetview'].includes(k))msg=''
@@ -2019,6 +2055,9 @@ window.Hollow=function(g,m,nav,dialog){
   const halfH=Math.max(5.77,7.15*r.height/r.width),scale=r.height/(2*halfH)
   const near=(a,b,height,radius)=>Math.hypot(e.clientX-r.left-r.width/2-a*scale,
    e.clientY-r.top-r.height/2+((b-1.83)*.72+height*.694)*scale)<=Math.max(23,radius*scale)
+  for(const [i,x,z] of lostObjects())if(!catchAt&&near(x,z,1.18,1.03)){
+   action('collectcurio'+i);return
+  }
   const clue=clueHere()
   if(clue>=0&&near(-3.18,-.78,2.3,1.18)){action('inspectfile'+clue);return}
   if(near(.72,-.38,2.48,1.32)){action(catchAt?'reel':'work');return}
@@ -2056,6 +2095,7 @@ window.Hollow=function(g,m,nav,dialog){
     const [w,d]=extent(p)
     return Math.abs(x-p.x)<Math.max(.4,w/2)&&y>p.y-d/2+p.up*.96&&y<p.y+d/2+(p.up+bounds[p.id][1])*.96
   })
+  if(j<0&&plinthX!==undefined&&found.length>1&&Math.hypot(x-plinthX,y-2.9)<1.07){action('turncase');return}
   if(j<0&&guest>=0&&life.stamps.guest!==day()&&Math.hypot(x+3.6,y+1.7)<1.12){action('guest');return}
   if(j<0&&room===0&&y>6&&y<8.4){
    const i=windowX.findIndex(a=>Math.abs(a-x)<.45)

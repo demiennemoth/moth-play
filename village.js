@@ -69,6 +69,62 @@ window.Village = function(install) {
  })
  // The three keepsakes share a stepped plinth and spun brass mounts.
  const gilt=[.82,.47,.14]
+ // Lost property. Each tiny automaton has its own silhouette and brass foot.
+ const ivory=[.87,.72,.49],wine=[.53,.022,.052],jade=[.035,.39,.39],ink=[.048,.024,.083]
+ function spindle(y,h,r,t,c,x=0,z=0){taper(x,y,z,r,h,c,4,t,14)}
+ function slab(x,y,w,h,c,d=.24,z=0){box(x,y,z,w,h,d,c,4)}
+ function ring(x,y,r,z=0,c=gilt){
+  const pt=(i,d)=>[x+d*Math.cos(i*Math.PI/12),y+d*Math.sin(i*Math.PI/12),z]
+  for(let i=0;i<24;i++)face(4,c,pt(i,r),pt(i+1,r),pt(i+1,r*.73),pt(i,r*.73))
+ }
+ function gem(x,y,r,c,z=0){
+  spindle(y-r,r,.006,r,c,x,z);spindle(y,r,r,0,c,x,z)
+ }
+ function eye(x,y,r,z=.24){
+  ring(x,y,r,z,ivory);ring(x,y,r*.74,z+.01,jade)
+  box(x,y-r*.35,z+.04,.07,r*.76,.05,light,19)
+ }
+ function teeth(y,n,c){
+  for(let j=0;j<n;j++)spindle(y,.28,.09,0,c,(j-(n-1)/2)*.19)
+ }
+ function feet(){for(const x of [-.31,.31])slab(x,.14,.12,.48,gilt)}
+ function cup(y,c){spindle(y,.49,.24,.55,c);spindle(y+.49,.055,.56,.56,gilt);ring(.5,y+.29,.23)}
+ function jar(y,c){spindle(y,.49,.37,.52,c);spindle(y+.49,.32,.52,.15,c);spindle(y+.81,.25,.15,.15,gilt)}
+ const curios=[
+  ()=>{feet();slab(0,.51,1.14,.81,ivory);envelope(0,.91,.15,1);teeth(1.32,5,gilt)},
+  ()=>{spindle(.13,.25,.5,.26,wine);spindle(.38,.93,.24,.1,ivory);gem(0,1.45,.24,wine);eye(0,.63,.17)},
+  ()=>{slab(0,.13,.14,1,gilt);ring(0,1.23,.43);eye(0,1.23,.24);for(const y of [.23,.47])slab(.18,y,.3,.11,gilt)},
+  ()=>{cup(.18,ivory);eye(0,.49,.21,.51);teeth(.73,5,wine)},
+  ()=>{jar(.18,jade);ring(.56,.64,.34);spindle(.69,.58,.21,.1,ivory,-.54);gem(0,1.4,.15,wine)},
+  ()=>{for(let i=0;i<3;i++)slab(0,.2+i*.34,1.2-i*.17,.3,i===1?ivory:wine,.73);teeth(1.2,4,ivory)},
+  ()=>{for(const y of [.18,1.46])slab(0,y,1,.12,gilt);spindle(.3,.58,.4,.06,jade);spindle(.88,.58,.06,.4,ivory)},
+  ()=>{feet();ring(0,.95,.64);eye(0,.95,.45);for(const x of [-.49,.49])gem(x,1.51,.19,wine)},
+  ()=>{slab(0,.18,.16,1.27,ivory);spindle(.32,.54,.52,.24,wine);ring(0,1.21,.38);gem(0,1.21,.22,gilt)},
+  ()=>{feet();slab(0,.53,.9,.82,ivory);for(const x of [-.2,.2])eye(x,1,.17);teeth(.42,3,wine);teeth(1.35,4,gilt)},
+  ()=>{spindle(.18,.83,.62,.18,ink);gem(0,1.26,.39,ivory);eye(0,1.25,.25,.35);for(const x of [-.46,.46])ring(x,.9,.22)},
+  ()=>{slab(0,.22,.85,1.34,wine,.45);slab(0,.29,.7,1.17,ink,.05,.25);ring(0,1.06,.31,.3);gem(0,.58,.17,ivory,.34)},
+  ()=>{slab(0,.16,.12,1.18,gilt);for(const s of [-1,1])for(const i of [0,1])ring(s*(.29+i*.1),.59+i*.63,.29+i*.1,0,i?jade:wine);eye(0,.98,.18)},
+  ()=>{spindle(.17,1.07,.33,.06,ink);ring(0,1.27,.47);eye(0,1.27,.36);for(const x of [-.45,.45])slab(x,.21,.09,.65,wine)},
+  ()=>{jar(.15,ivory);teeth(1.21,3,gilt);for(const x of [-.23,.23])gem(x,.64,.14,jade,.48)},
+  ()=>{spindle(.15,.83,.25,.1,ivory);spindle(.95,.5,.74,.1,wine);for(const x of [-.31,0,.31])eye(x,1.06,.12,.54)},
+  ()=>{cup(.2,jade);for(let i=0;i<8;i++)gem(.36*Math.cos(i*.785),1.24+.36*Math.sin(i*.785),.19,wine);eye(0,1.24,.24)},
+  ()=>{spindle(.18,.43,.32,.57,ink);for(const x of [-.36,0,.36]){spindle(.61,.78,.13,0,jade,x);gem(x,1.36,.18,ivory)}},
+  ()=>{spindle(.15,.67,.29,.12,gilt);ring(0,1.04,.68);ring(0,1.04,.48,0,jade);gem(0,1.04,.28,wine)},
+  ()=>{feet();slab(0,.54,1.24,.77,ink);for(let k=-2;k<=2;k++)slab(k*.22,.59,.16,.42,ivory,.08,.15);ring(0,1.38,.33)},
+  ()=>{jar(.18,wine);for(const x of [-.52,.52])ring(x,.98,.24);teeth(1.24,3,ivory);eye(0,.71,.22,.53)},
+  ()=>{slab(0,.19,1.44,.14,ink,.81);spindle(.33,.86,.43,.57,ink);spindle(.38,.21,.49,.49,wine);eye(0,.87,.23,.5)},
+  ()=>{feet();slab(0,.59,1.3,.51,wine);for(const x of [-.36,.36])ring(x,1.14,.36,0,ivory);teeth(.96,3,gilt)},
+  ()=>{spindle(.16,.27,.54,.22,gilt);slab(0,.42,.13,.86,gilt);spindle(1.17,.54,.8,0,wine);for(const x of [-.49,0,.49])gem(x,1.05,.14,ivory)},
+  ()=>{ring(0,.84,.68,0,jade);ring(-.12,.91,.46);gem(.42,1.31,.22,ivory);teeth(.16,3,gilt)},
+  ()=>{slab(0,.19,.1,1.39,gilt);for(const x of [-.38,.38]){gem(x,.92,.32,jade);ring(x,.92,.4)}gem(0,1.54,.19,wine)},
+  ()=>{feet();slab(0,.45,1.25,.57,ivory);spindle(1.02,.52,.63,.18,jade);eye(0,.74,.23);gem(0,1.58,.12,gilt)},
+  ()=>{jar(.16,ink);gem(0,1.5,.28,jade);ring(0,.64,.34,.54);teeth(.48,2,ivory)},
+  ()=>{cup(.14,wine);spindle(.66,.65,.26,.41,ivory);teeth(1.31,4,wine);eye(0,.97,.2,.39)},
+  ()=>{feet();slab(0,.49,1.36,.83,jade,.62);slab(0,1.32,1.47,.12,gilt,.68);ring(0,1.53,.24);eye(0,.91,.32,.35)}
+ ]
+ curios.forEach((build,i)=>mesh('curio'+i,()=>{
+  spindle(0,.13,.62,.54,ink);spindle(.13,.05,.56,.56,gilt);build()
+ }))
  function mount(){
   taper(0,0,0,.98,.17,rock,26,.88,12)
   taper(0,.17,0,.84,.08,gilt,4,.84,12)
@@ -205,6 +261,35 @@ window.Village = function(install) {
    for(let j=0;j<3;j++)box(0,0,sign*(1.56+j*.13),1.55+j*.16,.27-.085*j,.17,rock)
    box(0,h,sign*1.52,4.2,.12,.17,oak)
   }
+  // Recessed door and individual leaded windows, no baked light on the plaster.
+  box(0,.23,1.515,1.17,1.55,.085,oak)
+  for(let j=-2;j<=2;j++)box(j*.207,.26,1.57,.026,1.47,.026)
+  box(.36,.98,1.61,.083,.086,.07,gilt,4)
+  function pane(x,y){
+   box(x,y,1.53,.54,1.08,.12)
+   box(x,y+.09,1.61,.4,.87,.035,light,19)
+   box(x,y,1.64,.045,1,.05)
+   for(const v of [.38,.68])box(x,y+v,1.64,.45,.05,.05)
+   box(x,y,1.64,.68,.09,.22,oak)
+   taper(x,y+1.08,1.54,.35,.37,iron,18,0,4)
+  }
+  for(const sign of [-1,1]){
+   pane(1.34*sign,church?1.79:.63)
+   if(!church)pane(1.34*sign,2.25)
+   box(sign*1.74,0,1.53,.11,h,.12,oak)
+   box(sign*.81,0,1.53,.1,h,.12,oak)
+  }
+  if(!church){
+   box(0,2.09,1.52,4,.15,.2,oak)
+   pane(0,2.25)
+  }
+  // Bargeboards cover the seam between the clay slopes and the gable.
+  for(const side of [-1,1]){
+   face(18,oak,[0,h+2.01,1.693],[side*2.26,h-.12,1.693],[side*2.26,h-.23,1.693],[0,h+1.9,1.693])
+   for(const a of [.84,1.21,1.58])box(a*side,h,1.515,.065,1.94-a,.09,oak)
+   if(!church)box(side*.29,h,1.515,.08,1.62,.1,oak)
+  }
+  box(0,h+1.96,0,.14,.12,3.54,oak)
   if(church)rose(h+.78,1.56,.63)
   if(church===1){box(0,h+1.95,0,.07,1.03,.07);box(0,h+2.6,0,.57,.07,.07)}
   if(church===2){

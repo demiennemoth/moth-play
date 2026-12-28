@@ -60,6 +60,8 @@ with sync_playwright() as pw:
    nextFrame(performance.now())
    const drawn=[]
    hollowFrame(id=>drawn.push(id),noop,10,7,performance.now(),noop,noop)
+   const objects=drawn.filter(id=>id.startsWith('hollow-curio'))
+   if(objects.length!==(n<8?3:2))throw Error('Missing curios '+n)
    if(!expected.every(id=>drawn.includes(id)))throw Error('Missing furniture '+n+drawn.join(','))
    const gl=document.querySelector('#canvas').getContext('webgl2')
    if(gl.isContextLost()||gl.getError())throw Error('WebGL '+n)
@@ -67,6 +69,14 @@ with sync_playwright() as pw:
   }""",n)
   print(n,name,errors,flush=True)
   p.screenshot(path=str(out/(str(n)+'.jpg')))
+  p.evaluate("""()=>{
+   const keys=Array.from(document.querySelectorAll('[data-h^=collectcurio]'),el=>el.dataset.h)
+   for(const key of keys)document.querySelector('[data-h='+key+']').click()
+  }""")
+  assert p.evaluate("midnightTest.state().midnight.hollow.life.curios")==list(range(min(n-1,6)*3+max(0,n-7)*2))
   p.evaluate("document.querySelector('[data-h=back]').click()")
+ p.evaluate("document.querySelector('[data-h=tab1]').click()")
+ assert 'тридцать бирок' in p.locator('#hollow').text_content()
+ assert p.evaluate("JSON.parse(localStorage['moth-midnight-v1']).midnight.hollow.life.curios")==list(range(30))
  assert not errors,errors
  b.close()
