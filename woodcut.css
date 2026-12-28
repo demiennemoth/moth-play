@@ -459,3 +459,12 @@ body.roaming:has(#hollow.walking) #app #stage{bottom:calc(var(--low) + 44px)!imp
 #hollow .dossier strong,#hollow .dossier [role=status]{color:#eac18a}
 #hollow .dossier small{display:block;margin-bottom:.75em}
 #hollow.venue button[data-h^=inspectfile]{display:block;margin:8px auto;border:1px solid #b79874;color:#f3d9b4}
+#hollow :is(.neighbors,.favor){max-width:42rem;margin:10px auto;padding:10px 5%;font:17px/1.5 Georgia,serif;color:#e5d6bf;text-align:left}
+#hollow .neighbors h2{text-align:center;color:#ebd5a5}
+#hollow .neighbors summary{padding:12px 0;cursor:pointer;color:#ecd3a4;border-bottom:1px solid #625748}
+#hollow :is(.neighbors,.favor) button[data-h]{display:block;width:100%;margin:8px 0;min-height:44px;padding:8px;border:1px solid #77664d;color:#f5e1ba}
+#hollow .favor{border-block:3px double #877353}
+#hollow .lit-windows{display:grid;grid-template-columns:repeat(10,1fr);gap:3%;max-width:460px;margin:12px auto;padding:10px 5%;background:#100e10}
+#hollow .lit-windows i{display:block;aspect-ratio:1/2;border-radius:60% 60% 0 0/36% 36% 0 0;border:1px solid #746954;background:linear-gradient(90deg,transparent 46%,#292024 46% 54%,transparent 54%),linear-gradient(transparent 39%,#292024 39% 45%,transparent 45%),var(--pane,#1b1a1c)}
+#hollow .lit-windows .amber{--pane:#ffd590;box-shadow:0 0 12px #ed943b88}
+#hollow .lit-windows .blue{--pane:#a4cedd;box-shadow:0 0 12px #6ca9e086}

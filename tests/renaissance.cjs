@@ -41,7 +41,7 @@ for(let i=0;i<10;i++){
  act('order')
  assert.match(ui.innerHTML,/Чай · /)
  act('order')
- assert.match(ui.innerHTML,/Заказ выполнен/)
+ assert(ui.innerHTML.includes('data-h="promise'+i+'"'))
  assert.equal(h.friends[i],3)
  assert(h.bag['C'+String(i+1).padStart(2,'0')])
 }
@@ -176,3 +176,45 @@ assert.deepEqual(h.life.curtain,finalChoices)
 assert.equal(h.stock,stock)
 assert.equal(h.life.chapter,5)
 console.log('PASS archive, old choices and final letter')
+function walk(){
+ for(let n=0;n<65;n++)window.hollowFrame(()=>{},()=>{},8,6,tick+=50,()=>{},()=>{})
+}
+Object.assign(h,{stock:2,feed:4,tea:0})
+Object.assign(h.life,{silk:3,fish:1})
+act('tab7','tab13')
+for(let i=0;i<10;i++){
+ const visit='neighbor'+i,choice='decide'+(2*i+i%2)
+ act(visit);walk()
+ assert(ui.innerHTML.includes('data-h="promise'+i+'"'),i)
+ act('promise'+i)
+ assert.equal(h.life.bonds[i],1)
+ act(visit);walk()
+ if(!i){
+  act(choice)
+  assert.equal(h.life.bonds[i],1)
+  h.tea=3
+  act('tab13',visit);walk()
+ }
+ assert(ui.innerHTML.includes('data-h="'+choice+'"'),i)
+ act(choice,choice)
+ assert.equal(h.life.bonds[i],2+i%2)
+ act(visit);walk()
+ const before=h.affection[i]||0
+ act('reply'+i,'reply'+i)
+ assert.equal(h.affection[i],before+2)
+ assert.equal(h.life.bonds[i],4+i%2)
+ act('tab13')
+}
+assert.equal(h.stock+h.tea+h.feed+h.life.silk+h.life.fish,0)
+assert.match(ui.innerHTML,/Первая ночь без дежурных/)
+assert.match(ui.innerHTML,/Пять тёплых окон/)
+assert.deepEqual(JSON.parse(saved).midnight.hollow.life.bonds,h.life.bonds)
+console.log('PASS ten residents, missing supplies, one-time decisions, replies and memorial')
+const dustBeforeVisit=state.midnight.dust
+act('invite5','guest','guest')
+assert.equal(h.life.invitee,5)
+assert.equal(state.midnight.dust,dustBeforeVisit+2)
+assert.match(ui.innerHTML,/Корвин весь вечер/)
+act('tab13','invite1')
+assert.equal(h.life.invitee,5)
+console.log('PASS invitation, daily limit and saved visit')

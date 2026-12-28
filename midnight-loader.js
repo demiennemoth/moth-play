@@ -52,7 +52,7 @@
   replace("if(portal||inside){$('action').disabled=true;", "if(portal||inside){$('action').textContent=portal?'Переход':'Дом';$('action').disabled=true;")
   replace("Создай новую грядку","Построить за 12 монет или взять со склада")
   replace('<title>MOTH STUDIO · Жизнь Моли · 0.4</title>','<title>MIDNIGHT HOLLOW · MOTH DEMIENNE</title>');
-  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=114"><link rel="stylesheet" href="renaissance.css?v=114"><link rel="stylesheet" href="hollow.css?v=114"><script src="reliquary.js?v=114"><\/script><script src="atelier.js?v=114"><\/script><script src="model-cards.js?v=114"><\/script><link rel="stylesheet" href="living.css?v=114"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=114"><\/script><script src="living.js?v=114"><\/script><link rel="stylesheet" href="grimoire.css?v=114"><link rel="stylesheet" href="theatre.css?v=114"><link rel="stylesheet" href="ossuary.css?v=114"><link rel="stylesheet" href="woodcut.css?v=114"><script src="orchard.js?v=114"><\/script><script src="village.js?v=114"><\/script><script src="woodcut.js?v=114"><\/script><script src="demienne.js?v=114"><\/script><script src="hollow.js?v=114"><\/script><script src="estate-models.js?v=114"><\/script><script src="midnight.js?v=114"><\/script></head>');
+  replace('</head>','<link rel="icon" href="engraving/oracle.png"><link rel="stylesheet" href="midnight.css"><link rel="stylesheet" href="gothic.css?v=115"><link rel="stylesheet" href="renaissance.css?v=115"><link rel="stylesheet" href="hollow.css?v=115"><script src="reliquary.js?v=115"><\/script><script src="atelier.js?v=115"><\/script><script src="model-cards.js?v=115"><\/script><link rel="stylesheet" href="living.css?v=115"><link rel="manifest" href="midnight.webmanifest"><script src="intaglio.js?v=115"><\/script><script src="living.js?v=115"><\/script><link rel="stylesheet" href="grimoire.css?v=115"><link rel="stylesheet" href="theatre.css?v=115"><link rel="stylesheet" href="ossuary.css?v=115"><link rel="stylesheet" href="woodcut.css?v=115"><script src="orchard.js?v=115"><\/script><script src="village.js?v=115"><\/script><script src="woodcut.js?v=115"><\/script><script src="demienne.js?v=115"><\/script><script src="hollow.js?v=115"><\/script><script src="estate-models.js?v=115"><\/script><script src="midnight.js?v=115"><\/script></head>');
   replace("const key='moth-farm-v2'","const key='moth-midnight-v1'");
   replace('function save(){try{localStorage.setItem(key,','function save(){if(window.restoringHollow)return;try{localStorage.setItem(key,');
   replace('JSON.parse(localStorage.getItem(key))||fresh()','JSON.parse(localStorage.getItem(key))||Object.assign(JSON.parse(localStorage.getItem("moth-farm-v2"))||fresh(),{importedFarm:!!localStorage.getItem("moth-farm-v2")})');
@@ -99,7 +99,7 @@
    color+=vec3(.039,.084,.144)*exp(-abs(p.x+p.y*.62-1.42)*.74);
    color*=1.-.55*exp(-dot(p-vec2(0.,-2.),p-vec2(0.,-2.))*.65);
  }
- if(surface==12){
+ if(surface==12||surface==75){
    float x=abs(mod(world.x,2.)-1.);
    float y=world.y;
    vec3 tint=uColor.rgb;
@@ -109,13 +109,13 @@
    vec3 oak=texture(timber,panel.yx*vec2(.18,.51)).rgb;
    vec3 masonry=texture(town,vec2(.504)+fract(panel*.23)*.492).rgb;
    color=tint*mix(masonry,oak,step(tint.g,tint.r))*(.84+.37*grain);
-   if(y>.47 && arch<1.46){
+   if(surface==12 && y>.47 && arch<1.46){
     float lead=abs(sin(panel.x*7.+y*4.)*sin(panel.x*7.-y*4.));
     float bars=step(.16,abs(sin(panel.x*4.37)));
     vec3 pane=mix(vec3(.08,.205,.28),vec3(.66,.308,.085),step(.23,tint.r));
     color=pane*(.24+.78*smoothstep(.035,.22,lead)*bars)*(.5+.5*noise(panel*7.));
    }
-   if(y>.46)color+=vec3(.235,.157,.075)*(1.-smoothstep(.014,.049,abs(arch-1.51)));
+   if(surface==12 && y>.46)color+=vec3(.235,.157,.075)*(1.-smoothstep(.014,.049,abs(arch-1.51)));
    color*=smoothstep(-.06,.78,y);
  }`);
   replace("in vec3 world,normal,local;", "in vec3 world,normal,local; uniform vec2 uCenter; uniform float twilight;")
@@ -427,6 +427,7 @@
   if(surface==56){tileId=0;st=vec2(local.x+local.z,-local.y)*.43;}
   if(surface==57){tileId=1;st=vec2(local.z+local.x*.28,-local.y)*.51;}
   if(surface==59)color=vec3(1.34,.53,.105)*(.85+.16*noise(local.xy*17.)+.05*sin(twilight*3.));
+  if(surface==74)color=uColor.rgb*(.85+.22*noise(local.xy*24.));
   if(tileId>=0){
     vec2 cell=vec2(float(tileId%3),float(tileId/3));
     vec2 sampleAt=(cell*384.+8.+fract(st)*368.)/1152.;
